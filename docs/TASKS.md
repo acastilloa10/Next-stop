@@ -1,0 +1,2 @@
+# Tareas
+La fuente de verdad es GitHub Issues. Claude: auditoría técnica y propuesta PWA. ChatGPT: auditoría pedagógica y estrategia QA. Revisión cruzada antes de integración. Estados mediante comentarios: pendiente, en curso, bloqueado, en revisión, aceptado.
