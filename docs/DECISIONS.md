@@ -1,0 +1,2 @@
+# Decisiones
+Aprobado por propietario: PWA sin dominio propio, presupuesto inicial 0 EUR, preservar Scriptable. GitHub Pages es objetivo, pendiente configurar. React/TypeScript es propuesta pendiente de auditoría.
