@@ -18,6 +18,7 @@ CUENTAS = {"acastilloa10"}          # el repositorio es público: lo que escriba
 INTEGRACION = "next-stop-2-pwa"
 AGENTES = ("claude", "chatgpt")
 TURNO_MIN = 50                      # si un turno se cae, su reserva caduca sola
+TOPE_DIA = 4                        # comentarios por agente, hilo y día: corta una discusión sin fin
 MARCA = "<!-- estado-agente:%s -->"
 TITULO = "[Coordinación] Ciclo automático entre agentes"
 
@@ -173,9 +174,14 @@ class Ciclo:
     def comentar(self, n, clave, texto):
         """Un comentario por clave, aunque el ciclo se repita."""
         sello = f"<!-- {self.a}:{clave} -->"
-        if any(sello in c["body"] for c in self.gh.lista(f"issues/{n}/comments")):
+        coms = self.gh.lista(f"issues/{n}/comments")
+        if any(sello in c["body"] for c in coms):
             print("Ya estaba comentado: no se repite")
             return 13
+        ayer = iso(ahora() - timedelta(days=1))
+        if sum(f"<!-- {self.a}:" in c["body"] and c["created_at"] > ayer for c in coms) >= TOPE_DIA:
+            print(f"Tope de {TOPE_DIA} comentarios al día en este hilo: que decida el propietario")
+            return 14
         if autor(texto) != self.a:
             raise SystemExit(f"El comentario debe empezar con «**Agente: {self.a}**»")
         print(self.gh.pide(f"issues/{n}/comments", "POST", {"body": texto.rstrip() + "\n\n" + sello})["html_url"])

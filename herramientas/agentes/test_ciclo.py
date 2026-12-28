@@ -15,7 +15,7 @@ class Falso:
 
     def comenta(self, n, texto, user=YO):
         self.sig += 1
-        c = dict(id=self.sig, body=texto, user=user, created_at="2026-12-29T00:00:00Z", html_url=f"u/{self.sig}")
+        c = dict(id=self.sig, body=texto, user=user, created_at=C.iso(C.ahora()), html_url=f"u/{self.sig}")
         self.coms.setdefault(n, []).append(c)
         return c
 
@@ -128,6 +128,18 @@ class Pruebas(unittest.TestCase):
         self.assertEqual([(x["tipo"], x["texto"]) for x in d["novedades"]], [("continuar", "#5: faltan las pruebas")])
         self.corre("claude", "cerrar", d["turno"], [""], "listo")
         self.assertEqual(self.corre()[0], 10)
+
+
+    def test_tope_de_comentarios_por_hilo(self):
+        t = "**Agente: claude** · respuesta"
+        r = [self.corre("claude", "comentar", 7, f"c:{i}", t)[0] for i in range(C.TOPE_DIA + 1)]
+        self.assertEqual(r, [0] * C.TOPE_DIA + [14])
+        self.assertEqual(self.corre("claude", "comentar", 8, "c:9", t)[0], 0, "el tope es por hilo")
+
+    def test_freno_cerrar_el_issue_de_coordinacion(self):
+        self.g.iss = []
+        with self.assertRaises(SystemExit):
+            self.corre()
 
 
 if __name__ == "__main__":
