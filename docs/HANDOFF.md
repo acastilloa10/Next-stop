@@ -1,0 +1,2 @@
+# Entrega entre agentes
+Registrar en el issue y PR: agente, fecha, tarea, rama, SHA, cambios, pruebas y resultados, pruebas pendientes, riesgos, decisiones, siguiente acción y revisor solicitado. No hay activación automática garantizada.
