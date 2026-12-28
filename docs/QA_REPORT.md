@@ -1,0 +1,2 @@
+# QA
+Sin pruebas ejecutadas en esta fase de coordinación. Por cada prueba registrar entorno, versión, pasos, esperado, observado, evidencia y resultado. Distinguir pruebas simuladas de iPhone/audio reales.
