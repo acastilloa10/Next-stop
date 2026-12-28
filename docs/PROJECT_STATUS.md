@@ -1,0 +1,2 @@
+# Estado inicial
+Rama de integración propuesta: next-stop-2-pwa. Scriptable/main se conservan. Plan maestro publicado. Auditorías y migración pendientes. Consultar GitHub Issues y PR para estado actualizado; este archivo no sustituye el tablero.
