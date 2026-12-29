@@ -9,8 +9,6 @@ y pasa las voces de texto a binario. Solo usa la biblioteca estándar de Python.
 import base64, hashlib, json, lzma, pathlib, re, struct, sys
 
 PUENTE = pathlib.Path(__file__).parent / "puente"
-# Grabaciones que aún no están en `main`: se añaden solas a las de CARPETA_DE_VOCES
-VOCES_NUEVAS = pathlib.Path(__file__).resolve().parents[2] / "fuentes" / "voces"
 LETRAS = ["Gabarito", "KM", "KI", "K2"]
 
 
@@ -78,6 +76,10 @@ def partidas(p):
             "globalThis.nsPartidas={en:{...en,merge:completa(en.merge)},ma:{...ma,merge:completa(ma.merge)}};\n")
 
 
+# Grabaciones que aún no están en `main`: se añaden solas a las de CARPETA_DE_VOCES
+VOCES_NUEVAS = pathlib.Path(__file__).resolve().parents[2] / "fuentes" / "voces"
+
+
 def archivos_de_voces(*carpetas):
     por_nombre = {}
     for c in carpetas:
@@ -87,11 +89,11 @@ def archivos_de_voces(*carpetas):
     return [por_nombre[n] for n in sorted(por_nombre)]
 
 
-def voces(origenes, salida):
+def voces(origen, salida):
     """Cada archivo de voces pasa a un .bin con las frases seguidas; el índice dice dónde está cada una."""
     indice, archivos = {}, []
     salida.mkdir(parents=True, exist_ok=True)
-    for a in archivos_de_voces(*origenes):
+    for a in archivos_de_voces(origen, VOCES_NUEVAS):
         t = a.read_text(encoding="utf-8").split("\n")
         cab, trozos, pos, n = json.loads(t[0]), [], 0, 0
         for l in t[1:]:
@@ -128,7 +130,7 @@ def main():
     for k, b in letras.items():
         (sal / "letras" / f"{k}.woff2").write_bytes(b)
     (sal / "partidas.js").write_text(partidas(p), encoding="utf-8")
-    n, tam = voces([sys.argv[2], VOCES_NUEVAS], sal / "voces")
+    n, tam = voces(sys.argv[2], sal / "voces")
     ver = re.search(r"const NSV = (\d+);", js).group(1)
     for f in PUENTE.iterdir():
         if f.suffix in (".html", ".js", ".webmanifest", ".svg"):
