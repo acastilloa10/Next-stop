@@ -130,13 +130,13 @@ const PRUEBAS = {
     const D = 864e5, hoy = Date.now(), A = UNITS[0], B = UNITS.find(u => u.ex.some(e => e.k === 'd')), k = (i, u = A) => u.ex[i].key, pon = (d, key, ok = 0, c = 'art') => ({ t: hoy - d * D, k: key, ok, ...(ok ? {} : { a: 'x', c }) }), K = L => L.map(x => bk(x.key || x.k));
     igual(falVistos({ log: [pon(3, k(0)), pon(2, k(1)), pon(1, k(0) + '~s')] }), { [k(0)]: 2, [k(1)]: 1 }, 'las variantes cuentan como su ejercicio');
     // Los que no se han visto van antes que los vistos hace poco, aunque haya un sorteo entre los parecidos
-    const E = [0, 1, 2, 3].map(i => ({ key: 'e' + i, k: i === 3 ? 'c' : 't' })), V = { log: [...Array.from({ length: 20 }, (_, i) => pon(1, 'n' + i)), pon(1, 'e0'), ...Array.from({ length: 30 }, (_, i) => pon(1, 'm' + i)), pon(1, 'e1')] };
+    const E = [0, 1, 2, 3].map(i => ({ key: 'e' + i, k: i === 3 ? 'c' : 't' })), V = { log: [...Array.from({ length: 15 }, (_, i) => pon(1, 'n' + i)), pon(1, 'e0'), ...Array.from({ length: 30 }, (_, i) => pon(1, 'm' + i)), pon(1, 'e1')] };
     for (let i = 0; i < 40; i++) igual(K(falAntiguos(V, E, 4)), ['e2', 'e0', 'e3', 'e1']);
     igual(falAntiguos(V, E, 1).length, 1);
     const F = { log: [pon(22, k(3)), pon(20, k(0)), pon(5, k(1)), pon(4, k(0) + '~s'), pon(3, k(2), 1), pon(3, k(2), 0, 'past'), pon(2, B.ex.find(e => e.k === 'd').key), pon(1, 'ya-no-existe')] };
     igual(falDe(F, 'art').map(x => x.k), [k(0) + '~s', k(1)], 'tres semanas, uno por ejercicio, sin dictados ni los que ya no existen'); igual([falDe({}, 'art'), falCuatro({}, 'art')], [[], []]);
     for (let i = 0; i < 30; i++) { const C = falCuatro(F, 'art'); igual([C.length, new Set(K(C)).size], [4, 4]); si(C.every(e => e.u === A.id && e.sc === A.ex[0].sc) || A.ex.filter(e => e.sc === A.ex[0].sc && e.k !== 'd').length < 6, 'del apartado donde se falló'); si(!K(C).includes(k(0)) && !K(C).includes(k(1)) && C.every(e => e.k !== 'd'), 'no repite lo que se enseña antes') }
-    const dos = A.ex.filter(e => e.sc < 2 && e.k !== 'd'), G = { log: [0, 1].map(j => pon(2 - j, dos.find(e => e.sc === j).key)) }; for (let i = 0; i < 20; i++) igual(falCuatro(G, 'art').map(e => e.sc), [1, 0, 1, 0], 'alterna los apartados, primero el último fallado');
+    const G = { log: [0, 1, 2].map(j => pon(3 - j, A.ex.find(e => e.sc === j && e.k !== 'd').key)) }; for (let i = 0; i < 20; i++) igual(falCuatro(G, 'art').map(e => e.sc), [2, 1, 0, 2], 'alterna los apartados, primero el último fallado');
     // Si el apartado no da para cuatro, completa con la lección que explica ese fallo, pero solo si ya se ha empezado
     const c = Object.keys(OTRAF).find(c => UNIT[ERR[c][2]] && ERR[c][2] !== A.id), T = { log: [pon(1, 'ya-no-existe', 0, c)] }; igual(falCuatro(T, c), []); igual(falCuatro({ ...T, g: { [ERR[c][2]]: { st: 0 } } }, c), []); igual(new Set(falCuatro({ ...T, g: { [ERR[c][2]]: { st: 1 } } }, c).map(e => e.u)), new Set([ERR[c][2]])); igual(falCuatro({ ...T, g: { [ERR[c][2]]: { st: 1 } } }, c).length, 4);
     const tres = (d = 1, c = 'art') => [0, 1, 2].map(i => pon(d + i / 10, k(i), 0, c)), R = (x, from = 0) => falRepetido({ log: tres(), ...x }, from);
