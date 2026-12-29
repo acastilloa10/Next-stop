@@ -15,7 +15,7 @@ const hoy = Date.now(), DIA = 864e5, dia = n => new Date(hoy - n * DIA).toLocale
 const EN = { v5: true, pick: hoy, ep: 0, mig: true, xp: 420, snd: true, lvl: "A1", lt: hoy - 9 * DIA, place: null, goal: 20, gt: 5, t: {}, fuera: {}, pag: {}, read: {},
   g: { "a1-1": { st: 3, s: 3 }, "a1-2": { st: 3, s: 2 } }, u: { "a1-1": { r: { "a1-1:A0": 1, "a1-1:A1": 0 }, t: hoy - DIA } }, srs: { "u:a1-1": { b: 2, d: nDia + 3, t: hoy - DIA } },
   log: [{ t: hoy - 2 * DIA, k: "a1-1:A1", ok: 0, a: "are" }, { t: hoy - DIA, k: "a1-1:A0", ok: 1 }], days: { [dia(1)]: 12, [dia(2)]: 7 }, exam: { "L:a1-1": 80 }, campoFuturo: { x: 1 } };
-const MA = { pick: hoy, ep: 0, xp: 150, snd: true, lvl: "L0", lt: hoy - 9 * DIA, place: null, goal: 20, gt: 5, g: {}, sec: {}, srs: {}, log: [], days: { [dia(1)]: 9 }, exam: {}, rec: {} };
+const MA = { pick: hoy, ep: 0, xp: 150, snd: true, lvl: "L0", lt: hoy - 9 * DIA, place: null, goal: 20, gt: 5, g: {}, sec: {}, srs: {}, log: [], days: { [dia(1)]: 9 }, exam: {}, rec: {}, vok: { "l0-1": 2 }, best: 4 };
 const casos = []; const caso = async (n, f) => { const t = Date.now(); try { const d = await f(); casos.push([1, n]); console.log("ok   ", n, d === undefined ? "" : "· " + d, `(${Date.now() - t} ms)`) } catch (e) { casos.push([0, n]); console.log("FALLA", n, "·", String(e.message).slice(0, 700)) } };
 
 (async () => {
@@ -46,7 +46,7 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     const O = { ...EN, xp: 100, g: { "a1-2": { st: 1, s: 0 }, "a1-3": { st: 3, s: 1 } }, days: { [dia(1)]: 3, [dia(3)]: 5 }, log: [{ t: hoy - 3 * DIA, k: "a1-1:A2", ok: 1 }] };
     await p.evaluate(t => nsPuente.trae(t), JSON.stringify(O)); const z = await guardado("en");
     assert.equal(z.xp, 420); assert.deepStrictEqual(z.g["a1-2"], { st: 3, s: 2 }); assert.equal(z.g["a1-3"].st, 3); assert.equal(z.days[dia(1)], 12); assert.equal(z.days[dia(3)], 5); assert.equal(z.log.length, 3);
-    const m = { ...MA, xp: 10, days: { [dia(4)]: 2 } }; await p.evaluate(t => nsPuente.trae(t), JSON.stringify(m)); const y = await guardado("ma"); assert.equal(y.xp, 150); assert.equal(y.days[dia(1)], 9); assert.equal(y.days[dia(4)], 2);
+    const m = { ...MA, xp: 10, days: { [dia(4)]: 2 }, vok: { "l0-1": 1, "l0-2": 5 }, best: 7, av: { on: 1, h: 9, m: 0, t: 1 } }; await p.evaluate(t => nsPuente.trae(t), JSON.stringify(m)); const y = await guardado("ma"); assert.equal(y.xp, 150); assert.equal(y.days[dia(1)], 9); assert.equal(y.days[dia(4)], 2); assert.deepStrictEqual(y.vok, { "l0-1": 2, "l0-2": 5 }); assert.equal(y.best, 7); assert.equal(y.av.h, 9);
   });
   await caso("Acepta el código NS1 de «Pasar mi partida»", () => p.evaluate(t => { let s = ""; for (const x of new TextEncoder().encode(t)) s += String.fromCharCode(x); return nsPuente.trae("NS1." + btoa(s)) }, JSON.stringify(EN)));
   await caso("Rechaza archivos dañados o ajenos sin tocar la partida", async () => {

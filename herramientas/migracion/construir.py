@@ -64,7 +64,11 @@ def partidas(p):
     ma = "\n".join([linea(p["ma"], "const blank="), union(p["ma"])])
     return ("// Generado por construir.py a partir de NextStop.js: no se edita a mano\n"
             f"const en=(()=>{{{en}\nreturn{{blank,merge}}}})();\nconst ma=(()=>{{{ma}\nreturn{{blank,merge}}}})();\n"
-            "globalThis.nsPartidas={en,ma};\n")
+            # La unión de matemáticas de la V29 existe pero nadie la llama, y olvida las claves que solo están en b (vok, best, av…)
+            "const completa=f=>(a,b)=>{const o=f(a,b);for(const k in b)if(a[k]===undefined&&o[k]===undefined)o[k]=b[k];"
+            "if(a.best||b.best)o.best=Math.max(a.best||0,b.best||0);"
+            "if(a.vok&&b.vok){o.vok={...a.vok};for(const i in b.vok)o.vok[i]=Math.max(o.vok[i]||0,b.vok[i])}return o};\n"
+            "globalThis.nsPartidas={en:{...en,merge:completa(en.merge)},ma:{...ma,merge:completa(ma.merge)}};\n")
 
 
 def voces(origen, salida):
