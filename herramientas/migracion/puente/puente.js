@@ -18,11 +18,12 @@
     for (const k of K) if (!(motivo && nuevas[k] === "") && !vale(nuevas[k])) throw Error("La partida no es válida");
     const t = (await base()).transaction(["partida", "copia"], "readwrite"), P = t.objectStore("partida"), C = t.objectStore("copia");
     const fin = new Promise((ok, no) => { t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error || Error("No se ha podido guardar")) });
-    const pido = !mando;
+    const pido = !mando; let cuenta = null;
     try { const v = await pide(P.get("ventana"));
       // Sin el mando se pide aquí. Si ya se había leído la partida, solo vale si nadie la ha tocado desde entonces
       if (mando ? v !== YO : leida && (v !== leida.ventana || await pide(P.get("en")) !== leida.en || await pide(P.get("ma")) !== leida.ma)) throw deOtra();
       if (pido) P.put(YO, "ventana");
+      if (motivo?.startsWith(VOLVER)) { cuenta = { ...await pide(P.get("vueltas")) }; for (const k of K) cuenta[k] = (cuenta[k] || 0) + 1; P.put(cuenta, "vueltas") }
       for (const k of K) {
       const antes = await pide(P.get(k)) || "", id = `${k}|${motivo || dia()}`;
       if (antes !== nuevas[k] && (motivo || antes && !(await pide(C.getKey(id))))) { C.put(antes, id); if (motivo) copias[k] = id }
@@ -31,13 +32,16 @@
       todas.filter(x => /^..\|antes de /.test(x)).sort((x, y) => hora(x) < hora(y) ? -1 : 1).slice(0, -ANTES).forEach(x => C.delete(x));
       if (nuevas[k]) P.put(nuevas[k], k); else P.delete(k);
     } } catch (e) { fin.catch(() => {}); try { t.abort() } catch {} throw e }   // sin esto quedaría guardada solo una asignatura
-    await fin; firma(); if (pido && !mando) { mando = true; canal?.postMessage({ manda: YO }) } return copias;
+    await fin; if (cuenta) vueltas = cuenta; firma(); if (pido && !mando) { mando = true; canal?.postMessage({ manda: YO }) } return copias;
   }
   const partida = { en: null, ma: null }, cola = {}, sin = new Set();   // sin: asignaturas cuyo último cambio no se ha podido guardar
   let ultimo = Promise.resolve(), quieta = 0;   // 1: tras traer una partida, la página que se acaba de cerrar ya no puede pisarla. 2: hay un cambio grande a medias
   let tarde = {};                                   // lo que llega con un cambio a medias: se descarta si sale bien y se guarda si falla
   // Lo que no se puede guardar queda también en sessionStorage, que tiene su propio espacio y aguanta una recarga. Al abrir se suma a la partida
-  const SIN = "ns-sin-", aparta = k => { sin.add(k); try { sessionStorage.setItem(SIN + k, partida[k]) } catch {} }, hecho = k => { sin.delete(k); try { sessionStorage.removeItem(SIN + k) } catch {} acusa() };
+  // Va con el número de veces que se ha vuelto a una copia: si al sumarlo ese número ya es otro, es de antes de la copia y se descarta,
+  // aunque la ventana estuviera dormida o el mensaje ya viniera de camino
+  const VOLVER = "antes de volver"; let vueltas = {};
+  const SIN = "ns-sin-", aparta = k => { sin.add(k); try { sessionStorage.setItem(SIN + k, `${vueltas[k] || 0}|${partida[k]}`) } catch {} }, hecho = k => { sin.delete(k); try { sessionStorage.removeItem(SIN + k) } catch {} acusa() };
   const deOtra = () => Object.assign(Error("Next Stop está abierto en otra ventana"), { ajena: true });
   const apunta = k => { if (cola[k]) return; cola[k] = 1; ultimo = ultimo.then(() => { cola[k] = 0; if (ajena) throw deOtra(); return partida[k] && guarda({ [k]: partida[k] }) }).then(() => { hecho(k); avisaSin() }, e => { aparta(k); if (e?.ajena) return cede(); fallos.push("guardar " + k + ": " + e); avisaSin() }) };
   window.nsSave = {};
@@ -60,19 +64,19 @@
   if (canal) canal.onmessage = async ({ data: m }) => {
     if (m?.lista === YO) { if (llega) llega(m);
       // Ya se había abierto con la partida antigua: se queda con lo recibido, sin contar con que la otra siga ahí, y se vuelve a abrir
-      else { await fila; await calma(); if (ajena) return; if (suma(m.sin, m.de)) { quieta = 1; await calma(); location.reload() } else acusa() } }
+      else { await fila; await calma(); if (ajena) return; if (suma(m.sin, m.vueltas, m.de)) { quieta = 1; await calma(); location.reload() } else acusa() } }
     if (m?.tengo?.includes(YO)) { for (const k of [...sin]) hecho(k); cede() }                       // lo pendiente ya está en la otra
     if (m?.vuelve && ajena) { for (const k of m.vuelve) hecho(k); cede() }                          // se ha elegido una copia: lo pendiente de antes ya no vale
     // Dos ventanas que se abren a la vez se cruzan los avisos: solo se para la que ya no figura en la base,
     // y se mira cuando esta ha terminado de pedir el mando: antes, las dos podrían darse por relevadas.
     // Lo pendiente va a la que manda ahora, no a la del aviso, y se repite con cada relevo hasta que alguna confirme que lo tiene
-    if (m?.manda && m.manda !== YO) { await abierta; await fila; await calma(); const v = await lee("partida", "ventana").catch(() => null) || m.manda; if (v === YO) return; ajena = true; canal.postMessage({ lista: v, de: YO, sin: Object.fromEntries([...sin].map(k => [k, partida[k]])) }); cede() }
+    if (m?.manda && m.manda !== YO) { await abierta; await fila; await calma(); const v = await lee("partida", "ventana").catch(() => null) || m.manda; if (v === YO) return; ajena = true; canal.postMessage({ lista: v, de: YO, sin: Object.fromEntries([...sin].map(k => [k, partida[k]])), vueltas }); cede() }
   };
   const calma = async () => { for (let u; u !== ultimo;) { u = ultimo; await u } };
   // Suma lo que otra ventana no pudo guardar y dice si ha cambiado algo. `debe` son las ventanas que esperan la confirmación:
   // borran su respaldo al recibirla, así que solo se manda cuando ya no queda nada por guardar
-  const suma = (s, de) => { let cambia = false, bien = true;
-    for (const k in s) try { const hay = partida[k] ? JSON.parse(partida[k]) : null, o = une(k, hay, JSON.parse(s[k])); if (hay && igual(hay, o)) { if (!sin.has(k) && !cola[k]) hecho(k); continue } partida[k] = JSON.stringify(o); aparta(k); apunta(k); cambia = true } catch (e) { bien = false; fallos.push("sumar lo pendiente: " + e) }
+  const suma = (s, de1, de) => { let cambia = false, bien = true;
+    for (const k in s) try { if ((de1?.[k] || 0) !== (vueltas[k] || 0)) { if (!sin.has(k) && !cola[k]) hecho(k); continue } const hay = partida[k] ? JSON.parse(partida[k]) : null, o = une(k, hay, JSON.parse(s[k])); if (hay && igual(hay, o)) { if (!sin.has(k) && !cola[k]) hecho(k); continue } partida[k] = JSON.stringify(o); aparta(k); apunta(k); cambia = true } catch (e) { bien = false; fallos.push("sumar lo pendiente: " + e) }
     if (de && bien) debe.push(de); return cambia };
   const acusa = () => { if (debe.length && !sin.size) { canal.postMessage({ tengo: debe }); debe = [] } };
   // Toma el mando y lee la partida. Si no se puede escribir, la app se abre igual, avisa y lo vuelve a intentar con cada guardado;
@@ -81,10 +85,10 @@
     let otras = 0; const suman = []; try { otras = (await navigator.locks.query()).held.filter(l => l.name === "ns-ventana").length; navigator.locks.request("ns-ventana", { mode: "shared" }, () => new Promise(() => {})) } catch {}
     const fin = new Promise(ok => { llega = m => { suman.push(m); if (new Set(suman.map(x => x.de)).size >= otras) ok() } });
     try { await guarda({}).finally(abre1); if (canal && otras) await Promise.race([fin, new Promise(ok => setTimeout(ok, 700))]) } catch (e) { fallos.push("tomar el mando: " + e) }   // una ventana dormida no contesta: no se la espera más
-    llega = null; const P = (await base()).transaction("partida").objectStore("partida"), [v, en, ma] = await Promise.all(["ventana", "en", "ma"].map(k => pide(P.get(k))));
-    if (!mando) leida = { ventana: v, en, ma }; partida.en = en || null; partida.ma = ma || null;
-    const mio = {}; for (const k of ["en", "ma"]) try { const t = sessionStorage.getItem(SIN + k); if (t) mio[k] = t } catch {}
-    suma(mio); for (const m of suman) suma(m.sin, m.de); acusa();
+    llega = null; const P = (await base()).transaction("partida").objectStore("partida"), [v, en, ma, vu] = await Promise.all(["ventana", "en", "ma", "vueltas"].map(k => pide(P.get(k))));
+    if (!mando) leida = { ventana: v, en, ma }; partida.en = en || null; partida.ma = ma || null; vueltas = vu || {};
+    const mio = {}, suyas = {}; for (const k of ["en", "ma"]) try { const t = /^(\d+)\|(.+)$/s.exec(sessionStorage.getItem(SIN + k)); if (t) { suyas[k] = +t[1]; mio[k] = t[2] } } catch {}
+    suma(mio, suyas); for (const m of suman) suma(m.sin, m.vueltas, m.de); acusa();
   }
   const BOTON = "font:700 18px/1.2 Gabarito,system-ui,sans-serif;min-height:54px;padding:13px 22px;border:0;border-radius:18px;background:#ffb81c;color:#17202e;box-shadow:0 5px 0 #b98500;cursor:pointer;touch-action:manipulation";
   function cede() {
@@ -171,7 +175,7 @@
       const nuevas = await calcula(); if (!Object.keys(nuevas).length) { suelta(estaba); return {} }
       const copias = await guarda(nuevas, `${motivo} ${new Date().toISOString()}`);
       for (const k in nuevas) partida[k] = nuevas[k] || null;
-      for (const k in nuevas) { local(k); hecho(k) } avisaSin(); if (motivo === "antes de volver") canal?.postMessage({ vuelve: Object.keys(nuevas) });      // lo pendiente de antes ya no cuenta: volvería a sumarse al abrir
+      for (const k in nuevas) { local(k); hecho(k) } avisaSin(); if (motivo === VOLVER) canal?.postMessage({ vuelve: Object.keys(nuevas) });      // lo pendiente de antes ya no cuenta: volvería a sumarse al abrir
       for (const k in nuevas) delete tarde[k];                        // la otra asignatura no ha cambiado: lo suyo sí se guarda
       for (const k in tarde) { partida[k] = tarde[k]; apunta(k) } tarde = {}; quieta = 1;
       return copias;
@@ -189,7 +193,7 @@
     const C = (await base()).transaction("copia").objectStore("copia"), [K, V] = await Promise.all([pide(C.getAllKeys()), pide(C.getAll())]);
     return K.map((id, i) => { const m = /^(en|ma)\|(antes de \w+ )?(.+)$/.exec(id); try { return m && { id, k: m[1], motivo: (m[2] || "").trim(), cuando: m[3], hay: V[i] ? resume(JSON.parse(V[i])) : null } } catch { return null } }).filter(Boolean).sort((a, b) => a.cuando < b.cuando ? 1 : -1);
   }
-  const vuelve = (ids, antes = {}) => aparte(antes, "antes de volver", async () => { const nuevas = {};
+  const vuelve = (ids, antes = {}) => aparte(antes, VOLVER, async () => { const nuevas = {};
     for (const id of ids) { const t = await lee("copia", id); if (typeof t !== "string") throw Error("Esa copia ya no está"); nuevas[id.slice(0, 2)] = t }
     return nuevas });
 
