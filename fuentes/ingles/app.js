@@ -120,32 +120,35 @@ let vDecP=null; const vDec=()=>vDecP??=(async()=>{const r={dec:"LyogQ29weXJpZ2h0
 let vCola=Promise.resolve();
 async function vPcm(k){ if(VB.has(k))return VB.get(k); const d=await vDec(); const T=vCola.then(async()=>{ if(VB.has(k))return VB.get(k); const t=atob(VZ.get(k)),u=Uint8Array.from(t,c=>c.charCodeAt(0)),D=new DataView(u.buffer),n=D.getUint32(0,true),pre=D.getUint16(4,true),F=[];for(let i=6;i<u.length;){const l=D.getUint16(i,true);F.push(u.subarray(i+2,i+2+l));i+=2+l} await d.reset(); const o=d.decodeFrames(F),x=o.channelData[0].subarray(pre,pre+n); if(!x.length)throw 0; const y=new Float32Array(x);VB.set(k,y);while(VB.size>48)VB.delete(VB.keys().next().value);return y}); vCola=T.catch(()=>{}); return T }
 const vWav=y=>{const b=new ArrayBuffer(44+y.length*2),D=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>D.setUint8(o+i,c.charCodeAt(0)));w(0,"RIFF");D.setUint32(4,36+y.length*2,true);w(8,"WAVEfmt ");D.setUint32(16,16,true);D.setUint16(20,1,true);D.setUint16(22,1,true);D.setUint32(24,48000,true);D.setUint32(28,96000,true);D.setUint16(32,2,true);D.setUint16(34,16,true);w(36,"data");D.setUint32(40,y.length*2,true);for(let i=0;i<y.length;i++)D.setInt16(44+i*2,Math.max(-1,Math.min(1,y[i]))*32767,true);return new Blob([b],{type:"audio/wav"})};
-async function vPlay(k,rate,vale){ let y;try{y=await vPcm(k)}catch{if(!vale())return 1;VZ.delete(k);VB.delete(k);try{await vGet([k]);if(!vale())return 1;y=await vPcm(k)}catch{return 0}} if(!vale())return 1; try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
-  if(rate===1)try{ open28(); if(AC.state!=="running")await Promise.race([AC.resume(),new Promise(r=>setTimeout(r,500))]); if(!vale())return 1; if(AC.state==="running"){ const z=AC.createBuffer(1,y.length,48000);z.copyToChannel(y,0); const played=await new Promise(r=>{const n=AC.createBufferSource();n.buffer=z;n.connect(AC.destination);let f=0;const end=ok=>{if(f)return;f=1;n.onended=null;try{n.stop();n.disconnect()}catch{}r(ok)};n.onended=()=>end(1);vNow=()=>end(1);const started=AC.currentTime;n.start();setTimeout(()=>end(AC.state==="running"&&AC.currentTime-started>=z.duration?1:0),z.duration*1000+900)});if(played||!vale())return 1 } }catch{} if(!vale())return 1;
-  return await new Promise(r=>{const w=URL.createObjectURL(vWav(y)),a=new Audio(w);a.preservesPitch=a.webkitPreservesPitch=true;let f=0;const end=x=>{if(!f){f=1;a.pause();a.onended=a.onerror=null;URL.revokeObjectURL(w);r(x)}};a.onended=()=>end(1);a.onerror=()=>end(0);vNow=()=>{a.pause();end(1)};a.playbackRate=rate;a.play().then(()=>{a.playbackRate=rate},()=>end(0));setTimeout(()=>end(0),y.length/48/rate+2500)}) }
+// 1: ha sonado entera (o ya no importa) · 0: no ha llegado a sonar · -1: se ha cortado cuando ya sonaba
+async function vPlay(k,rate,vale){ let y,sono=0;try{y=await vPcm(k)}catch{if(!vale())return 1;VZ.delete(k);VB.delete(k);try{await vGet([k]);if(!vale())return 1;y=await vPcm(k)}catch{return 0}} if(!vale())return 1; try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
+  if(rate===1)try{ open28(); if(AC.state!=="running")await Promise.race([AC.resume(),new Promise(r=>setTimeout(r,500))]); if(!vale())return 1; if(AC.state==="running"){ const z=AC.createBuffer(1,y.length,48000);z.copyToChannel(y,0); const played=await new Promise(r=>{const n=AC.createBufferSource();n.buffer=z;n.connect(AC.destination);let f=0;const end=ok=>{if(f)return;f=1;n.onended=null;try{n.stop();n.disconnect()}catch{}r(ok)};n.onended=()=>end(1);vNow=()=>end(1);const started=AC.currentTime;n.start();setTimeout(()=>{const t=AC.currentTime-started;if(!f&&t>.05)sono=1;end(AC.state==="running"&&t>=z.duration?1:0)},z.duration*1000+900)});if(played||!vale())return 1 } }catch{} if(!vale())return 1;
+  return await new Promise(r=>{const w=URL.createObjectURL(vWav(y)),a=new Audio(w);a.preservesPitch=a.webkitPreservesPitch=true;let f=0;const end=x=>{if(!f){f=1;a.pause();a.onended=a.onerror=null;URL.revokeObjectURL(w);r(x)}};const mal=()=>end(sono||a.currentTime>.05?-1:0);a.onended=()=>end(1);a.onerror=mal;vNow=()=>{a.pause();end(1)};a.playbackRate=rate;a.play().then(()=>{a.playbackRate=rate},mal);setTimeout(mal,y.length/48/rate+2500)}) }
 async function say(lines,rate=1,onLine,quiet){ lines=[].concat(lines).map(x=>typeof x==="string"?{text:x}:{...x}).filter(l=>l.text); if(!lines.length)return true; const id=++sayId; cut28();vStop(); sy?.cancel();
   // Si nadie dice quién habla, todas las líneas llevan la misma voz
   const v0=lines.every(l=>l.v===undefined)?vSex(lines.map(l=>l.text).join(" ")):0; lines.forEach(l=>{if(l.v===undefined)l.v=v0;l.v=l.v?1:0});
-  // Una escena utiliza el mismo motor de principio a fin.
-  const scene27=!!document.querySelector("#run.read27:not([hidden])");
-  if(window.nsVoz&&!scene27&&window.nsVN){
+  // Una lectura usa la misma voz de principio a fin: grabaciones si están todas; si falta alguna, la del sistema entera.
+  // Si se pierde audio cuando ya ha empezado, no se cambia de voz ni se da por buena: se avisa y devuelve false
+  const corta=m=>{onLine?.(-1);if(!quiet)toast(m);return false};
+  if(window.nsVoz&&window.nsVN){
     const K=lines.map(l=>vk(l.k||l.text,l.v));
     if(K.some(k=>!VZ.has(k)))await vGet(K).catch(()=>{});
     if(id!==sayId)return true;
-    if(K.length&&VZ.has(K[0])){
-      for(let i=0;i<lines.length;i++){
+    if(K.length&&K.every(k=>VZ.has(k))){
+      let mal=0,pierde=0; for(let i=0;i<lines.length;i++){
         const pause=(lines[i].p||0)+(i?220:0);
         if(pause)await new Promise(r=>setTimeout(r,pause));
         if(id!==sayId)return true;
-        if(VZ.has(K[i]))onLine?.(i);
-        const ok=VZ.has(K[i])&&await vPlay(K[i],rate,()=>id===sayId).catch(()=>0);
+        onLine?.(i);
+        const ok=await vPlay(K[i],rate,()=>id===sayId).catch(()=>0);
         if(id!==sayId)return true;
-        if(!ok){const offset=i,cb=onLine;lines=lines.slice(i);lines[0].p=0;onLine=cb?(j=>cb(j<0?j:offset+j)):null;break}
-        if(i===K.length-1){onLine?.(-1);return true}
+        if(ok>0)mal=0; else if(i===0&&!ok)break; // si la primera no llega a sonar, la lee entera el sistema; si falla otra, se salta y sigue la misma voz
+        else{pierde++;if(++mal>1)return corta("Se ha cortado el audio. Tócalo otra vez.")}
+        if(i===K.length-1){if(pierde)return corta(K.length>1?"Una parte no ha sonado. Tócalo otra vez.":"Se ha cortado el audio. Tócalo otra vez.");onLine?.(-1);return true}
       }
     }
   }
-  if(TTS){ try{ const off=onLine&&TTS.onLine(({line})=>id===sayId&&onLine(line)); await TTS.speak(lines.map(l=>({text:l.text,voice:l.v?"airy":"rounded",rate,language:"en"}))); off?.call?.(); onLine?.(-1); return true }catch(e){ if(id!==sayId)return true; if(/stopped|replaced|completed|interrupt/.test(e?.code||"")){onLine?.(-1);return true} } }
+  if(TTS){ let empezo=0,off; try{ off=TTS.onLine?.(({line})=>{if(id===sayId){empezo=1;onLine?.(line)}}); await TTS.speak(lines.map(l=>({text:l.text,voice:l.v?"airy":"rounded",rate,language:"en"}))); if(id===sayId)onLine?.(-1); return true }catch(e){ if(id!==sayId)return true; if(/stopped|replaced|completed|interrupt/.test(e?.code||"")){onLine?.(-1);return true} if(empezo)return corta("Se ha cortado el audio. Tócalo otra vez.") }finally{ off?.call?.() } }
   if(!sy){onLine?.(-1);if(!quiet)toast("El audio no está disponible en este dispositivo");return false}
   // Evita las voces robóticas de iOS y distingue a los dos hablantes
   const good=vv.filter(v=>!/eddy|flo\b|grand|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph/i.test(v.name)), gb=good.filter(v=>/GB/i.test(v.lang)), pool=gb.length?gb:good.length?good:vv, fem=pool.find(v=>/serena|kate|stephanie|martha|libby|sonia|hazel|samantha|female/i.test(v.name))||pool[0], man=pool.find(v=>/daniel|arthur|oliver|george|ryan|male\b/i.test(v.name)&&v!==fem)||fem;
