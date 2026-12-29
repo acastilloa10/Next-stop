@@ -2,7 +2,7 @@
 
 **Agente: Claude** · Tarea T2 (issue #8)
 
-El flujo `.github/workflows/pwa.yml` lee `NextStop.js` y las voces de `main` sin modificarla, construye la PWA y pasa todas las pruebas. Una prueba que falle **o se omita** detiene la construcción. Se ejecuta en las pull requests hacia `next-stop-2-pwa` y al integrar en ella, si cambian `herramientas/migracion/` o el propio flujo.
+El flujo `.github/workflows/pwa.yml` construye la PWA con el código de `fuentes/` de la propia rama y las voces de `main`, que solo lee, y pasa todas las pruebas. Una prueba que falle **o se omita** detiene la construcción. Se ejecuta en las pull requests hacia `next-stop-2-pwa` y al integrar en ella, si cambian `fuentes/`, `herramientas/migracion/` o el propio flujo.
 
 ## La publicación está apagada
 
@@ -17,7 +17,9 @@ La dirección será `https://acastilloa10.github.io/Next-stop/`. Se publica exac
 
 ## Límites
 
-- Una versión nueva en `main` no lanza el flujo por sí sola: GitHub solo atiende a los cambios de `main` si el flujo está en `main`, y ahí no se toca nada. Hay que repetir la última ejecución o integrar un cambio. Por lo mismo, el botón *Run workflow* no aparece mientras el archivo no esté en `main`.
+- La PWA ya no copia el `NextStop.js` de `main`: un arreglo hecho solo en `main` no llega a la PWA hasta pasarlo a `fuentes/`.
+- La última prueba compara 15 pantallas con las del `NextStop.js` publicado en `main`. Si una pantalla cambia a propósito, o si `main` recibe una versión que no está en `fuentes/`, fallará: hay que decidirlo, no saltársela.
+- Unas voces nuevas en `main` no lanzan el flujo por sí solas: GitHub solo atiende a los cambios de `main` si el flujo está en `main`, y ahí no se toca nada. Hay que repetir la última ejecución o integrar un cambio. Por lo mismo, el botón *Run workflow* no aparece mientras el archivo no esté en `main`.
 - Las pruebas usan Chromium. El iPhone real es la tarea T4.
 
 ## Lo mismo en un ordenador
@@ -26,5 +28,7 @@ La dirección será `https://acastilloa10.github.io/Next-stop/`. Se publica exac
 cd herramientas/migracion && npm ci && npx playwright install chromium
 ./comprueba.sh CARPETA_CON_NextStop.js_Y_VOCES /tmp/dist /tmp/capturas
 ```
+
+Para construirla con un `NextStop.js` ya empaquetado, como el de `main`: `JS=ruta/NextStop.js ./comprueba.sh …`.
 
 Si cambia `puente/icono.svg`, ejecutar `node iconos.js` para rehacer los PNG.
