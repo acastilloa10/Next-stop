@@ -521,7 +521,30 @@ const corrige=(texto,op={})=>{
   const palabras=(texto.match(/[A-Za-zÀ-ÿ0-9]+(?:['’][A-Za-z]+)*/g)||[]).length;
   const marca=(g,por,tipo)=>{if(tipo=='aviso'){g.av=g.av||por;return}if(!g.tipo)g.tipo=tipo;if(g.por.length<2&&!g.por.includes(por))g.por.push(por)};
   /* sustituye las fichas a..b por las palabras nuevas, juntando sus grupos */
+  /* «I found a job and I get more sleep»: el presente puede ser el resultado de hoy. Solo es fallo seguro si hay algo que lo sitúe en el pasado; si no, aviso sin tocar el texto */
+  const dudaTiempo=(a,b,nuevas)=>{
+    if(a!==b||nuevas.length!==1||typeof GRAM==='undefined')return false;
+    const v=low(T[a].w),p=low(nuevas[0]);if(v===p||/^(am|is|are)$/.test(v)||(GRAM.formas(v).past||'').split(' ')[0]!==p)return false;
+    let i=a,f=a;while(i>0&&!/^[.!?]+$/.test(T[i-1].w)&&!T[i].nl)i--;while(f<T.length-1&&!/^[.!?]+$/.test(T[f].w)&&!T[f+1].nl)f++;
+    const S=(x,y)=>' '+T.slice(x,y).map(t=>low(t.w)).join(' ')+' ',PR=/^(i|we|they|he|she|you|it)$/;
+    let s=a;if(/^(also|then|only|just)$/.test(low(T[s-1]?.w||''))&&s-1>i){if(low(T[s-1].w)==='then')return false;s--}if(s>i&&PR.test(low(T[s-1].w)))s--;
+    const detras=S(a+1,f+1),CERCA=/ (yesterday|(?:last|on) (?:[a-z]+day)|last (?:night|weekend)|(?:days?|hours?) ago) /,LEJOS=/ (last (?:week|month|year|summer|winter|spring|autumn|christmas|easter)|(?:weeks?|months?|years?) ago|in (?:19|20)\d\d) /;
+    const CAMBIO=/ (bought|started|began|moved|learn(?:ed|t)|joined|stopped|changed|became|adopted|quit|gave up|signed up|had (?:a|our|my|another|two) (?:[a-z]+ )?(?:baby|child|son|daughter|kids|operation|accident)) /,VIAJE=/ (went(?! to (?:the |a |my )?(?:doctor|dentist|physio|vet|optician))|visited|travelled|traveled|arrived|stayed|flew|walked|drove) /;
+    const ESTADO=/^(have|has|need|want|like|love|hate|know|live|work|feel|think|believe|own|use|speak|understand|remember|prefer|look|seem|hope|cost|belong|wear|study|teach|keep)s?$|^studies$|^teaches$/;
+    let antes;
+    if(s>i){const c=low(T[s-1].w);if(c==='then')return false;if(!/^(and|but|so|,)$/.test(c))return false;antes=S(i,s-1);
+      if(/^ (?:[a-z]+ )?(when|while|before|after|once|by the time) /.test(antes))return false}
+    else{const m=detras.match(/ (?:and|but|so) (?:i|we|they|he|she) [a-z]+ /);if(m&&op.tiempo!=='pasado'&&!CERCA.test(S(i,f+1))&&!LEJOS.test(S(i,f+1)))return true;
+      if(!i)return false;let j=i-1;while(j>0&&!/^[.!?]+$/.test(T[j-1].w))j--;return CAMBIO.test(S(j,i))}
+    const fin=detras.search(/ (?:and|but|so|because|,) /),d=fin<0?detras:detras.slice(0,fin+1);
+    if(CERCA.test(d)||LEJOS.test(d)||/ for (?:[a-z]+ ){0,2}[a-z\d]+ (?:minutes|hours|days|weeks) /.test(d))return false;
+    const w=(detras.match(/^(?: [a-z]+){0,4}? and ([a-z]+) /)||[])[1];if(w&&!PR.test(w)&&GRAM.formas(w).base!==w&&GRAM.formas(w).past.split(' ')[0]===w)return false;
+    if(/ (more|less|better|worse|together|anymore|a lot(?! of)|in the (?:mornings|afternoons|evenings)|at weekends|every|each|whenever|always|usually|often|still|now|nowadays|today|tonight|tomorrow|soon|most|these days|on (?:mon|tues|wednes|thurs|fri|satur|sun)days) |^ (?:it|them) (?!was|were|is|are)/.test(d)||ESTADO.test(v)&&!(/^ha/.test(v)&&/^ (?:(?:a|an|some|our|my|very|really|great|good|nice|big|delicious|lovely) )*(?:breakfast|lunch|dinner|tea|coffee|fun|time|party|picnic|barbecue|meal|drinks?|shower|swim) /.test(d))||/s$/.test(v)&&GRAM.formas(v).base!==v&&!CERCA.test(antes)||CAMBIO.test(antes))return true;
+    if(CERCA.test(antes))return false;
+    let j=i-1;while(j>0&&!/^[.!?]+$/.test(T[j-1].w))j--;const previa=i?S(j,i):' '; /* «Last weekend I went… We had a barbecue and we eat» */
+    return !((LEJOS.test(antes)||LEJOS.test(previa))&&VIAJE.test(antes)||CERCA.test(previa)||op.tiempo==='pasado')};
   const cambia=(a,b,nuevas,por,tipo)=>{
+    if(tipo!=='aviso'&&dudaTiempo(a,b,nuevas)){marca(T[a].g,`Si cuentas algo que ya terminó, va en pasado: **${nuevas[0]}**. Si es algo que haces ahora, *${T[a].w}* está bien.`,'aviso');return false}
     const a1=a,b1=b;while(a>0&&T[a-1].g===T[a].g)a--;while(b<T.length-1&&T[b+1].g===T[b].g)b++;if(a<a1||b>b1)nuevas=[...T.slice(a,a1).map(t=>t.w),...nuevas,...T.slice(b1+1,b+1).map(t=>t.w)].filter(Boolean);
     const g=T[a].g;
     for(let k=a;k<=b;k++){const h=T[k].g;if(h===g)continue;g.f=Math.max(g.f,h.f);h.por.forEach(p=>marca(g,p,h.tipo));if(h.av)g.av=g.av||h.av}
@@ -596,7 +619,7 @@ const corrige=(texto,op={})=>{
   /* 2. reglas, frase a frase */
   const frases=()=>{const F=[];let a=0;for(let k=0;k<T.length;k++){const fin=/^[.!?]+$/.test(T[k].w);
       if(T[k].nl&&k>a){F.push([a,k]);a=k}if(fin){F.push([a,k+1]);a=k+1}}if(a<T.length)F.push([a,T.length]);return F};
-  if(typeof GRAM!=='undefined')GRAM.pasa({frases,T:()=>T,cambia,op,propio:w=>PROPIOS.has(low(w))});
+  if(typeof GRAM!=='undefined')GRAM.pasa({frases,texto,T:()=>T,cambia,op,propio:w=>PROPIOS.has(low(w))});
   const pasado=op.tiempo=='pasado'||/\b(was|were|went|ago|yesterday|did|didn't|had)\b|\blast \w+/i.test(texto);
   for(const[re,fix,por,tipo,cond]of R){
     let F=frases();
@@ -620,7 +643,7 @@ const corrige=(texto,op={})=>{
         if(i==j||u==v){ /* inserción o borrado: se toma una palabra vecina */
           if(i==j){if(j<viejo.length&&!(i&&/^[.,]$/.test(nuevo[u]||''))){j++;v++}else{i--;u--}}}
         const ia=sel[i][2],ib=sel[j-1][2];
-        cambia(ia,ib,nuevo.slice(u,v),por,tipo=='aviso'?'aviso':tipo);
+        if(cambia(ia,ib,nuevo.slice(u,v),por,tipo=='aviso'?'aviso':tipo)===false)continue;
         if(tipo=='aviso')T[ia].g.avCambia=true;
         desde=0;
       }}}

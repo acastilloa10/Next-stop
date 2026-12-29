@@ -42,32 +42,36 @@
  },
  "textos a": {
   "total": 123,
-  "detecta": 105,
+  "detecta": 102,
   "exactas": 88,
-  "falsas": 1
+  "falsas": 4
  },
  "textos b": {
   "total": 113,
-  "detecta": 95,
+  "detecta": 94,
   "exactas": 86,
-  "falsas": 0
+  "falsas": 2
  },
  "textos c": {
   "total": 194,
-  "detecta": 183,
+  "detecta": 182,
   "exactas": 163,
-  "falsas": 5
+  "falsas": 6
  },
  "textos d": {
   "total": 152,
-  "detecta": 96,
+  "detecta": 95,
   "exactas": 83,
-  "falsas": 3
+  "falsas": 5
  },
  "textos limpios-1": {
-  "falsas": 0
+  "textos": 20,
+  "falsas": 0,
+  "con alarma": 0
  },
  "textos limpios-2": {
-  "falsas": 1
+  "textos": 25,
+  "falsas": 1,
+  "con alarma": 1
  }
 }
