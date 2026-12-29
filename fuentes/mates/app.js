@@ -2,28 +2,18 @@
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)], app=$("#app"), body=document.body;
 const h=html=>{const t=document.createElement("template");t.innerHTML=html.trim();return t.content.firstElementChild};
 const RM=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
-const IC={jugar:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.500V11l12 3v1.500"/>',examenes:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.500 12.500l2.500 2.500 4.500-5"/>',practicar:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9 2h6"/>',indice:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>',progreso:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',bk:'<path d="M15 5l-7 7 7 7"/>',go:'<path d="M9 5l7 7-7 7"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',rep:'<path d="M5 12a7 7 0 1 0 2.500-5.400M5 4v4h4"/>',sw:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',del:'<path d="M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/>'};
-const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`, pic=(n,c="pi")=>`<svg class="${c}" viewBox="0 0 256 256" aria-hidden="true"><path d="${PICS[n]||""}"/></svg>`;
-const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}, pl=(n,a,b)=>`${n} ${n===1?a:b}`;
-const dayStr=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`, dayNo=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+// @nucleo iconos
+// @nucleo util
 const OTHER="en";
 let tt;const toast=m=>{const t=$("#toast");if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)};
 // ---- Partida
-const blank=()=>({pick:0,log:[],ep:0,xp:0,g:{},snd:true,lvl:"",lt:0,place:null,sec:{},srs:{},days:{},exam:{},rec:{},goal:20,gt:0});
+// @nucleo partida
 const parse=s=>{try{return JSON.parse(s)||{}}catch{return{}}}, ls=()=>{try{return localStorage.getItem("nsmates")}catch{return null}};
 let S={...blank(),...parse(window.nsSave?.ma||ls())};
-function merge(a,b){ const o={...blank(),...a}, ea=a.ep||0, eb=b.ep||0; o.xp=Math.max(a.xp||0,b.xp||0);
-  if(eb>ea){o.ep=eb;o.g=b.g||{}}else if(eb===ea){o.g={...a.g};for(const i in b.g||{}){const p=o.g[i]||{st:0,s:0},q=b.g[i];o.g[i]={st:Math.max(p.st,q.st),s:Math.max(p.s,q.s)}}}
-  if(eb>ea||(eb===ea&&(b.lt||0)>(a.lt||0))){o.lvl=b.lvl;o.lt=b.lt;o.place=b.place} if((b.gt||0)>(a.gt||0)){o.goal=b.goal;o.gt=b.gt}
-  for(const k of["sec","srs"])for(const i in b[k]||{})if(!o[k][i]||(b[k][i].t||0)>(o[k][i].t||0))o[k][i]=b[k][i];
-  {const L=new Map();[...(a.log||[]),...(b.log||[])].forEach(x=>L.set(x.t+x.k,x));o.log=[...L.values()].sort((x,y)=>x.t-y.t).slice(-900)} o.pick=Math.max(a.pick||0,b.pick||0);
-  o.vf={...b.vf,...a.vf};
-  for(const k of["days","exam","rec"])for(const i in b[k]||{})o[k][i]=Math.max(o[k][i]||0,b[k][i]); return o }
+// @nucleo unir
 function save(){ if(S.lvl&&S.avd!==dayStr()){try{S.avm=avisos();S.avd=dayStr()}catch(e){}} if(S.lvl)S.hub={l:num1(cur().l),t:cur().title,d:NODES.filter(n=>n.l===cur().l&&beat(n)).length,n:NODES.filter(n=>n.l===cur().l).length,w:pendAny(cur().id)}; const j=JSON.stringify(S); if(window.nsSave)window.nsSave.ma=j; try{localStorage.setItem("nsmates",j)}catch{} }
 // ---- El juego: orden, qué está abierto y en qué fase vas
-const PLACE={L0:["El Mercado","Contar, sumar y dividir"],L1:["La Pastelería","Fracciones y porcentajes"],L2:["El Puente","Ecuaciones, funciones y figuras"],L3:["La Montaña","Derivadas, integrales y matrices"],L4:["El Campus","Primero de carrera"],L5:["El Observatorio","Segundo de carrera"]};
-const SCH={L0:"Primaria",L1:"Primaria y ESO",L2:"ESO",L3:"Bachillerato",L4:"1.º de carrera",L5:"2.º de carrera"}, num1=l=>+l[1]+1;
-const NODES=LV.flatMap(l=>[...UNITS.filter(u=>u.l===l),{id:"boss-"+l,l,boss:true,title:`Reto final del nivel ${num1(l)}`,eq:"12 preguntas de todo el nivel, con 3 vidas"}]), NODE={}; NODES.forEach((n,i)=>{NODE[n.id]=n;n.ix=i});
+// @nucleo recorrido
 const G=id=>S.g[id]||{st:0,s:0}, beat=n=>G(n.id).st>=3, first=()=>Math.max(0,NODES.findIndex(n=>n.l===(S.lvl||"L0"))), cur=()=>NODES.find(n=>n.ix>=first()&&!beat(n))||NODES.at(-1), open=n=>n.ix<=cur().ix||beat(n), ln=()=>S.lvl?cur().l:"L0";
 function setG(id,st,s=0){const o=G(id);S.g[id]={st:Math.max(o.st,st),s:Math.max(o.s,s)};save()}
 function setLvl(l){S.lvl=l;S.lt=Date.now();S.pick=Date.now();save()}
@@ -64,8 +54,7 @@ function mk(e,{onFill,onEnter,noaid}={}){ const el=h('<div class="ex"></div>'); 
     key=(k,ev)=>{ if(k==="Backspace"){put("⌫");return true} if(k==="ArrowLeft"||k==="ArrowRight"){put(k==="ArrowLeft"?"←":"→");return true} if(k==="Tab"&&n>1){at=(at+1)%n;pt();return true} if(k==="Enter")return next()&&val0.some(v=>!v); const m={".":",","*":"·"}[k]||k; if(/^[\d,\-\/+()^·a-z√πλ]$/.test(m)&&(e.k==="x"||/^[\d,\-\/π√]$/.test(m))){put(m==="√"?"√(":m);return true} };
     el.full=()=>val0.every(Boolean); el.nextEmpty=()=>{const j=val0.findIndex(v=>!v);if(j>=0){at=j;pt();return true}} }
   return{el,pad,key,get,lock,filled:()=>e.k==="n"||e.k==="x"?get().some(Boolean):!!get()[0],full:()=>e.k==="n"||e.k==="x"?el.full():true,nextEmpty:()=>el.nextEmpty?.()} }
-const stepsH=(e,n)=>`<ol class="stp">${e.s.slice(0,n??99).map(([t,w])=>`<li>${t?`<p class="mx0">${M(t)}</p>`:""}<span>${Tx(w)}</span></li>`).join("")}</ol>`;
-const ansH=(e,G,c)=>e.k==="c"?Tx(G[0]):e.k==="f"?`<b>${+G[0]+1}.</b> ${Tx(e.lines[+G[0]])}`:G.map((g,i)=>`<span class="a1">${e.lab?`${M(e.lab[i])}${/^"/.test(e.lab[i])?":":" ="} `:e.pre?`${M(e.pre)} = `:""}${M(typeof g==="number"?N(g):g||"…",c)}${e.un&&!e.lab?" "+esc(e.un):""}</span>`).join("");
+// @nucleo solucion
 function verdict(e,G,r,blank){ const ok=r.ok; return h(`<div class="fx ${ok?"si":"no"}">${!ok&&e.q?`<p class="mq0">${M(e.q)}</p>`:""}${ok||blank?"":`<div class="fl y"><small>Tu respuesta</small><p class="sen bad0">${ansH(e,G)}</p></div>`}<div class="fl r"><small>${ok?"Correcto":e.k==="f"?"El fallo estaba aquí":"Lo correcto"}</small><p class="sen good0">${ansH(e,ok?G:e.a)}</p>${e.vt==="l"?`<i>Y tenía que salir ${M(typeof e.sol==="number"?N(e.sol):e.sol)}.</i>`:""}${r.note?`<i>${Tx(r.note)}</i>`:""}</div>${!ok&&!blank&&r.t?`<div class="fq q1"><h4>Qué ha fallado</h4><p>${Tx(r.t)}</p></div>`:""}${e.vt==="p"?"":ok?`<details class="rl"><summary><span>Ver los pasos</span></summary><div>${stepsH(e)}</div></details>`:`<div class="fq q2"><h4>${e.k==="f"?"Por qué":"Paso a paso, con tus números"}</h4>${stepsH(e)}</div>`}${ok||!UNIT[e.u]?"":`<details class="rl"><summary><span>Repasar la idea</span></summary><div><p>${Tx(UNIT[e.u].d[1]||UNIT[e.u].d[0])}</p>${UNIT[e.u].k?tip(UNIT[e.u].k):""}</div></details>`}</div>`) }
 const tip=t=>`<div class="tip"><b>Truco</b><p>${Tx(t)}</p></div>`;
 
@@ -84,15 +73,7 @@ const avSet=x=>{S.av={...avG(),...x,t:Date.now()};save();route();toast(S.av.on?`
 document.addEventListener("change",e=>{if(e.target.id==="avh"&&/^\d\d:\d\d$/.test(e.target.value)){const [h,m]=e.target.value.split(":").map(Number);avSet({h,m})}});
 document.addEventListener("click",e=>{if(e.target.closest?.('[data-act="av"]')&&!held())avSet({on:avOn()?0:1})});
 const avHi=()=>{if(S.avs||other().avs||!S.lvl)return;S.avs=1;save();setTimeout(()=>{if(!closeRun&&avOn())toast(`Nuevo: cada día a las ${avT().replace(/^0/,"")} te llega una palabra o un truco. Se cambia en Progreso.`)},1200)};
-const avisos=()=>{ const I=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), up=I(2,9); const L=[()=>{const a=2*I(11,48);return[`Reto de hoy: ${a} × 5`,`Truco: la mitad de ${a} es ${a/2}, y le pones un cero. Son ${a*5}.`]},
- ()=>{const a=I(12,78);return[`Reto de hoy: ${a} × 9`,`Truco: ${a} × 10 son ${a*10}. Quitas ${a} y quedan ${a*9}.`]},
- ()=>{const a=I(1,8),b=I(1,9-a);return[`Reto de hoy: ${a}${b} × 11`,`Truco: separas las cifras y en medio pones su suma, ${a}+${b}=${a+b}. Son ${a}${a+b}${b}.`]},
- ()=>{const a=I(2,9);return[`Reto de hoy: ${a}5 × ${a}5`,`Truco: ${a} × ${a+1} son ${a*(a+1)}, y detrás siempre va 25. Son ${a*(a+1)}25.`]},
- ()=>{const a=I(23,88);return[`Reto de hoy: ${a} + 99`,`Truco: sumas 100 y quitas 1. ${a+100} menos 1 son ${a+99}.`]},
- ()=>{const b=20*I(2,12);return[`Reto de hoy: el 15 % de ${b}`,`Truco: el 10 % son ${b/10} y el 5 % es la mitad, ${b/20}. Juntos, ${b*3/20}.`]},
- ()=>{const b=10*I(3,15);return[`Reto de hoy: ${b} € con un 20 % de descuento`,`Truco: el 10 % son ${b/10} €, así que te quitan ${b/5} €. Pagas ${b*4/5} €.`]},
- ()=>{const a=I(11,24);return[`Reto de hoy: ${a} × 25`,`Truco: 25 es la cuarta parte de 100. ${a*100} entre 4 son ${a*25}.`]}]; return shuf(L).slice(0,7).map(f=>f()) };
-
+// @nucleo avisos
 const pendAny=id=>{const p=S.pend;return p&&p.id.startsWith(id+"/")&&!p.id.endsWith("/s")?pendTx(p.id):""};
 // ---- Sesión
 let closeRun=null;
@@ -151,17 +132,14 @@ function run({title,items,lvl,lives=0,onEnd,unit,blind,cut,quiet,pid,at,once,ski
     const prac=()=>run({title:"Practicar los fallos",lvl,unit,items:shuf(G0.flatMap(g=>[1,2].map(()=>ex(g+"-"+rs())))).slice(0,8),onEnd:()=>({title:"Ya lo has practicado",msg:`Ahora vuelve al reto. Tienes ${livesFor(id)} vidas.`,act:[["Al camino",()=>{closeRun(true);route()},"alt"],["Al reto",retry]]})});
     show({dead:true,title:"Te has quedado sin vidas",msg:k>=2?"Llevas "+k+" intentos, así que cambiamos el plan: practica primero lo que has fallado, con pistas y sin vidas. En el próximo reto tendrás 5 vidas.":"No pasa nada. Lee por qué has fallado y vuelve a intentarlo, con números nuevos.",act:k>=2?[["Reintentar con 5 vidas",retry,"alt"],["Practicar los fallos",prac]]:[["Practicar los fallos",prac,"alt"],["Reintentar",retry]]}) };
   step() }
-const miss=(e,G,t)=>`<div class="rv1"><p class="ms0">${e.vt==="p"?"Faltaba el número de un paso":Tx((e.org?e.org+" ":"")+e.ask)}</p>${e.q?`<p class="mq0">${M(e.q)}</p>`:""}${e.vt==="p"?`<p class="mq0">${M(e.paso.cu+"=")}▢</p>`:""}${G?.[0]?`<p class="bad0">${ansH(e,G)}</p>`:""}<p class="good0"><b>${ansH(e,e.a)}</b></p><p>${Tx(t||e.s[0][1])}</p></div>`;
+// @nucleo fallo
 
 // ---- Vistas
 // ---- La ciudad se enciende: cada lección tiene una luz fija en el dibujo de su nivel
 // v ventana, f farol, s estrella, b barco, c refugio, g bombilla
-const LUZ={L0:[[24,126,"g"],[55,130,"g"],[86,133,"g"],[117,135,"g"],[148,136,"g"],[179,137,"g"],[210,137,"g"],[241,136,"g"],[272,135,"g"],[303,133,"g"],[334,130,"g"],[372,126,"g"]],L1:[[80,119,"v"],[98,119,"v"],[117,119,"v"],[135,119,"v"],[154,119,"v"],[172,119,"v"],[191,119,"v"],[209,119,"v"],[228,119,"v"],[246,119,"v"],[265,119,"v"],[283,119,"v"],[302,119,"v"],[320,119,"v"]],L2:[[16,176,"f"],[38,176,"f"],[60,176,"f"],[80,176,"f"],[40,224,"b"],[98,96,"v"],[118,176,"f"],[140,176,"f"],[136,236,"b"],[162,176,"f"],[184,176,"f"],[206,176,"f"],[228,176,"f"],[232,224,"b"],[250,176,"f"],[272,176,"f"],[302,96,"v"],[322,176,"f"],[344,176,"f"],[344,234,"b"],[366,176,"f"],[388,176,"f"]],L3:[[24,206,"c"],[44,236,"c"],[56,188,"c"],[88,214,"c"],[112,240,"c"],[134,204,"c"],[150,238,"c"],[160,184,"c"],[182,222,"c"],[200,166,"c"],[206,204,"c"],[232,238,"c"],[236,146,"c"],[250,192,"c"],[270,218,"c"],[286,172,"c"],[300,240,"c"],[318,200,"c"],[340,178,"c"],[354,214,"c"],[386,196,"c"],[388,238,"c"]],L4:[[20,234,"f"],[55,230,"f"],[90,236,"f"],[128,232,"f"],[150,121,"v"],[162,236,"f"],[176,115,"v"],[224,115,"v"],[240,236,"f"],[250,121,"v"],[272,232,"f"],[310,236,"f"],[345,230,"f"],[380,234,"f"]],L5:[[18,112,"s"],[52,134,"s"],[88,98,"s"],[100,162,"s"],[122,128,"s"],[142,100,"s"],[262,112,"s"],[292,138,"s"],[304,168,"s"],[322,104,"s"],[352,132,"s"],[382,110,"s"]]};
+// @nucleo ciudad
 const repLuz=()=>new Set(due());
-function luzG([x,y,t],on,rep,nw){ const glow=on?`<circle r="11" fill="#ffd257" opacity=".25"/><circle r="7" fill="#ffd257" opacity=".4"/>`:"", f=on?"#fff0a6":"#14102c", st=on?` stroke="#c77700" stroke-width=".8"`:` stroke="#ffffffb0" stroke-width="1" fill-opacity=".55"`;
-  const hole=t==="v"?`<rect x="-3.500" y="-4.500" width="7" height="9" rx="2.500" fill="${f}"${st}/>`:t==="s"?`<path d="M0-7L1.800-1.800 7 0 1.800 1.800 0 7-1.800 1.800-7 0-1.800-1.800z" fill="${f}"${st}/>`:`<circle r="4" fill="${f}"${st}/>`;
-  const foot=t==="f"?`<path d="M0 3v11" stroke="#14102c" stroke-width="2"/>`:t==="b"?`<path d="M-9 5h18l-4 5h-10z" fill="#14102c" stroke="#ffffff80" stroke-width=".8"/>`:t==="c"?`<path d="M-8-4L0-11 8-4v12H-8z" fill="#2a140a" stroke="#ffffff40" stroke-width=".8"/>`:t==="g"?`<path d="M0-8v5" stroke="#14102c" stroke-width="1.600"/>`:"";
-  return `<g transform="translate(${x} ${y})">${foot}<g class="${nw?"lznew":""}">${glow}${hole}</g>${rep?`<circle class="lzrep" r="9" fill="none" stroke="#fff" stroke-width="1.600"/>`:""}</g>`; }
+// @nucleo luz
 const luces=l=>{const R=repLuz();return NODES.filter(n=>n.l===l&&!n.boss).map(n=>({n,on:beat(n),rep:beat(n)&&R.has(n.id)}))};
 const luzTxt=L=>`${L.filter(x=>x.on).length} de ${L.length} luces encendidas`;
 function litScene(l,nw){ const L=luces(l), P=LUZ[l]||[]; const wire=P[0]?.[2]==="g"?`<path d="M0 112Q200 148 400 112" fill="none" stroke="#14102c" stroke-width="1.600"/>`:"";
@@ -178,14 +156,8 @@ const lzBind=()=>app.querySelectorAll("[data-lz]").forEach(b=>b.onclick=()=>lzSh
 const aroHoy=t=>`<a class="aro" href="#progreso" aria-label="${t} de ${S.goal} ejercicios hoy"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18"/><circle cx="22" cy="22" r="18" class="f${t?"":" z0"}" pathLength="100" style="--p:${Math.min(100,Math.round(100*t/S.goal))}"/></svg><b aria-hidden="true">${t>=S.goal?ic("ok"):t}</b></a>`;
 const head=(t,s,back,bt,pre="")=>`<header class="pg">${scene(body.className.match(/L\d/)?.[0]||"L0")}<div class="w">${back?`<a class="bk" href="${back}">${ic("bk")}${bt}</a>`:""}${pre}<h1>${t}</h1>${s?`<p>${s}</p>`:""}</div></header>`;
 let io;function reveal(){fit(app);const E=$$(".rv:not(.v)");if(RM()||!window.IntersectionObserver){E.forEach(x=>x.classList.add("v"));$$("[data-to]",app).forEach(countUp);return}io??=new IntersectionObserver(L=>L.forEach(x=>{if(x.isIntersecting){x.target.classList.add("v");io.unobserve(x.target);$$("[data-to]",x.target).forEach(countUp)}}),{rootMargin:"0px 0px -6% 0px"});E.forEach(x=>io.observe(x))}
-const idea1=u=>u.d.map((x,i)=>`<p class="${i?"":"big1"}">${Tx(x)}</p>`).join(""), fig1=u=>u.v?`<div class="vz">${u.v()}</div>`:"";
-const steps1=(u,all)=>`<div class="bld" data-n="${all?1:0}"><p class="bes">${Tx(u.p[0])}</p><ol>${u.p.slice(1).map(([t,w])=>`<li ${all?"":"hidden"}><p>${M(t)}</p><span>${Tx(w)}</span></li>`).join("")}</ol></div>`;
-const why1=u=>u.y.map(([t,x])=>`<div class="yq"><h3 aria-level="2">${Tx(t)}</h3><p>${Tx(x)}</p></div>`).join(""), bad1=u=>u.x.map(([a,b,w])=>`<div class="err"><p class="bad0">${Tx(a)}</p><p class="good0">${Tx(b)}</p><i>${Tx(w)}</i></div>`).join("");
-const pickU=(u,plan)=>{const salt=Date.now().toString(36).slice(-5)+Math.floor(Math.random()*36**2).toString(36),seen=new Set();return plan.flatMap((n,k)=>n?pickEx(u.id,k,n,salt+k,seen):[])};
-const oneOf=(u,k=Math.random()*3|0)=>{const g=u.sec[k].g.length;return ex(`${u.id}:${"ABC"[k]}#${Math.random()*g|0}-${Math.floor(Math.random()*36**6).toString(36)}r`)};
-const C=(t,b,x={})=>({k:"card",html:`<h2>${t}</h2>${b}`,...x});
-const STG=[["Explicación","graduation-cap"],["Ejercicios","puzzle-piece"],["Reto","flag-checkered"]];
-function bossItems(l){return shuf(UNITS.filter(u=>u.l===l)).slice(0,12).map(u=>oneOf(u,1+(Math.random()*2|0)))}
+// @nucleo explicacion
+// @nucleo montar
 function play(n,st,sec){ if(!n||!open(n))return toast("Esta lección aún está cerrada"); const g=G(n.id); if(st===undefined)st=n.boss?2:Math.min(g.st,2); if(!n.boss&&st===2&&g.st<2)return toast("Antes haz los tres ejercicios");
   const was=beat(n), map=["Al camino",()=>{closeRun(true);/^#?(jugar)?$/.test(location.hash)?route():location.hash="#jugar"},"alt"];
   if(!n.boss&&st===0){ const mid=Math.ceil(n.d.length/2); return run({title:"Explicación",lvl:n.l,unit:n,skip:()=>{setG(n.id,1);play(n,1,0)},...resume(n.id+"/0",[C("La idea, desde cero",n.d.slice(0,mid).map((x,i)=>`<p class="${i?"":"big1"}">${Tx(x)}</p>`).join("")+fig1(n)),...(n.d.length>mid?[C("Un poco más",n.d.slice(mid).map(x=>`<p>${Tx(x)}</p>`).join(""))]:[]),C("Paso a paso",`<p class="mut">Lo hacemos juntos. Toca para ver cada paso.</p>${steps1(n)}`),C("¿Por qué es así?",why1(n)+tip(n.k)),C("Errores típicos",bad1(n),{btn:"Probar"}),...pickU(n,[2,0,0])],ex),onEnd:({p})=>{const fresh=g.st<1;setG(n.id,1);return{title:p>=50?"Ya lo tienes":"Explicación terminada",xp:fresh?20:0,msg:"Ahora a practicarlo con calma, sin vidas y con pistas.",act:[map,["Ejercicio A",()=>play(n,1,0)]]}}}) }
@@ -285,17 +257,10 @@ function fast(op){ if(closeRun)closeRun(true); const R=$("#run");R.className=ln(
   const kd=e=>{if(/^\d$/.test(e.key))put(e.key);else if(e.key==="Backspace")put("⌫")};document.addEventListener("keydown",kd); $(".ft .w",R).append(keypad({k:"n"},put)); const sk=h('<button class="alt">Saltar</button>');sk.onclick=()=>{if(!on)return;bad.push(cur0);v="";mkq();pt()};$(".ft .w",R).append(sk); mkq();pt();
   const tick=()=>{if(!on)return;left=Math.max(0,(end0-t0())/1000);$(".hd b",R).textContent=Math.min(60,Math.ceil(left));$(".hd .bar i",R).style.width=left/60*100+"%";if(left<=0){on=false;document.removeEventListener("keydown",kd);const best=S.rec[op]||0,rec=n>best;S.rec[op]=Math.max(best,n);save();$(".bd .w",R).innerHTML=`<div class="qst fin"><div class="fin0">${nex("ok","big")}<h1>${pl(n,"cuenta","cuentas")} en un minuto</h1><p class="big1">${rec?n?"¡Nuevo récord!":"La próxima sale mejor.":`Tu récord es ${best}.`}</p></div>${bad.length?`<div class="rev"><h3 aria-level="2">Las que has saltado</h3><p class="skd">${bad.slice(0,12).map(x=>M(x.q+"="+x.s)).join("")}</p></div>`:""}</div>`;$(".ft .w",R).innerHTML="";const b1=h('<button class="alt">Salir</button>'),b2=h('<button class="pri">Otra vez</button>');b1.onclick=stop;b2.onclick=()=>{closeRun=null;fast(op)};$(".ft .w",R).append(b1,b2);if(rec&&n){snd(2);confetti($(".nex",R),34)}return}requestAnimationFrame(tick)};tick() }
 // Raíces de las palabras de un título, para no ofrecer como «falsa» una lección que también valdría
-const stems=t=>new Set((t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[a-zñ]{4,}/g)||[]).map(w=>w.slice(0,5)).filter(w=>!/^(decir|como|para|donde|cuand|algo|esta|este|cosa|quier|antes|entre)/.test(w)));
-// Áreas que se pisan (una sucesión también es un límite, un área sale de una integral…): nunca salen juntas como opciones
-const PISA={ana:"ana log fun edo geo lin est",log:"log ana est",fun:"fun geo ana alg",geo:"geo lin fun ana",lin:"lin alg geo ana",alg:"alg lin fun cal",est:"est fra ana log",fra:"fra est",cal:"alg",edo:"edo ana"};
-const PAR=[["0-2","0-3"],["0-4","0-5"],["0-6","0-7","0-8"],["0-9","0-10"],["2-1","2-2","2-3"],["2-4","2-6","2-7"]];
-const rival=(u,x)=>u.id!=="0-12"&&x.id!=="0-12"&&!PISA[u.fam]?.split(" ").includes(x.fam)&&!(x.l==="L0"&&u.l!=="L0")&&!PAR.some(p=>p.includes(u.id)&&p.includes(x.id));
-const akin=(a,b)=>{const B=stems(b);return[...stems(a)].some(w=>B.has(w))};
+// @nucleo familias
 // «¿De qué va esta?»: antes de contestar, reconocer el tema. No puntúa: solo entrena el ojo
 document.addEventListener("click",e=>{const b=e.target.closest?.(".tq [data-q]");if(!b||b.disabled)return;const B=b.closest(".tq"),ok=b.dataset.q==="1";B.querySelectorAll("[data-q]").forEach(x=>{x.disabled=true;x.classList.toggle("si",x.dataset.q==="1");x.classList.toggle("no",x===b&&!ok)});const r=B.querySelector(".tqr");r.hidden=false;r.innerHTML=(ok?"<b>Eso es.</b> ":"<b>No es esa.</b> ")+B.querySelector("template").innerHTML;live(r.textContent);r.scrollIntoView?.({block:"nearest",behavior:RM()?"auto":"smooth"});const F=b.closest("#run")?.querySelector(".ft .w>button:last-child");F&&F.focus({preventScroll:true})});
-const topic=(top,ti,others,why)=>({k:"card",key:"card",html:`<div class="tq"><h2>¿De qué va esta?</h2><p class="mut">No hay que resolver nada todavía. Solo reconoce el tema.</p>${top}<div class="ch">${shuf([[ti,1],...others.map(x=>[x,0])]).map(([t,y])=>`<button type="button" data-q="${y}">${t}</button>`).join("")}</div><p class="tqr" aria-live="polite" hidden></p><template>${why}</template></div>`});
-// Mezclar sin que caigan dos seguidas de la misma lección. Las tarjetas van pegadas a su ejercicio
-const spread=G=>{const L=shuf(G),o=[];while(L.length){const p=o.at(-1)?.u;let i=L.findIndex(g=>g.u!==p);o.push(L.splice(i<0?0:i,1)[0])}return o.flatMap(g=>g.it)};
+// @nucleo mezcla
 const OT=t=>Tx(t), FIT=x=>fit(x), NAROT=()=>{}, KB=k=>k.replace(/~[pl]$/,""), KEYOK=k=>{try{return !!UNIT[k.split(":")[0]]&&!!ex(k)}catch{return false}}, TIPO=c=>CODE[c][0];
 const FALLOS=c=>S.log.filter(x=>!x.ok&&x.c===c&&Date.now()-x.t<21*DIA&&KEYOK(x.k));
 const CUATRO=c=>{const B=[...new Set(FALLOS(c).map(x=>x.k.replace(/-\w+(~[pl])?$/,"")))].reverse(), o=[];for(let i=0;B.length&&o.length<4&&i<12;i++){const e=ex(B[i%B.length]+"-"+Math.floor(Math.random()*36**6).toString(36)+"n");if(e&&!o.some(z=>z.ask===e.ask&&z.q===e.q))o.push(e)}return o};
