@@ -17,7 +17,7 @@ const EN = { v5: true, pick: hoy, ep: 0, mig: true, xp: 420, snd: true, lvl: "A1
   log: [{ t: hoy - 2 * DIA, k: "a1-1:A1", ok: 0, a: "are" }, { t: hoy - DIA, k: "a1-1:A0", ok: 1 }], days: { [dia(1)]: 12, [dia(2)]: 7 }, exam: { "L:a1-1": 80 }, campoFuturo: { x: 1 } };
 const MA = { pick: hoy, ep: 0, xp: 150, snd: true, lvl: "L0", lt: hoy - 9 * DIA, place: null, goal: 20, gt: 5, g: {}, sec: {}, srs: {}, log: [], days: { [dia(1)]: 9 }, exam: {}, rec: {}, vok: { "l0-1": 2 }, best: 4 };
 // Un caso que no se puede ejecutar se cuenta como omitido, nunca como correcto
-class Omite extends Error {} const VOCES = process.env.VOCES, HAYVOZ = Object.keys(JSON.parse(fs.readFileSync(path.join(DIST, "voces/indice.json"), "utf8")).claves).length, omite = (si, m) => { if (si) throw new Omite(m) };
+class Omite extends Error {} const VOCES = process.env.VOCES, INDICE = JSON.parse(fs.readFileSync(path.join(DIST, "voces/indice.json"), "utf8")), HAYVOZ = Object.keys(INDICE.claves).length, NVOZ = INDICE.archivos.length, MBVOZ = Math.ceil(INDICE.archivos.reduce((s, a) => s + a.bytes, 0) / 1e6), omite = (si, m) => { if (si) throw new Omite(m) };
 const casos = []; const caso = async (n, f) => { const t = Date.now(); try { const d = await f(); casos.push([1, n]); console.log("ok   ", n, d === undefined ? "" : "· " + d, `(${Date.now() - t} ms)`) } catch (e) { if (e instanceof Omite) { casos.push([2, n]); return console.log("OMITIDA", n, "·", e.message) } casos.push([0, n]); console.log("FALLA", n, "·", String(e.message).slice(0, 700)) } };
 
 (async () => {
@@ -244,6 +244,14 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     await v.close(); await CABE(w); await w.click("#nssin [data-toca]"); await w.waitForSelector("#nssin", { state: "detached" }); assert.equal((await ahora(w, "en")).xp, 450); await w.context().close();
   });
   const pendiente = async () => { const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...EN, xp: 430 })); await enIngles(v); await LLENO(v); await sube(v, 550); await v.waitForSelector("#nssin"); await CABE(v); return v }, da = (w, xp) => w.waitForFunction(xp => { try { return !window.__antes && JSON.parse(nsSave.en).xp === xp } catch { return false } }, xp);
+  await caso("Lo pendiente que llega mientras la ventana lee la partida no se descarta ni se confirma antes de tiempo", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...EN, xp: 430 })); await v.evaluate(async () => { const c = (await nsPuente.copias()).find(c => c.hay?.xp === 420); await nsPuente.vuelve([c.id]) });   // ya se ha vuelto a una copia una vez
+    await enIngles(v); await LLENO(v); await sube(v, 550); await v.waitForSelector("#nssin"); await CABE(v); await v.evaluate(() => { const o = BroadcastChannel.prototype.postMessage; BroadcastChannel.prototype.postMessage = function (m) { if (m.lista) window.__suelta = () => o.call(this, m); else o.call(this, m) } });
+    const w = await v.context().newPage(); w.on("pageerror", e => err.push(e.message)); await w.addInitScript(() => { const P = IDBObjectStore.prototype, o = P.get, d = Object.getOwnPropertyDescriptor(IDBRequest.prototype, "onsuccess");
+      P.get = function (k) { const r = o.call(this, k); if (k === "vueltas" && this.transaction.mode === "readonly") Object.defineProperty(r, "onsuccess", { set(f) { d.set.call(this, () => { window.__leyendo = 1; setTimeout(f, 800) }) } }); return r } });
+    await w.goto(URL0); await w.waitForFunction(() => window.__leyendo); await v.evaluate(() => __suelta()); await w.waitForSelector(".sj"); await w.evaluate(() => nsPuente.espera()); assert.equal(await xpDe(w), 550); assert.equal((await ahora(w, "en")).xp, 550);
+    await v.waitForFunction(() => /está guardado/.test(document.querySelector("#nsotra").textContent)); assert.equal(await v.evaluate(() => sessionStorage.getItem("ns-sin-en")), null); await v.context().close();
+  });
   await caso("Tres ventanas: con un aviso atrasado, lo pendiente llega a la que manda y no a la del aviso", async () => {
     const v = await pendiente(), w = await v.context().newPage(); await w.addInitScript(() => { const o = BroadcastChannel.prototype.postMessage; BroadcastChannel.prototype.postMessage = function (m) { if (!m.manda) o.call(this, m) } });   // el aviso de esta aún no ha llegado
     await w.goto(URL0); await w.waitForSelector(".sj"); assert.equal(await xpDe(w), 430); await w.evaluate(() => { window.__antes = 1 }); const x = await v.context().newPage(); await x.goto(URL0 + "app.webmanifest"); await x.evaluate(() => new BroadcastChannel("nextstop").postMessage({ manda: "relevada" }));
@@ -297,14 +305,23 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
   });
   await caso("Voces: se ve cómo van, si se corta se puede reintentar y si no caben lo dice antes de bajar", async () => { omite(!HAYVOZ, "construida sin voces");
     const v = await nueva(), dice = t => v.waitForFunction(t => document.querySelector("#nsvoces")?.textContent.includes(t), t); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button");
-    await v.evaluate(() => { window.__e = navigator.storage.estimate; navigator.storage.estimate = async () => ({ quota: 5e7, usage: 4e7 }); nsAsk = { voz: 1 } }); pedidos = []; await dice("Hacen falta unos 42 MB"); assert.equal(pedidos.filter(x => x.endsWith(".bin")).length, 0); await foto(v, "voces-no-caben");
+    await v.evaluate(() => { window.__e = navigator.storage.estimate; navigator.storage.estimate = async () => ({ quota: 5e7, usage: 4e7 }); nsAsk = { voz: 1 } }); pedidos = []; await dice(`Hacen falta unos ${MBVOZ} MB`); assert.equal(pedidos.filter(x => x.endsWith(".bin")).length, 0); await foto(v, "voces-no-caben");
     await v.evaluate(() => { navigator.storage.estimate = async () => ({ quota: 1e9, usage: 0 }) }); await v.evaluate(() => { location.hash = "#ajustes" }); pedidos = []; corta = 4; await v.click("#nsvoces [data-toca]"); await dice("Se ha cortado"); await v.evaluate(() => nsOpen("en")); await dice("Se ha cortado"); assert.equal(await v.evaluate(() => nsVN), 0);
-    await v.evaluate(() => { window.__p = []; new MutationObserver(() => window.__p.push(document.querySelector("#nsvoces span")?.textContent)).observe(document.querySelector("#nsvoces"), { childList: true, subtree: true }) }); corta = 0; await v.click("#nsvoces [data-toca]"); await dice("Voces puestas"); assert(await v.evaluate(() => __p.some(x => /^(\d+) de 15/.test(x)))); assert.equal(await v.evaluate(() => nsVN), HAYVOZ);
+    await v.evaluate(() => { window.__p = []; new MutationObserver(() => window.__p.push(document.querySelector("#nsvoces span")?.textContent)).observe(document.querySelector("#nsvoces"), { childList: true, subtree: true }) }); corta = 0; await v.click("#nsvoces [data-toca]"); await dice("Voces puestas"); assert(await v.evaluate(n => __p.some(x => x?.startsWith(`${n} de ${n}.`)), NVOZ)); assert.equal(await v.evaluate(() => nsVN), HAYVOZ);
     await v.click("#nsvoces button"); assert.equal(await v.locator("#nsbarras").count(), 0); await v.evaluate(() => { nsErr.length = 0 }); await v.context().close();
+  });
+  await caso("Voces nuevas: a quien ya tenía las anteriores se le ofrecen y solo baja las que faltan", async () => { omite(!HAYVOZ, "construida sin voces");
+    const D2 = fs.mkdtempSync(path.join(require("os").tmpdir(), "ns-vz-")); fs.cpSync(DIST, D2, { recursive: true }); const f = path.join(D2, "voces/indice.json"), I = JSON.parse(fs.readFileSync(f, "utf8")), u = I.archivos.length - 1, falta = Object.keys(I.claves).find(k => I.claves[k][0] === u), otraV = Object.keys(I.claves).find(k => !I.claves[k][0]);
+    I.archivos.pop(); for (const k in I.claves) if (I.claves[k][0] === u) delete I.claves[k]; fs.writeFileSync(f, JSON.stringify(I)); const bins = () => pedidos.filter(x => x.endsWith(".bin")).length, suena = (v, k) => v.evaluate(async k => !!(await nsVoz([k]))[k], k);
+    try { raiz = D2; const v = await nueva(); await v.evaluate(() => nsPuente.baja()); await v.reload(); await v.waitForSelector(".sj"); await v.waitForTimeout(500); assert.equal(await v.locator("#nsvoces").count(), 0, "ofrece voces sin que haya nuevas");
+      raiz = DIST; await v.reload(); await v.waitForFunction(() => /Hay voces nuevas/.test(document.querySelector("#nsvoces")?.textContent)); await foto(v, "voces-nuevas"); assert.equal(await v.evaluate(() => nsVN), Object.keys(I.claves).length); assert(await suena(v, otraV)); assert(!await suena(v, falta));
+      pedidos = []; await v.click("#nsvoces [data-toca]"); await v.waitForFunction(() => /Voces puestas/.test(document.querySelector("#nsvoces").textContent)); assert.equal(bins(), 1); assert.equal(await v.evaluate(() => nsVN), HAYVOZ); assert(await suena(v, otraV) && await suena(v, falta));
+      await v.reload(); await v.waitForSelector(".sj"); await v.waitForTimeout(500); assert.equal(await v.locator("#nsvoces").count(), 0); await v.context().close();
+    } finally { raiz = DIST; fs.rmSync(D2, { recursive: true, force: true }) }
   });
   await caso("Si se corta la descarga de voces, no se dan por puestas y luego sigue donde iba", async () => { omite(!HAYVOZ, "construida sin voces");
     await portada(); pedidos = []; corta = 4; assert.equal(await p.evaluate(() => nsPuente.baja().then(() => "bien", () => "cortada")), "cortada"); assert.equal(await p.evaluate(() => nsPuente.voces()), 0);
-    corta = 0; pedidos = []; const n = await p.evaluate(() => nsPuente.baja()); assert.equal(n, HAYVOZ); return `${n} frases; en el segundo intento pidió ${pedidos.filter(x => x.endsWith(".bin")).length} de 15 archivos`;
+    corta = 0; pedidos = []; const n = await p.evaluate(() => nsPuente.baja()); assert.equal(n, HAYVOZ); return `${n} frases; en el segundo intento pidió ${pedidos.filter(x => x.endsWith(".bin")).length} de ${NVOZ} archivos`;
   });
   await c.setOffline(true); srv.close(); srv.closeAllConnections();
   await caso("Con el servidor apagado y sin red abre todo y conserva la partida", async () => { for (const id of ["en", "ma"]) { await portada(); await entra(id); assert.equal((await guardado(id)).lvl, id === "en" ? "A1" : "L0") } });
@@ -335,6 +352,12 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
   });
   await caso("Un cambio en la partida de matemáticas sigue ahí al recargar", async () => {
     await portada(); await entra("ma"); const a = await guardado("ma"); await p.evaluate(() => { const x = JSON.parse(nsSave.ma); x.xp += 5; nsSave.ma = JSON.stringify(x) }); await p.evaluate(() => nsPuente.espera()); await p.reload(); await lista(".sj"); assert.equal((await guardado("ma")).xp, a.xp + 5); return "escrito con nsSave, sin tocar la pantalla";
+  });
+  // Si la página sale de fuentes/ (y no del NextStop.js publicado), se prueba también cómo lee: comprueba.sh ya asegura que son la misma
+  const F = path.join(__dirname, "../../fuentes"), pag = path.join(DIST, "paginas/en.html"), lee = fs.readFileSync(path.join(F, "ingles/app.js"), "utf8").match(/^async function say\([\s\S]*?^\}$/m)[0], deFuentes = fs.readFileSync(pag, "utf8").includes(lee);
+  if (deFuentes && HAYVOZ && VOCES) await caso("Lecturas: las historias tienen todas sus grabaciones y ninguna se da por buena si falta audio", async () => {
+    const r = await new Promise(f => require("child_process").execFile(process.execPath, [path.join(F, "prueba-voz.mjs")], { timeout: 180000, env: { ...process.env, MODULOS: __dirname, PAGINA: pag, INDICE: path.join(DIST, "voces/indice.json") } }, (e, out, er) => f({ e, out: out + er })));
+    assert(!r.e, r.out.split("\n").filter(x => !x.startsWith("bien")).join("\n") || String(r.e)); return r.out.split("\n").filter(x => x.startsWith("bien")).length + " comprobaciones";
   });
   await caso("Espacio usado", () => p.evaluate(async () => { const e = await navigator.storage.estimate(); return (e.usage / 1e6).toFixed(1) + " MB" }));
 
