@@ -85,8 +85,10 @@
     let otras = 0; const suman = []; try { otras = (await navigator.locks.query()).held.filter(l => l.name === "ns-ventana").length; navigator.locks.request("ns-ventana", { mode: "shared" }, () => new Promise(() => {})) } catch {}
     const fin = new Promise(ok => { llega = m => { suman.push(m); if (new Set(suman.map(x => x.de)).size >= otras) ok() } });
     try { await guarda({}).finally(abre1); if (canal && otras) await Promise.race([fin, new Promise(ok => setTimeout(ok, 700))]) } catch (e) { fallos.push("tomar el mando: " + e) }   // una ventana dormida no contesta: no se la espera más
-    llega = null; const P = (await base()).transaction("partida").objectStore("partida"), [v, en, ma, vu] = await Promise.all(["ventana", "en", "ma", "vueltas"].map(k => pide(P.get(k))));
-    if (!mando) leida = { ventana: v, en, ma }; partida.en = en || null; partida.ma = ma || null; vueltas = vu || {};
+    // Se siguen apartando los mensajes hasta tener leídos la partida y `vueltas`. De ahí a sumarlos no puede haber ninguna espera:
+    // con `vueltas` vacío, lo pendiente parecería anterior a una copia, se descartaría y se confirmaría
+    const P = (await base()).transaction("partida").objectStore("partida"), [v, en, ma, vu] = await Promise.all(["ventana", "en", "ma", "vueltas"].map(k => pide(P.get(k))));
+    llega = null; if (!mando) leida = { ventana: v, en, ma }; partida.en = en || null; partida.ma = ma || null; vueltas = vu || {};
     const mio = {}, suyas = {}; for (const k of ["en", "ma"]) try { const t = /^(\d+)\|(.+)$/s.exec(sessionStorage.getItem(SIN + k)); if (t) { suyas[k] = +t[1]; mio[k] = t[2] } } catch {}
     suma(mio, suyas); for (const m of suman) suma(m.sin, m.vueltas, m.de); acusa();
   }
@@ -235,6 +237,12 @@
       else di("Se ha cortado la descarga", "Lo que ya ha bajado se conserva. Comprueba la conexión y reintenta.", otra);
     }
   }
+  // Si se han publicado grabaciones después de bajar las voces, se ofrecen: solo se baja lo que falta
+  async function nuevas() {
+    const r = await fetch("voces/indice.json", { cache: "no-cache" }); if (!r.ok) return;
+    const F = (await r.json()).archivos.filter(a => !indice.archivos.some(b => b.f === a.f)); if (!F.length || bajando) return;
+    barra("nsvoces", { titulo: "Hay voces nuevas", texto: `Ocupan ${mega(F.reduce((s, a) => s + a.bytes, 0))}. Las que ya tienes se quedan.`, boton: "Bajar", toca: ponVoces });
+  }
   const b64 = u => { let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s) };
   window.nsVoz = async K => {
     if (!window.nsVN || !indice) return null;
@@ -285,6 +293,6 @@
     window.nsVN = await voces();
     letras = await Promise.all([["Gabarito", "400 900"], ["KM", "400"], ["KI", "400"], ["K2", "400"]].map(async ([n, w]) => new FontFace(n, await (await fetch(`letras/${n}.woff2`)).arrayBuffer(), { weight: w }).load()));
     navigator.serviceWorker?.register("sw.js"); navigator.storage?.persist?.();
-    window.nsEst = 0; await window.nsOpen("hub");
+    window.nsEst = 0; await window.nsOpen("hub"); if (indice) nuevas().catch(() => {});   // sin conexión no se dice nada
   })().catch(e => { fallos.push(String(e)); const d = document.getElementById("ns"); if (d) d.textContent = "No se ha podido abrir. Motivo: " + (e?.message || e) });
 })();
