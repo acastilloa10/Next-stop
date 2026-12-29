@@ -15,14 +15,16 @@ const carga=()=>{ if(DIC)return; DIC=new Map();BLOQ={};
 };
 const EXTRA=`advisor airbag airbnb aka am approx atm aubergine aubergines auntie baguette bestie bio biopic bungee cafes carbonara carpool carpooling carsharing cashpoint cd cds chatbot chatbots churros cm com congrats coronavirus courgette courgettes coworking crossfit curricular cv cvs cyberbullying diy dj djs dr duvets dvd dvds ebook ebooks eco eg etc ex facemask faq feria fundraising gamers gps hairdryer hardcore homeschooling housemate housemates http ie indie influencers jetlag jpg kg km lockdown lockdowns macchiato mafia max mega messaging micro min mindset mm mp mr mrs ms neo ngo ngos nintendo offline ok paellas paracetamol parmesan payslip pc pcs pdf pesto photoshop photovoltaic physio pic pics pilates playstation pm powerpoint ps quinoa ramen reggaeton reiki retro risotto rollerblades rollerblading routers sangria satnav seatbelt seatbelts sms soya spotify storyline sunburnt suncream sustainability taekwondo tapa tech telework teleworking themed tiramisu touchscreen tracksuit tramway tramways turbo tv tvs uber underway uploaded uploads url usb videogame videogames vlogs volunteerism vs webpage wellbeing www xbox youtubers yuan zumba telly maths headhunt headhunts headhunted heatwave heatwaves multitask multitasking tailback tailbacks app apps wifi online email emails selfie selfies smartphone smartphones website websites blog internet laptop paella tapas tortilla gazpacho flamenco fiesta siesta ok okay vlog podcast emoji hashtag youtuber influencer padel cafe stakeholder flatmate flatmates takeaway takeaways yoghurt yoghurts dataset outlier rota hoover hoovering hoovered flatshare google whatsapp netflix instagram youtube tiktok facebook gym covid`;
 /* nombres propios: se reconocen y se escriben con mayúscula */
-const PAISES=`philippines spain england france germany italy portugal ireland scotland wales america europe africa asia australia canada mexico argentina colombia peru chile cuba brazil japan india russia greece morocco sweden norway denmark holland netherlands belgium switzerland austria poland romania egypt britain venezuela ecuador bolivia uruguay`;
-const IDIOMAS=`english spanish french german italian portuguese chinese japanese russian arabic british american catalan galician basque dutch greek irish scottish mexican european african asian australian canadian argentinian brazilian indian moroccan`;
-const CIUDADES=`madrid barcelona valencia seville sevilla malaga málaga bilbao granada toledo salamanca cordoba córdoba zaragoza murcia alicante santander oviedo gijon pamplona vigo cadiz cádiz almeria marbella benidorm ibiza mallorca menorca tenerife lanzarote andalusia andalucia catalonia galicia asturias london paris rome berlin lisbon dublin edinburgh manchester liverpool oxford cambridge brighton bristol york boston chicago miami tokyo amsterdam brussels vienna prague venice florence milan porto`;
-const NOMBRES=`alvaro álvaro ana maria marta lucia laura paula sara elena carmen pilar isabel rosa julia sofia alba irene nuria silvia cristina beatriz raquel monica patricia eva ines clara andrea juan jose pepe antonio manuel paco francisco javier javi david daniel carlos miguel pedro pablo sergio alejandro alex jorge luis rafa rafael fernando alberto diego mario hugo lucas martin adrian ivan ruben oscar victor marcos john james tom sam max bob peter paul mary jane emma lucy kate anna mark mike jack harry george emily sarah susan helen ben dan tim joe nick alice leo nina garcia lopez martinez sanchez perez gomez smith jones brown`;
+const PAISES=`spain england france germany italy portugal ireland scotland wales america europe africa asia australia canada mexico argentina colombia peru chile cuba brazil japan india russia greece morocco sweden norway denmark holland netherlands belgium switzerland austria poland romania egypt britain venezuela ecuador bolivia uruguay philippines china thailand vietnam iceland finland hungary croatia serbia slovenia bulgaria ukraine israel iran iraq syria lebanon tunisia algeria nigeria kenya senegal cameroon ethiopia ghana nepal pakistan bangladesh indonesia malaysia singapore korea taiwan jamaica honduras guatemala nicaragua panama paraguay luxembourg malta cyprus estonia latvia lithuania andorra`;
+const IDIOMAS=`english spanish french german italian portuguese chinese japanese russian arabic british american catalan galician basque dutch greek irish scottish mexican european african asian australian canadian argentinian brazilian indian moroccan filipino filipina thai turkish swedish norwegian danish finnish romanian ukrainian colombian peruvian cuban venezuelan ecuadorian chilean bolivian korean vietnamese egyptian belgian swiss austrian hungarian croatian bulgarian senegalese nigerian andalusian`;
+const CIUDADES=`madrid barcelona valencia seville sevilla malaga málaga bilbao granada toledo salamanca cordoba córdoba zaragoza murcia alicante santander oviedo gijon pamplona vigo cadiz cádiz almeria marbella benidorm ibiza mallorca menorca tenerife lanzarote andalusia andalucia catalonia galicia asturias london paris rome berlin lisbon dublin edinburgh manchester liverpool oxford cambridge brighton bristol york boston chicago miami tokyo amsterdam brussels vienna prague venice florence milan porto huelva jaen badajoz caceres burgos valladolid logrono vitoria lleida tarragona girona castellon albacete cuenca guadalajara segovia avila soria teruel huesca lugo ourense pontevedra melilla ceuta ronda nerja torremolinos fuengirola manila cebu dubai bangkok istanbul athens budapest warsaw krakow stockholm copenhagen oslo helsinki munich frankfurt hamburg lyon marseille naples turin bologna marrakech casablanca cairo moscow beijing shanghai sydney melbourne toronto montreal vancouver bogota caracas havana santiago getafe leganes mostoles alcorcon fuenlabrada parla alcobendas pozuelo majadahonda torrejon valdemoro aranjuez badalona terrassa sabadell mataro elche cartagena jerez algeciras gandia benicassim cullera denia torrevieja sanlucar chipiona tarifa conil carabanchel vallecas usera moratalaz`;
+const MARCAS=`netflix instagram facebook whatsapp youtube google amazon spotify tiktok twitter ikea mercadona hbo disney playstation xbox nintendo iphone airbnb uber`;
+const NOMBRES=`ana maria marta lucia laura paula sara elena carmen pilar isabel rosa julia sofia alba irene nuria silvia cristina beatriz raquel monica patricia eva ines clara andrea juan jose pepe antonio manuel paco francisco javier javi david daniel carlos miguel pedro pablo sergio alejandro alex jorge luis rafa rafael fernando alberto diego mario hugo lucas martin adrian ivan ruben oscar victor marcos john james tom sam max bob peter paul mary jane emma lucy kate anna mark mike jack harry george emily sarah susan helen ben dan tim joe nick alice leo nina alvaro álvaro gonzalo guillermo ignacio nacho iker aitor unai jaime joaquin roberto ricardo ramon enrique eduardo emilio esteban felipe gabriel gerardo german guille ismael jesus joel jordi josep julian leandro lorenzo manolo mateo mauricio nicolas nico pau rodrigo ruben salvador samuel santi saul sebastian tomas vicente victor xavi angel angela aitana alejandra alicia almudena amparo angeles araceli ariadna aurora belen berta blanca candela carla carlota carolina celia claudia concha consuelo daniela diana dolores elisa elsa encarna esther fatima gema gloria inmaculada irati jimena josefa juana leire leonor lidia lola lorena luisa macarena mar marina martina mercedes merche miriam nerea noa noelia olga paloma rocio sandra sonia susana tamara teresa valeria vanesa vera veronica victoria virginia yolanda garcia lopez martinez sanchez perez gomez smith jones brown`;
 const MESES=`january february march april may june july august september october november december`, DIAS=`monday tuesday wednesday thursday friday saturday sunday`;
 const PLD=L(DIAS).map(d=>d+'s').join(' ');
+const NOMS=new Set(L(NOMBRES)),MARC=new Set(L(MARCAS));
 const PROPIOS=new Set(L([PAISES,IDIOMAS,CIUDADES,NOMBRES,DIAS,MESES,PLD].join(' ')));
-const MAYUS=new Set(L([PAISES,IDIOMAS,CIUDADES,DIAS,MESES,PLD].join(' ').replace(/ (march|may) /g,' ')));
+const MAYUS=new Set(L([PAISES,IDIOMAS,CIUDADES,DIAS,MESES,PLD,MARCAS].join(' ').replace(/ (march|may) /g,' ')));
 /* confusiones típicas: mal=bien (_ = espacio) */
 const TABLA={};
 const tabla=(s,por,tipo)=>L(s).forEach(p=>{const[a,b]=p.split('=');TABLA[a]=[b.replace(/_/g,' '),por,tipo||'ortografía']});
@@ -34,8 +36,10 @@ tabla(`dont=don't doesnt=doesn't didnt=didn't isnt=isn't arent=aren't wasnt=wasn
 tabla(`agost=August agoust=August augost=August agosto=August enero=January febrero=February marzo=March abril=April mayo=May junio=June julio=July septiembre=September octubre=October noviembre=November diciembre=December lunes=Monday martes=Tuesday miercoles=Wednesday miércoles=Wednesday jueves=Thursday viernes=Friday sabado=Saturday sábado=Saturday domingo=Sunday`,'*{m}* no existe en inglés: es **{b}**, con mayúscula.','vocabulario');
 tabla(`de=the y=and con=with pero=but porque=because muy=very playa=beach casa=house comida=food perro=dog gato=cat amigo=friend amigos=friends familia=family trabajo=work ciudad=city pueblo=village también=also tambien=also gente=people vacaciones=holidays colegio=school coche=car agua=water montaña=mountain verano=summer`,'*{m}* no es inglés (se te ha colado el español): es **{b}**.','vocabulario');
 tabla(`febrary=February wensday=Wednesday wenesday=Wednesday thrusday=Thursday thusday=Thursday saterday=Saturday januray=January spanich=Spanish inglish=English englich=English`,'*{m}* está mal escrito: es **{b}**, con mayúscula.');
-tabla(`londres=London españa=Spain inglaterra=England francia=France italia=Italy alemania=Germany ingles=English inglés=English yo=I mi=my mis=my`,'*{m}* es español: en inglés es **{b}**.','vocabulario');
+tabla(`londres=London españa=Spain inglaterra=England francia=France italia=Italy alemania=Germany filipinas=the_Philippines holanda=Holland belgica=Belgium suiza=Switzerland suecia=Sweden noruega=Norway dinamarca=Denmark irlanda=Ireland escocia=Scotland grecia=Greece turquia=Turkey marruecos=Morocco egipto=Egypt japon=Japan rusia=Russia brasil=Brazil polonia=Poland rumania=Romania roma=Rome lisboa=Lisbon berlin=Berlin europa=Europe africa=Africa americano=American española=Spanish español=Spanish francesa=French italiano=Italian italiana=Italian alemán=German aleman=German ingles=English inglés=English yo=I mi=my mis=my`,'*{m}* es español: en inglés es **{b}**.','vocabulario');
 const ESPA=S('fui fue fuimos era estaba estoy estamos tengo tiene tenia voy vamos quiero gusta gustan que como cuando donde pero para por las los una unos del al la el es son hay mucho mucha muchos bien malo bueno buena');
+tabla(`serie=series`,'*{m}* no existe en inglés: es **series**, también en singular: *a series*.');
+tabla(`tv=TV tvs=TVs dvd=DVD`,'Son siglas: van en **mayúsculas**.','mayúsculas');
 tabla(`moneys=money breads=bread`,'*{m}* no se cuenta: se dice **{b}**, sin *s*.','gramática');
 tabla(`unpossible=impossible`,'*Possible* empieza por p, así que lleva **im-**, no *un-*.','vocabulario');
 /* frecuentes, de más a menos: desempatan sugerencias */
@@ -326,7 +330,7 @@ r(`\\bgastronomy\\b`,'gastronomy','Existe, pero suena muy formal. Lo natural es 
 r(`\\bvacations\\b`,'vacations','*Vacations* es inglés americano; en británico se dice **holiday**.','aviso');
 /* tiempo: in/on/at, since/for/from */
 r(`\\bsince (\\d+(?:st|nd|rd|th)?) (${MES}) (?:to|until|till) (\\d+(?:st|nd|rd|th)?)\\b(?! ${MES})`,'from $1 to $3 $2','«Desde… hasta» con principio y final es **from… to**. *Since* solo marca el principio.');
-r(`\\bsince (\\d+(?:st|nd|rd|th)?(?: ${MES})?) (to|until|till)\\b`,'from $1 $2','«Desde… hasta» es **from… to**. *Since* no puede ir con *to*.','gramática',(m,c)=>!/\b(had|have|has|'ve)\b/i.test(c.antes));
+r(`\\bsince (\\d+(?:st|nd|rd|th)?(?: ${MES})?) (to|until|till)\\b(?! (?:now|today|nowadays|the present))`,'from $1 $2','«Desde… hasta» es **from… to**. *Since* no puede ir con *to*.','gramática',(m,c)=>!/\b(had|have|has|'ve)\b/i.test(c.antes));
 r(`\\bfrom (\\d+) (${MES}) to (\\d+)\\b(?! ${MES})`,'from $1 to $3 $2','El mes queda más natural al final: **from 1 to 10 May**.','orden');
 r(`\\bsince (${NUM}|a|an|many|several) (years?|months?|weeks?|days?|hours?|minutes?)\\b(?! ago)`,'for $1 $2','Para decir **cuánto tiempo** se usa *for*; *since* marca cuándo empezó.');
 r(`\\bfor ((?:19|20)\\d\\d|${DIA}|${MES}) *$`,'since $1','Para decir **desde cuándo** se usa *since*.',0,(m,c)=>/\b(have|has|been)\b/.test(c.f));
@@ -492,6 +496,8 @@ const sugiere=w=>{if(CACHE.has(w))return CACHE.get(w);let best=null,bs=1e9;const
   if(!best||bs>1.6)for(const[c]of d1(w))if(c[0]==w[0]&&en(c)&&DIC.get(c)>2)mira(c,0);
   if(bs>2.6)best=null;DUDA.set(w,bs);
   CACHE.set(w,best);return best};
+const PLUG=L([PAISES,IDIOMAS,CIUDADES,DIAS,MESES].join(' '));const CERCA=new Map();
+const propioCerca=w=>{if(CERCA.has(w))return CERCA.get(w);let b=null,d=1.01;for(const c of PLUG)if(c.length>4&&Math.abs(c.length-w.length)<3&&(c[0]==w[0]||c[1]==w[1])){const x=pare(w,c,1.1);if(x<d&&x<=w.length*.13){d=x;b=c}}const r=b?[b,d]:null;CERCA.set(w,r);return r};
 /* ¿es una palabra española? la busca al revés en el diccionario de la app */
 let E2I;const sinT=w=>w.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const espanola=w=>{if(!E2I){E2I=new Map();const pon=(en,es)=>es.split(/\s*[;,]\s*(?![^(]*\))/).forEach(x=>{const du=/\(/.test(x);x=sinT(low(x.replace(/\([^)]*\)/g,'').trim())).replace(/^(el|la|los|las|un|una) /,'');if(/^[a-z]{4,}$/.test(x)){let L=E2I.get(x);if(!L)E2I.set(x,L=[en]);else if(L.length<3&&!L.includes(en))L.push(en);if(du)L.du=1}});if(typeof DICC==='string')DICC.split('|').forEach(p=>{const i=p.indexOf('=');if(i>0)pon(p.slice(0,i),p.slice(i+1))})}return E2I.get(sinT(low(w)))||null};
@@ -547,11 +553,15 @@ const corrige=(texto,op={})=>{
       cambia(k,k,[w[0].toUpperCase()+w.slice(1)],'Los nombres de persona empiezan con mayúscula.','mayúsculas');continue}
     const fix=propio&&TABLA[l]&&TABLA[l][2]=='vocabulario'&&/^[a-z]/.test(TABLA[l][0])?null:TABLA[l];
     if(fix&&!(w.length<=3&&w==w.toUpperCase()&&w!='DE')){
-      if(l=='de'&&(/^[A-Z]/.test(w)&&k&&/^[A-Z]/.test(T[k-1].w)))continue;
+      if(l=='de'&&(/^[A-Z]/.test(w)&&k&&/^[A-Z]/.test(T[k-1].w)||T[k+1]&&PROPIOS.has(low(T[k+1].w))||k&&/^[A-Z]/.test(T[k-1].w)))continue;
       const b=/^I['’]|^(January|February|March|April|May|June|July|August|September|October|November|December|.*day)$/.test(fix[0])?fix[0]:igualCaja(w,fix[0]);
       cambia(k,k,b.split(' '),fix[1].replace('{m}',w).replace('{b}',b),fix[2]);k+=b.split(' ').length-1;continue}
     {const g=typeof GRAM!=='undefined'&&!(propio&&!/^[a-z]/.test(w))&&GRAM.suelta(w,x=>conocida(x));if(g){cambia(k,k,igualCaja(w,g[0]).split(' '),g[1],g[2]);k+=g[0].split(' ').length-1;continue}}
     if(conocida(w)||(op.pregunta&&low(op.pregunta).split(/[^a-zà-ÿ']+/).includes(l)))continue;
+    {const pre=k>1?low(T[k-2].w)+' '+low(T[k-1].w):'',nom=/ name (is|was)$|^(name|names) (is|are|was)$|(is|am|was|are|girl|boy|man|woman|dog|cat|friend|son|daughter) (called|named)$/.test(pre);
+     if(nom&&/^[a-zà-ÿ]{2,}$/.test(w)){cambia(k,k,[w[0].toUpperCase()+w.slice(1)],'Los nombres propios van siempre con **mayúscula**.','mayúsculas');continue}
+     const lug=k>1&&/^[a-zà-ÿ]{4,}$/.test(w)&&/ (live|lives|lived|living|am|is|are|was|were|born|travel|travelled|go|went|came|come|move|moved|work|works|i'm|stay|stayed) (in|from|to|near) $/.test(' '+T.slice(Math.max(0,k-2),k).map(t=>low(t.w)).join(' ')+' ');if(lug){const x=sugiere(l);if(!x||DUDA.get(l)/l.length>.12){cambia(k,k,[w[0].toUpperCase()+w.slice(1)],'Si es el nombre de un sitio, va con **mayúscula**.','mayúsculas');continue}}
+     const pp=/^[a-zà-ÿ]{5,}$/i.test(w)&&propioCerca(l);if(pp&&pp[0]!=l){const x=!/^[A-Z]/.test(w)||k==0?sugiere(l):null,dx=x?DUDA.get(l):9;if(pp[1]*1.15+.25<dx){const P=pp[0][0].toUpperCase()+pp[0].slice(1);cambia(k,k,[P],`Se escribe **${P}**, con mayúscula.`,'ortografía');continue}}}
     if(/^[A-ZÀ-Þ]/.test(w)){ /* mayúscula: puede ser un nombre */
       const ini=!k||/^[.!?]$/.test(T[k-1].w)||t.nl;
       if(!ini||w.length<5||w==w.toUpperCase())continue;
@@ -563,6 +573,20 @@ const corrige=(texto,op={})=>{
     if(s&&DUDA.get(l)/l.length>.21)marca(t.g,`No conozco la palabra *${w}*. ¿Querías decir **${s}**?`,'aviso');
     else if(s)cambia(k,k,[s],`*${w}* no existe en inglés: se escribe **${s}**.`,'ortografía');
     else marca(t.g,`No conozco la palabra *${w}*. Si es un nombre o un plato, déjala. Si no, comprueba cómo se escribe.`,'aviso')}
+
+  /* 1b. frases completas unidas solo con comas: se separan antes de mirar la gramática */
+  if(typeof GRAM!=='undefined'){ const CO=/^(i'm|i've|i'll|he's|she's|it's|we're|we've|we'll|they're|they've|they'll|you're|you've|there's|that's|he'll|she'll)$/, PR=/^(i|he|she|we|they|it|you)$/, PO=/^(my|his|her|our|their|your|the|this|that)$/, AV=/^(also|always|never|usually|often|sometimes|really|only|just|still|now|normally|actually|already|even|then|currently|probably)$/, IN=/^(actually|also|now|today|tomorrow|yesterday|currently|sometimes|usually|normally|later|finally|afterwards|moreover|besides|however|unfortunately|fortunately|luckily|suddenly)$/, SUB=/^(when|if|because|although|though|even|after|before|as|while|since|once|unless|until|whenever|wherever|so|not|to|by|despite|instead|like|maybe|perhaps|either|whether|apart|except)$/;
+    const VF=w=>/^(am|is|are|was|were|have|has|had|do|does|did|can|could|will|would|should|must|may|might|isn't|aren't|wasn't|weren't|don't|doesn't|didn't|can't|couldn't|won't|wouldn't|haven't|hasn't|hadn't|shouldn't)$/.test(w)||GRAM.verbo(w);
+    /* ¿empieza en i una oración con sujeto y verbo? */
+    const sv=(A,i)=>{const w=A[i];if(!w)return false;if(CO.test(w))return true;let j=i+1;if(PR.test(w)){while(AV.test(A[j]||''))j++;return VF(A[j]||'')}if(w=='there')return /^(is|are|was|were|isn't|aren't|wasn't|weren't|will)$/.test(A[j]||'');if(PO.test(w)){for(let z=1;z<=3;z++){const v=A[i+1+z]||'';if(/^(is|are|was|were|has|have|had|isn't|aren't|wasn't|weren't|can|can't|will|doesn't|don't|didn't)$/.test(v)||z<3&&GRAM.tercera(v))return true;if(v=='and'&&/^(me|i|my|her|his)$/.test(A[i+2+z]||'')&&(VF(A[i+3+z]||'')||VF(A[i+4+z]||'')))return true;if(/^(and|or|of|,|who|that|which|to|in|for)$/.test(v))return false}}return false};
+    const FR=/^(january|february|march|april|may|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|morning|mornings|afternoon|afternoons|evening|evenings|night|nights|day|days|week|weekend|weekends|month|year|summer|winter|spring|autumn|future|moment|end|beginning|time|holidays|christmas|easter|house|street|city|town|village|opinion|life|breakfast|lunch|dinner)$/;
+    /* …o empieza con «in the future», «every Sunday», «when I arrive…» y luego la oración */
+    const svT=(B,i)=>{const w=B[i]||'';if(/^(in|on|at|every|last|next|the|this|one|for|during)$/.test(w)){for(let z=1;z<=4;z++)if(FR.test(B[i+z]||'')){let j=i+z+1;if(B[j]==',')j++;return sv(B,j)}return false}if(/^(when|if|after|before|while|although)$/.test(w)&&(sv(B,i+1))){let n=0;for(let z=i+2;z<B.length&&z<i+22;z++){if(sv(B,z)&&!/^(and|that|because|who|when|if|but|or|what|where|how)$/.test(B[z-1]))n++}if(n)return true;return w=='after'&&/^(i|we|he|she|they|you)$/.test(B[i+1])&&!B.includes(',')}return false};
+    let fin=0;for(let a=0,k=0;k<=T.length;k++){ if(!(k==T.length||/^[.!?]+$/.test(T[k].w)||k>a&&T[k].nl))continue;
+      const cor=[];let b0=a;for(let c=a+2;c<k-2;c++){ if(T[c].w!=','||T[c].g.esp)continue; const A=T.slice(b0,c).map(t=>low(t.w)),B=T.slice(c+1,k).map(t=>low(t.w)); while(A.length&&/^(hi|hello|hey|well|yes|no|ok|,|and|but|so)$/.test(A[0]))A.shift(); if(!A.length||SUB.test(A[0])||/^(the more|the less|not only)/.test(A.join(' ')))continue; let i=0;while(i<2&&IN.test(B[i]||''))i++; if(B[i]==','&&i)i++; if(!sv(B,i)&&!svT(B,i))continue; if(/^(i|we|they|you|he|she) (think|hope|guess|suppose|believe|mean|know|said|say|says|asked|told|replied|answered|thought|see)$/.test(B.slice(i,i+2).join(' '))&&/^(,|)$/.test(B[i+2]||''))continue;
+        if(!A.some((_,z)=>sv(A,z)&&!(z&&SUB.test(A[z-1])&&!A.slice(0,z-1).some((_,y)=>sv(A,y)))))continue; if(/["“”«»]/.test(T[c+1].w+T[c-1].w)||/^(who|which|where|whose)$/.test(low(T[c+1].w)))continue; cor.push(c);b0=c+1}
+      for(const c of cor.reverse()){const w=T[c+1].w,g=T[c].g; const nota=cor.length>1; cambia(c,c+1,['.',w[0].toUpperCase()+w.slice(1)],nota?(c==cor[cor.length-1]?'Son frases completas, y en inglés no se unen solo con una coma. Pon un **punto** (o *and, but, so*).':'Aquí empieza otra frase completa: **punto** y mayúscula.'):'Son dos frases completas unidas solo con una coma. En inglés queda mejor con un **punto** (o *and, but, so*).',nota?'puntuación':'aviso'); if(!nota)T[c].g.avCambia=true}
+      a=k+1 } }
 
   /* 2. reglas, frase a frase */
   const frases=()=>{const F=[];let a=0;for(let k=0;k<T.length;k++){const fin=/^[.!?]+$/.test(T[k].w);
@@ -596,17 +620,11 @@ const corrige=(texto,op={})=>{
         desde=0;
       }}}
 
-  /* 3. frases unidas con comas (un solo aviso por texto) */
-  for(const[a,b]of frases()){
-    let hecho=false;
-    for(let k=a+3;k<b-2;k++){
-      if(T[k].w!=',')continue;
-      const antes=T.slice(a,k).map(t=>t.w).join(' '),despues=T.slice(k+1,b).map(t=>t.w).join(' ');
-      if(/^(when|if|because|although|though|after|before|as|while|since|once|unless|yes|no)\b/i.test(antes))continue;
-      if(!/\b(was|were|went|had|saw|is|are|visited|knew|arrived|like|liked)\b/i.test(antes))continue;
-      if(!/^(it was|it is|we (saw|went|visited|knew|got|had|were|ate)|I (went|saw|was|had|visited)|they (were|are|went|had)|the (people|food|weather|hotel) (is|was|were|are))\b/i.test(despues))continue;
-      marca(T[k].g,'Son dos frases unidas solo con una coma. En inglés queda mejor con un **punto** o con *and*.','aviso');hecho=true;break}
-    if(hecho)break}
+  /* 3. si cuentas algo del pasado, los verbos de en medio también van en pasado */
+  if(typeof GRAM!=='undefined'){const F=frases(),info=F.map(([a,b])=>{const w=T.slice(a,b).map(t=>low(t.w)),s=' '+w.join(' ')+' ';return{a,b,w,mar:/ (yesterday|last (?:night|week|weekend|month|year|summer|winter|christmas|easter|[a-z]+day)|(?:days?|weeks?|months?|years?) ago) /.test(s),pas:/ (was|were|went|had|did|came|saw|took|ate|slept|got|bought|visited|arrived|stayed|played|started|decided|met|made|felt|left|drank|walked|enjoyed|told|said) /.test(s),pre:/ (every|always|usually|now|today|normally|often|sometimes|never|nowadays|tomorrow|will|going to|because|if|when|love|like|think|want|is|are|am|recommend) /.test(s)}});
+    let en=false;const ACC=/^(walk|eat|take|go|visit|see|buy|drink|sleep|play|come|return|arrive|stay|meet|have|dance|swim|cook|start|finish|leave|travel|rent|watch|run|get|make|spend|drive|call|talk|walks|eats|takes|goes|visits|sees|buys|drinks|plays|comes|returns|arrives|stays|meets|has|starts|finishes|leaves|gets|makes|calls)$/;
+    info.forEach((f,i)=>{if(f.mar)en=true;if(!en||f.pre)return;const antes=i&&info[i-1].pas||f.pas||f.mar,luego=info.slice(i+1).some(x=>x.pas)||f.pas||f.mar;if(!antes||!luego)return;
+      for(let k=f.a;k<f.b-1;k++){const x=low(T[k].w);if(!/^(i|we|they|he|she|you)$/.test(x)||!ACC.test(low(T[k+1].w)))continue;const v=low(T[k+1].w),p=GRAM.formas(v).past;if(!p||p==v)continue;cambia(k+1,k+1,[p.split(' ')[0]],`Lo cuentas en pasado, así que este verbo también: **${p.split(' ')[0]}**.`,'gramática')}})}
 
   /* 4. mayúsculas y punto final */
   for(const[a,b]of frases()){
@@ -616,7 +634,8 @@ const corrige=(texto,op={})=>{
       if(/^[a-z]/.test(t.w)&&!suelta&&!(t.w.length==1&&/[A-Za-z]\.$/.test(texto.slice(0,t.g.i)))&&(a==0||!/\.\.\.$|\b(e\.g|i\.e|a\.m|p\.m)\.$/.test(texto.slice(0,t.g.i).trim()))){t.w=t.w[0].toUpperCase()+t.w.slice(1);marca(t.g,'La primera letra de cada frase va en **mayúscula**.','mayúsculas')}}
     for(k=a;k<b;k++){const t=T[k],w=t.w;
       if(/^i('(m|ve|ll|d))?$/.test(w)&&!(T[k+1]&&/^[.)]$/.test(T[k+1].w)&&k==a)){t.w='I'+w.slice(1);marca(t.g,'«Yo» en inglés se escribe siempre **I**, en mayúscula.','mayúsculas')}
-      else if(/^[a-zá]/.test(w)&&MAYUS.has(w.replace(/'s$/,''))){t.w=w[0].toUpperCase()+w.slice(1);marca(t.g,`En inglés los días, meses, idiomas, países y ciudades llevan **mayúscula**: **${t.w}**.`,'mayúsculas')}}}
+      else if(/^[a-zá]{3,}('s)?$/.test(w)&&NOMS.has(w.replace(/'s$/,''))&&!en(w.replace(/'s$/,''))){t.w=w[0].toUpperCase()+w.slice(1);marca(t.g,'Los nombres de persona van siempre con **mayúscula**.','mayúsculas')}
+      else if(/^[a-zá]/.test(w)&&MAYUS.has(w.replace(/'s$/,''))){t.w=w=='hbo'?'HBO':w=='iphone'?'iPhone':w[0].toUpperCase()+w.slice(1);marca(t.g,`${MARC.has(low(w))?'Las marcas':'En inglés los días, meses, idiomas, países y ciudades'} llevan **mayúscula**: **${t.w}**.`,'mayúsculas')}}}
   /* espacio delante de coma/punto o pegado detrás */
   for(let k=1;k<T.length;k++){const t=T[k],p=T[k-1];
     if(/^[,.;:!?]$/.test(t.o)&&/^\s+$/.test(texto.slice(p.g.f,t.g.i))&&!t.nl&&t.g!==p.g&&/[A-Za-z0-9]$/.test(p.w)&&!(T[k+1]&&T[k+1].g.i==t.g.f&&T[k+1].w!=t.w))cambia(k-1,k,[p.w,t.w],'El signo va **pegado** a la palabra de antes, sin espacio.','puntuación');
@@ -634,7 +653,9 @@ const corrige=(texto,op={})=>{
     if(/^[.!?]$/.test(t.w)&&n.g.i==t.g.f&&t.g!==n.g&&/^[A-Z][a-z]*$|^I$/.test(n.w)&&T[k-1].w.length>1)cambia(k,k+1,[t.w,n.w],'Después del punto va un **espacio**.','puntuación')}
 
   /* punto final */
-  if(palabras>=3&&/[A-Za-z0-9]$/.test(texto.trim())){const k=T.length-1,t=T[k];
+  if(palabras>=6&&/[A-Za-z0-9]\s*[,;:]$/.test(texto.trim())&&/^[,;:]$/.test(T[T.length-1]?.w||'')){const t=T[T.length-1];t.w='.';marca(t.g,'El texto se cierra con un **punto**, no con una coma.','puntuación')}
+  const firma=/(?:\n|\b(?:love|wishes|regards|faithfully|sincerely|soon|kisses|hugs|bye|cheers|thanks)\s*[,.!]\s*)[A-Z][\wÀ-ÿ]*(?: [A-Z][\wÀ-ÿ]*){0,2}\s*$/i.test(texto.trim());
+  if(!firma&&palabras>=3&&/[A-Za-z0-9]$/.test(texto.trim())){const k=T.length-1,t=T[k];
     if(t&&t.w&&!t.g.esp){t.w+='.';marca(t.g,'Falta el **punto** al final.','puntuación')}}
 
   /* salida */
