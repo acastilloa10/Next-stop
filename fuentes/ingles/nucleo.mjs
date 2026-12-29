@@ -17,6 +17,7 @@ export const MODULOS = {
   partida: { usa: ['curso'], da: 'blank up' },
   unir: { usa: ['partida'], da: 'merge' },
   ejercicios: { usa: ['curso', 'util', 'limpiar', 'iconos'], da: 'EXK exByKey bk cut pair variant trapped mix mixReto' },
+  diario: { usa: ['curso', 'ejercicios'], da: 'diaNota diaStats diaPendientes' },
   repaso: { usa: ['curso', 'util', 'contenido', 'recorrido', 'ejercicios'], da: 'repToca repApunta repGrupo repLeccion repNuevas repElige repReparte' },
   familias: { da: 'stems FAMS BASIC rival akin' },
   glosas: { usa: ['curso'], da: 'ns27phrases ns27text' },

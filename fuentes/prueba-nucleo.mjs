@@ -74,6 +74,15 @@ const PRUEBAS = {
     let n = 0; for (const e of Object.values(EXK)) { sano(e, same); si(e.ask, `${e.key} sin enunciado`); for (const t of 'stz') { const v = variant(e, t); if (!v) continue; n++; igual([bk(v.key), exByKey(v.key).key], [e.key, v.key]); if (v.trap) si(trapped(v, v.trap) && !trapped(v, v.a[0]), `${v.key}: la trampa está en la solución`) } }
     si(n > 500, `solo ${n} variantes`); igual(cut('«Hello,»'), 'Hello'); igual(pair(EXK['a1-1:A0']), ['I am Spanish.', 'Soy español.']);
   },
+  diario({ diaNota, diaStats, diaPendientes }, { UNITS, bk }) {
+    const S = {}, D = 864e5, hoy = Date.now(), [A, B] = UNITS, k = (u, i) => u.ex[i].key, pon = (d, key, ok, c = 'art') => ({ t: hoy - d * D, k: key, ok, ...(ok ? {} : { a: 'x', c }) });
+    diaNota(S, { key: k(A, 0) }, true, 'da igual'); diaNota(S, { key: k(A, 1) }, false, 'y'.repeat(200), 'art'); diaNota(S, { key: k(A, 2) }, false); igual(S.log.map(({ t, ...x }) => x), [{ k: k(A, 0), ok: 1 }, { k: k(A, 1), ok: 0, a: 'y'.repeat(90), c: 'art' }, { k: k(A, 2), ok: 0, a: '', c: 'blank' }]);
+    for (let i = 0; i < 950; i++) diaNota(S, { key: 'n' + i }, true); igual([S.log.length, S.log[0].k, S.log.at(-1).k], [900, 'n50', 'n949'], 'guarda las 900 últimas');
+    const s = diaStats({ log: [pon(30, k(B, 0), 0), ...Array.from({ length: 10 }, () => pon(9, k(A, 0), 0)), ...Array.from({ length: 15 }, () => pon(1, k(A, 0), 1)), pon(0, k(B, 1), 0), pon(0, k(B, 2), 0), pon(0, k(B, 3), 0, 'blank'), pon(0, 'ya-no-existe', 1)] });
+    igual([s.a, s.b], [{ n: 19, ok: 16 }, { n: 10, ok: 0 }], 'esta semana y la anterior'); igual(s.U.map(x => [x.u.id, x.n, x.p]), [[B.id, 4, 0], [A.id, 15, 100]], 'por lección cuentan las 15 últimas, primero la peor');
+    igual(s.R.map(x => [x.c, x.n]), [['art', 12]], 'en tres semanas, sin contar las respuestas vacías'); igual(s.F.find(f => f.f === A.fam).n, A.fam === B.fam ? 19 : 15); igual(diaStats({}).U, []); igual(diaPendientes({}), []);
+    const P = diaPendientes({ log: [pon(5, k(A, 0), 0), pon(4, k(A, 1), 0), pon(3, k(A, 0), 1), pon(2, k(A, 2), 0), pon(1, k(A, 1), 0), pon(1, 'ya-no-existe', 0)] }); igual(P.map(x => x.k), [k(A, 2), k(A, 1)], 'lo acertado después no está pendiente, y lo repetido sale una vez');
+  },
   repaso({ repToca, repApunta, repGrupo, repLeccion, repNuevas, repElige, repReparte }, { UNITS, WORD }) {
     const hoy = Math.round(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5), S = { g: {}, srs: {} }, ve = k => S.srs[k] && [S.srs[k].b, S.srs[k].d - hoy], W = Object.keys(WORD), id = UNITS[0].id, x = [0, 1, 2].map(i => `x:${id}:A${i}`);
     igual(Array.from({ length: 7 }, () => { repApunta(S, W[0], true); return ve(W[0]) }), [[1, 1], [2, 3], [3, 7], [4, 21], [5, 60], [6, 120], [6, 120]]); repApunta(S, W[0], false); igual(ve(W[0]), [0, 1]);
@@ -119,7 +128,7 @@ const PRUEBAS = {
   diccionario({ busD }) { igual(busD('went').slice(0, 2).map(x => x.w), ['went', 'go']); si(busD('casa').some(x => x.w === 'house')); igual(busD('zzzzqq'), []) },
 };
 // Lo que una prueba necesita además del módulo, y no está ya entre lo que el módulo usa
-const MAS = { ejercicios: ['curso'], repaso: ['curso', 'contenido'], explicacion: ['curso'], diagnostico: ['curso'], pistas: ['curso'], cero: ['curso'], montar: ['curso', 'recorrido'], libro: ['curso', 'contenido', 'recorrido'], conectores: ['curso', 'contenido', 'recorrido'] };
+const MAS = { ejercicios: ['curso'], diario: ['curso', 'ejercicios'], repaso: ['curso', 'contenido'], explicacion: ['curso'], diagnostico: ['curso'], pistas: ['curso'], cero: ['curso'], montar: ['curso', 'recorrido'], libro: ['curso', 'contenido', 'recorrido'], conectores: ['curso', 'contenido', 'recorrido'] };
 
 let mal = 0;
 for (const m of Object.keys(MODULOS)) {
