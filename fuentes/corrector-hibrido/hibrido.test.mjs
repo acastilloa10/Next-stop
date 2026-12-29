@@ -28,7 +28,7 @@ test('fallo de ambos motores', async () => {
   assert.equal((await probar('X',{reglas:falla, asesorLocal:falla})).puntua,false)
 })
 test('timeout conserva indicios', async () => {
-  const r = await probar('X',{reglas:()=>({fallos:[{}],corregido:'Y'}), asesorLocal:()=>new Promise(()=>{}),plazo:5})
+  const r = await evaluar({texto:'X'},{reglas:()=>({fallos:[{}],corregido:'Y'}), asesorLocal:()=>new Promise(()=>{}),plazo:5})
   assert.equal(r.indicios.corregido,'Y')
   assert.equal(r.puntua,false)
 })
@@ -50,4 +50,18 @@ test('asesor libre solo sin original', async () => {
   const r=await evaluar({texto:'X'},{asesorLocal:async()=> 'Consejo'})
   assert.equal(r.sugerencia,'Consejo')
   assert.equal(r.puntua,false)
+})
+
+test('variantes de corrección no acreditadas no se muestran', async () => {
+  for (const corregido of ['I worked here for three years!', 'I worked here for 3 years.', 'Well, I worked here for three years.'])
+    assert.equal((await probar('X',{reglas:()=>({fallos:[{}],corregido})})).indicios,undefined)
+  assert.equal((await probar('X',{reglas:()=>({fallos:[{}],corregido:trabajo.validas[0]})})).indicios.corregido,trabajo.validas[0])
+})
+test('reglas asíncronas no bloquean', async () => {
+  const r = await probar('X',{reglas:()=>new Promise(()=>{})})
+  assert.equal(r.estado,'incierto')
+})
+test('ficha sin original no muestra consejo', async () => {
+  const r = await evaluar({texto:'X',ficha:trabajo},{asesorLocal:async()=> 'Consejo'})
+  assert.equal(r.sugerencia,undefined)
 })
