@@ -38,7 +38,13 @@
   "We visited Lisbon last year and we still talk about it.",
   "My boss changed my timetable, so I start at seven.",
   "She went to university in 2015 and she teaches maths.",
-  "I forgot my keys yesterday, so I carry two sets."
+  "I forgot my keys yesterday, so I carry two sets.",
+  "Her arthritis is very painful.",
+  "His diabetes is under control.",
+  "The policemen are outside.",
+  "The canvas is very big.",
+  "I had a lemon tart.",
+  "My pyjamas are under the pillow."
  ],
  "aviso": [
   "I found a new job and I get more sleep.",
@@ -106,6 +112,8 @@
   ["She has went home.","She has gone home."],
   ["When I was a child, I play in the street until dark.","When I was a child, I played in the street until dark."],
   ["By the time the ambulance came, he has recovered.","By the time the ambulance came, he had recovered."],
-  ["On Saturday I went to the mountains with my boyfriend and we walk for almost four hours.","On Saturday I went to the mountains with my boyfriend and we walked for almost four hours."]
+  ["On Saturday I went to the mountains with my boyfriend and we walk for almost four hours.","On Saturday I went to the mountains with my boyfriend and we walked for almost four hours."],
+  ["I think the little commerces also need our help.","I think the little commerce also needs our help."],
+  ["If you had phoned me last night, I would pick you up.","If you had phoned me last night, I would have picked you up."]
  ]
 }
