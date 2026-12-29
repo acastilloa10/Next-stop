@@ -92,7 +92,7 @@ git show origin/main:NextStop.js > /tmp/NextStop.js
 mkdir -p /tmp/voces && for f in $(git ls-tree --name-only origin/main | grep '^voces'); do git show origin/main:$f > /tmp/voces/$f; done
 cd herramientas/migracion
 python3 construir.py /tmp/NextStop.js /tmp/voces /tmp/dist
-node nucleo.js /tmp/dist
+node ../../fuentes/prueba-nucleo.mjs && node ../../fuentes/prueba-nucleo-mates.mjs      # sustituyen a nucleo.js desde T6 y T7
 node fallo_v29.js /tmp/NextStop.js
 VOCES=/tmp/voces node prueba.js /tmp/NextStop.js /tmp/dist /tmp/capturas     # necesita Playwright con Chromium
 ```

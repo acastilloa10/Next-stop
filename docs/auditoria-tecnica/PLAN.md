@@ -12,7 +12,7 @@ Orden pensado para tener pronto algo que probar en el iPhone. Una ronda es una e
 | **T4 · Prueba en iPhone real** con la lista de abajo | Propietario, con guía | T1, T2 | — | Lista completa sin fallos graves |
 | **T5 · Recorridos completos** de lecciones, exámenes y juegos, comparados con la V29 | ChatGPT (#3) | T2 | por definir | Mismas respuestas, mismo progreso |
 | **T6 · Separar el núcleo de inglés y el corrector** en módulos. **Hecha, pendiente de revisión** (`fuentes/ingles/nucleo/`) | Claude | PR de esta auditoría | 2–3 | `nucleo.js` pasa a pruebas de cada módulo y las pantallas no cambian |
-| **T7 · Separar matemáticas** | Claude | T6 | 1–2 | Igual |
+| **T7 · Separar matemáticas**. **Hecha, pendiente de revisión** (`fuentes/mates/nucleo/`) | Claude | T6 | 1–2 | Igual |
 | **T8 · Contenido con identificador, nivel y descriptor MCER** | ChatGPT (#2), con formato acordado | T6 | por definir | Formato validado automáticamente y sin perder claves de progreso |
 | **T9 · Banco de pruebas del corrector** | ChatGPT (#3); correcciones, Claude | T6 | por definir | Falsos positivos y negativos medidos por nivel |
 | **T10 · Aviso diario por calendario** | Claude | Decisión del propietario | 1 | El aviso se añade y se puede quitar en un iPhone |

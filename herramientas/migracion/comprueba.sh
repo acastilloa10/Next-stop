@@ -15,6 +15,7 @@ if [ -z "$js" ]; then
   node "$fuentes/prueba.mjs" "$tmp"
   node "$aqui/limites.mjs"
   node "$fuentes/prueba-nucleo.mjs"
+  node "$fuentes/prueba-nucleo-mates.mjs"
   node "$fuentes/pruebas-corrector/medir.mjs"
   js=$tmp/NextStop.js
 fi
@@ -23,5 +24,4 @@ if [ -z "${JS:-}" ]; then      # las páginas de la PWA son exactamente las que 
   for p in portada:hub ingles:en mates:ma; do cmp "$tmp/${p%:*}.html" "$2/paginas/${p#*:}.html"; done
   echo "bien  las tres páginas de la PWA son las de fuentes/"
 fi
-node "$aqui/nucleo.js" "$2"
 VOCES="$1" SIN_OMITIR=1 node "$aqui/prueba.js" "$1/NextStop.js" "$2" ${3:+"$3"}
