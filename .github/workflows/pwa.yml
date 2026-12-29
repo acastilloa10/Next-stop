@@ -1,13 +1,13 @@
-# Construye la PWA con el NextStop.js y las voces de `main` (solo lectura), pasa las pruebas y, solo si está encendido, publica.
+# Construye la PWA con `fuentes/` y las voces de `main` (solo lectura), pasa las pruebas y, solo si está encendido, publica.
 # La publicación está APAGADA. Cómo se enciende: docs/PUBLICAR.md
 name: PWA
 on:
   push:
     branches: [next-stop-2-pwa]
-    paths: ["herramientas/migracion/**", ".github/workflows/pwa.yml"]
+    paths: ["fuentes/**", "herramientas/migracion/**", ".github/workflows/pwa.yml"]
   pull_request:
     branches: [next-stop-2-pwa]
-    paths: ["herramientas/migracion/**", ".github/workflows/pwa.yml"]
+    paths: ["fuentes/**", "herramientas/migracion/**", ".github/workflows/pwa.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { path: codigo, persist-credentials: false }
-      - name: App y voces de main
+      - name: Voces de main y app publicada para comparar
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { ref: main, path: scriptable, persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
