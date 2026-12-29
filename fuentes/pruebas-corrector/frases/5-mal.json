@@ -1,0 +1,1536 @@
+[
+ {
+  "t": "My holidays",
+  "n": "A2",
+  "p": [
+   {
+    "m": "Last summer I go to Cadiz with my family.",
+    "b": "Last summer I went to Cadiz with my family.",
+    "f": 1
+   },
+   {
+    "m": "We stayed in a small apartment near the beach.",
+    "b": "We stayed in a small apartment near the beach.",
+    "f": 0
+   },
+   {
+    "m": "Every day we get up late and take breakfast in a bar.",
+    "b": "Every day we got up late and took breakfast in a bar.",
+    "f": 2
+   },
+   {
+    "m": "My children was very happy because the water was very clean.",
+    "b": "My children were very happy because the water was very clean.",
+    "f": 1
+   },
+   {
+    "m": "I like very much the beach.",
+    "b": "I like the beach very much.",
+    "f": 1
+   },
+   {
+    "m": "One day we visited a town with white houses.",
+    "b": "One day we visited a town with white houses.",
+    "f": 0
+   },
+   {
+    "m": "Was very beautiful but it made a lot of heat.",
+    "b": "It was very beautiful but it was very hot.",
+    "f": 2
+   },
+   {
+    "m": "We ate fish fried and drank beer.",
+    "b": "We ate fried fish and drank beer.",
+    "f": 1
+   },
+   {
+    "m": "The last day nobody didn't wanted come back home.",
+    "b": "The last day nobody wanted to come back home.",
+    "f": 2
+   },
+   {
+    "m": "Next year we want to go again.",
+    "b": "Next year we want to go again.",
+    "f": 0
+   },
+   {
+    "m": "The weather was sunny all the week.",
+    "b": "The weather was sunny all the week.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "My Saturdays",
+  "n": "A2",
+  "p": [
+   {
+    "m": "On Saturdays I don't work, so I am very happy.",
+    "b": "On Saturdays I don't work, so I feel very happy.",
+    "f": 1
+   },
+   {
+    "m": "I wake up to ten and I drink a coffee.",
+    "b": "I wake up at ten and I drink a coffee.",
+    "f": 1
+   },
+   {
+    "m": "Then I go to do the buy with my woman.",
+    "b": "Then I go to do the shopping with my wife.",
+    "f": 2
+   },
+   {
+    "m": "We buy the food for all the week.",
+    "b": "We buy food for all the week.",
+    "f": 1
+   },
+   {
+    "m": "In midday I cook rice or meat.",
+    "b": "At midday I cook rice or meat.",
+    "f": 1
+   },
+   {
+    "m": "My daughter always help me.",
+    "b": "My daughter always helps me.",
+    "f": 1
+   },
+   {
+    "m": "After to eat I sleep a little on the sofa.",
+    "b": "After eating I sleep a little on the sofa.",
+    "f": 1
+   },
+   {
+    "m": "For the afternoon I meet with my friends.",
+    "b": "In the afternoon I meet with my friends.",
+    "f": 1
+   },
+   {
+    "m": "We take some beers and speak of football.",
+    "b": "We have some beers and talk about football.",
+    "f": 2
+   },
+   {
+    "m": "At night I watch a film and go to bed.",
+    "b": "At night I watch a film and go to bed.",
+    "f": 0
+   },
+   {
+    "m": "It is my favourite day.",
+    "b": "It is my favourite day.",
+    "f": 0
+   },
+   {
+    "m": "I don't like Sundays because I think about Monday.",
+    "b": "I don't like Sundays because I think about Monday.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "My job",
+  "n": "B1",
+  "p": [
+   {
+    "m": "I work like nurse in a hospital in Valencia.",
+    "b": "I work as a nurse in a hospital in Valencia.",
+    "f": 2
+   },
+   {
+    "m": "I have been working there since eight years.",
+    "b": "I have been working there for eight years.",
+    "f": 1
+   },
+   {
+    "m": "I like my job because I can help to the people.",
+    "b": "I like my job because I can help people.",
+    "f": 1
+   },
+   {
+    "m": "Some days are very hard.",
+    "b": "Some days are very hard.",
+    "f": 0
+   },
+   {
+    "m": "We don't are enough and the patients have to wait a lot of time.",
+    "b": "There aren't enough of us and the patients have to wait a long time.",
+    "f": 2
+   },
+   {
+    "m": "My companions are nice and we help each other.",
+    "b": "My colleagues are nice and we help each other.",
+    "f": 1
+   },
+   {
+    "m": "The worst thing is to work in the nights.",
+    "b": "The worst thing is to work at night.",
+    "f": 1
+   },
+   {
+    "m": "When I arrive to home I am very tired.",
+    "b": "When I arrive at home I am very tired.",
+    "f": 1
+   },
+   {
+    "m": "In the future I would like to work with children.",
+    "b": "In the future I would like to work with children.",
+    "f": 0
+   },
+   {
+    "m": "My family is proud of me.",
+    "b": "My family is proud of me.",
+    "f": 0
+   },
+   {
+    "m": "I think is more funny.",
+    "b": "I think it is more fun.",
+    "f": 2
+   }
+  ]
+ },
+ {
+  "t": "My house",
+  "n": "A2",
+  "p": [
+   {
+    "m": "I live in a flat in the centre of my city.",
+    "b": "I live in a flat in the centre of my city.",
+    "f": 0
+   },
+   {
+    "m": "It have three bedrooms, a kitchen and two bathroom.",
+    "b": "It has three bedrooms, a kitchen and two bathrooms.",
+    "f": 2
+   },
+   {
+    "m": "The living room is the more big room of the house.",
+    "b": "The living room is the biggest room in the house.",
+    "f": 2
+   },
+   {
+    "m": "There is a big sofa and many photos of family.",
+    "b": "There is a big sofa and many family photos.",
+    "f": 1
+   },
+   {
+    "m": "My kitchen is small but is very comfortable for me.",
+    "b": "My kitchen is small but it is very comfortable for me.",
+    "f": 1
+   },
+   {
+    "m": "I have a balcony with some plants.",
+    "b": "I have a balcony with some plants.",
+    "f": 0
+   },
+   {
+    "m": "In summer is very hot because the sun enters all day.",
+    "b": "In summer it is very hot because the sun enters all day.",
+    "f": 1
+   },
+   {
+    "m": "My neighbours are very good persons.",
+    "b": "My neighbours are very good people.",
+    "f": 1
+   },
+   {
+    "m": "Only the neighbour of up makes noise.",
+    "b": "Only the neighbour upstairs makes noise.",
+    "f": 1
+   },
+   {
+    "m": "I want paint the walls this year.",
+    "b": "I want to paint the walls this year.",
+    "f": 1
+   },
+   {
+    "m": "I love my house.",
+    "b": "I love my house.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "My son",
+  "n": "A2",
+  "p": [
+   {
+    "m": "My son calls Pablo and he has seven years old.",
+    "b": "My son is called Pablo and he is seven years old.",
+    "f": 2
+   },
+   {
+    "m": "He is a very happy children.",
+    "b": "He is a very happy child.",
+    "f": 1
+   },
+   {
+    "m": "He go to a school near our house.",
+    "b": "He goes to a school near our house.",
+    "f": 1
+   },
+   {
+    "m": "His favourite subject is the maths.",
+    "b": "His favourite subject is maths.",
+    "f": 1
+   },
+   {
+    "m": "In the afternoons he plays football with his friends.",
+    "b": "In the afternoons he plays football with his friends.",
+    "f": 0
+   },
+   {
+    "m": "He don't like the vegetables.",
+    "b": "He doesn't like vegetables.",
+    "f": 2
+   },
+   {
+    "m": "Every night I say him a story before of sleeping.",
+    "b": "Every night I tell him a story before sleeping.",
+    "f": 2
+   },
+   {
+    "m": "Sometimes he asks me things very difficult.",
+    "b": "Sometimes he asks me very difficult things.",
+    "f": 1
+   },
+   {
+    "m": "Yesterday he asked me why the moon no fall.",
+    "b": "Yesterday he asked me why the moon doesn't fall.",
+    "f": 1
+   },
+   {
+    "m": "I didn't know what to say.",
+    "b": "I didn't know what to say.",
+    "f": 0
+   },
+   {
+    "m": "I love him very much.",
+    "b": "I love him very much.",
+    "f": 0
+   },
+   {
+    "m": "He is the best thing in my life.",
+    "b": "He is the best thing in my life.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "A story with my car",
+  "n": "B1",
+  "p": [
+   {
+    "m": "Last week I had a problem with my car.",
+    "b": "Last week I had a problem with my car.",
+    "f": 0
+   },
+   {
+    "m": "I was driving to the work when suddenly it stoped.",
+    "b": "I was driving to work when suddenly it stopped.",
+    "f": 2
+   },
+   {
+    "m": "I tryed to start it again but it didn't worked.",
+    "b": "I tried to start it again but it didn't work.",
+    "f": 2
+   },
+   {
+    "m": "It was raining a lot and I didn't have umbrella.",
+    "b": "It was raining a lot and I didn't have an umbrella.",
+    "f": 1
+   },
+   {
+    "m": "I called to my insurance and they say me to wait.",
+    "b": "I called my insurance and they told me to wait.",
+    "f": 2
+   },
+   {
+    "m": "The crane arrived one hour more late.",
+    "b": "The tow truck arrived one hour later.",
+    "f": 2
+   },
+   {
+    "m": "The mechanic told me that the battery was broken.",
+    "b": "The mechanic told me that the battery was broken.",
+    "f": 0
+   },
+   {
+    "m": "I had to pay one hundred and fifty euros.",
+    "b": "I had to pay one hundred and fifty euros.",
+    "f": 0
+   },
+   {
+    "m": "My boss was angry with me because I arrived very late.",
+    "b": "My boss was angry with me because I arrived very late.",
+    "f": 0
+   },
+   {
+    "m": "Since that day I go to work in bus.",
+    "b": "Since that day I go to work by bus.",
+    "f": 1
+   },
+   {
+    "m": "Now I want to sell my car.",
+    "b": "Now I want to sell my car.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "What I ate yesterday",
+  "n": "A2",
+  "p": [
+   {
+    "m": "Yesterday I eat very well.",
+    "b": "Yesterday I ate very well.",
+    "f": 1
+   },
+   {
+    "m": "For the breakfast I had toast with tomato and oil.",
+    "b": "For breakfast I had toast with tomato and oil.",
+    "f": 1
+   },
+   {
+    "m": "At the work I only take a coffee and a fruit.",
+    "b": "At work I only had a coffee and a piece of fruit.",
+    "f": 3
+   },
+   {
+    "m": "I went to the home of my mother for lunch.",
+    "b": "I went to my mother's house for lunch.",
+    "f": 1
+   },
+   {
+    "m": "She prepared lentils with chorizo.",
+    "b": "She prepared lentils with chorizo.",
+    "f": 0
+   },
+   {
+    "m": "They were delicious.",
+    "b": "They were delicious.",
+    "f": 0
+   },
+   {
+    "m": "My mother cook better that me.",
+    "b": "My mother cooks better than me.",
+    "f": 2
+   },
+   {
+    "m": "After, we ate a cake of chocolate.",
+    "b": "After that, we ate a chocolate cake.",
+    "f": 2
+   },
+   {
+    "m": "For dinner I wasn't hungry, so I only drank a glass of milk.",
+    "b": "For dinner I wasn't hungry, so I only drank a glass of milk.",
+    "f": 0
+   },
+   {
+    "m": "Today I have to go to the gym because I ate too much.",
+    "b": "Today I have to go to the gym because I ate too much.",
+    "f": 0
+   },
+   {
+    "m": "I no want to get fat.",
+    "b": "I don't want to get fat.",
+    "f": 1
+   },
+   {
+    "m": "Tomorrow I will eat a salad.",
+    "b": "Tomorrow I will eat a salad.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "My best friend",
+  "n": "A2",
+  "p": [
+   {
+    "m": "My best friend is calls Marta.",
+    "b": "My best friend is called Marta.",
+    "f": 2
+   },
+   {
+    "m": "I know her since we were childs.",
+    "b": "I have known her since we were children.",
+    "f": 2
+   },
+   {
+    "m": "We went to the same school.",
+    "b": "We went to the same school.",
+    "f": 0
+   },
+   {
+    "m": "She is tall and she has the hair brown.",
+    "b": "She is tall and she has brown hair.",
+    "f": 1
+   },
+   {
+    "m": "She is a person very funny and always make me laugh.",
+    "b": "She is a very funny person and always makes me laugh.",
+    "f": 2
+   },
+   {
+    "m": "Now she lives in Bilbao, so we don't see us very much.",
+    "b": "Now she lives in Bilbao, so we don't see each other very much.",
+    "f": 1
+   },
+   {
+    "m": "We talk on the phone every Sunday.",
+    "b": "We talk on the phone every Sunday.",
+    "f": 0
+   },
+   {
+    "m": "When I have a problem, she listens me.",
+    "b": "When I have a problem, she listens to me.",
+    "f": 1
+   },
+   {
+    "m": "Last month she has visited me.",
+    "b": "Last month she visited me.",
+    "f": 1
+   },
+   {
+    "m": "We passed a great time together.",
+    "b": "We had a great time together.",
+    "f": 1
+   },
+   {
+    "m": "I miss her.",
+    "b": "I miss her.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "Why I study English",
+  "n": "B1",
+  "p": [
+   {
+    "m": "I study English because I need it for my work.",
+    "b": "I study English because I need it for my work.",
+    "f": 0
+   },
+   {
+    "m": "In my company there is many clients from other countries.",
+    "b": "In my company there are many clients from other countries.",
+    "f": 1
+   },
+   {
+    "m": "When they call, I am very nervous.",
+    "b": "When they call, I am very nervous.",
+    "f": 0
+   },
+   {
+    "m": "I can read more or less good, but speak is very difficult for me.",
+    "b": "I can read more or less well, but speaking is very difficult for me.",
+    "f": 2
+   },
+   {
+    "m": "The last month I had a meeting and I didn't understood nothing.",
+    "b": "Last month I had a meeting and I didn't understand anything.",
+    "f": 3
+   },
+   {
+    "m": "It was a horrible moment.",
+    "b": "It was a horrible moment.",
+    "f": 0
+   },
+   {
+    "m": "Now I study every day during twenty minutes.",
+    "b": "Now I study every day for twenty minutes.",
+    "f": 1
+   },
+   {
+    "m": "I also watch series with subtitles.",
+    "b": "I also watch series with subtitles.",
+    "f": 0
+   },
+   {
+    "m": "I want to can speak without to think so much.",
+    "b": "I want to be able to speak without thinking so much.",
+    "f": 2
+   },
+   {
+    "m": "Also is useful for travel.",
+    "b": "It is also useful for travel.",
+    "f": 1
+   },
+   {
+    "m": "I hope I can learn fast.",
+    "b": "I hope I can learn fast.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "A trip I want to make",
+  "n": "B1",
+  "p": [
+   {
+    "m": "I would like to travel to Japan the next year.",
+    "b": "I would like to travel to Japan next year.",
+    "f": 1
+   },
+   {
+    "m": "I have always been interested for its culture.",
+    "b": "I have always been interested in its culture.",
+    "f": 1
+   },
+   {
+    "m": "First I want to visit Tokyo and after Kyoto.",
+    "b": "First I want to visit Tokyo and then Kyoto.",
+    "f": 1
+   },
+   {
+    "m": "I have heard that the people is very educated.",
+    "b": "I have heard that the people are very polite.",
+    "f": 2
+   },
+   {
+    "m": "I want to know the old temples and try the real sushi.",
+    "b": "I want to see the old temples and try the real sushi.",
+    "f": 1
+   },
+   {
+    "m": "The problem is that the flight is very expensive.",
+    "b": "The problem is that the flight is very expensive.",
+    "f": 0
+   },
+   {
+    "m": "I am saving money since January.",
+    "b": "I have been saving money since January.",
+    "f": 1
+   },
+   {
+    "m": "My husband prefers go to the Italy, but I have already been there.",
+    "b": "My husband prefers to go to Italy, but I have already been there.",
+    "f": 2
+   },
+   {
+    "m": "If I will have enough money, we will go in April.",
+    "b": "If I have enough money, we will go in April.",
+    "f": 1
+   },
+   {
+    "m": "I hope he changes of mind.",
+    "b": "I hope he changes his mind.",
+    "f": 1
+   },
+   {
+    "m": "Japan is my dream.",
+    "b": "Japan is my dream.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "My routine",
+  "n": "A2",
+  "p": [
+   {
+    "m": "I get up at seven o'clock every day.",
+    "b": "I get up at seven o'clock every day.",
+    "f": 0
+   },
+   {
+    "m": "First I shower and get dressed.",
+    "b": "First I shower and get dressed.",
+    "f": 0
+   },
+   {
+    "m": "I breakfast with my husband.",
+    "b": "I have breakfast with my husband.",
+    "f": 1
+   },
+   {
+    "m": "At eight I carry my daughter to the school.",
+    "b": "At eight I take my daughter to school.",
+    "f": 2
+   },
+   {
+    "m": "I start to work at nine.",
+    "b": "I start to work at nine.",
+    "f": 0
+   },
+   {
+    "m": "I work in a office until five.",
+    "b": "I work in an office until five.",
+    "f": 1
+   },
+   {
+    "m": "In the lunch time I eat with the my companions.",
+    "b": "At lunchtime I eat with my colleagues.",
+    "f": 3
+   },
+   {
+    "m": "When I finish, I go to the home.",
+    "b": "When I finish, I go home.",
+    "f": 1
+   },
+   {
+    "m": "I make the dinner and help my daughter with her homeworks.",
+    "b": "I make the dinner and help my daughter with her homework.",
+    "f": 1
+   },
+   {
+    "m": "I go to bed to eleven, more or less.",
+    "b": "I go to bed at eleven, more or less.",
+    "f": 1
+   },
+   {
+    "m": "Always I am tired.",
+    "b": "I am always tired.",
+    "f": 1
+   },
+   {
+    "m": "But I like my life.",
+    "b": "But I like my life.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "The weather",
+  "n": "A2",
+  "p": [
+   {
+    "m": "In my city the weather is very different in every season.",
+    "b": "In my city the weather is very different in every season.",
+    "f": 0
+   },
+   {
+    "m": "In summer make very hot, sometimes forty degrees.",
+    "b": "In summer it is very hot, sometimes forty degrees.",
+    "f": 1
+   },
+   {
+    "m": "The people stays at home until the afternoon.",
+    "b": "People stay at home until the afternoon.",
+    "f": 1
+   },
+   {
+    "m": "I don't like the summer because I can't sleep.",
+    "b": "I don't like summer because I can't sleep.",
+    "f": 1
+   },
+   {
+    "m": "My favourite season is spring.",
+    "b": "My favourite season is spring.",
+    "f": 0
+   },
+   {
+    "m": "The temperatures are good and there is many flowers.",
+    "b": "The temperatures are good and there are many flowers.",
+    "f": 1
+   },
+   {
+    "m": "In winter rains few.",
+    "b": "In winter it rains little.",
+    "f": 2
+   },
+   {
+    "m": "Today is cloudy and makes a bit of cold.",
+    "b": "Today it is cloudy and it is a bit cold.",
+    "f": 2
+   },
+   {
+    "m": "I think tomorrow will rain.",
+    "b": "I think tomorrow it will rain.",
+    "f": 1
+   },
+   {
+    "m": "I need take my umbrella.",
+    "b": "I need to take my umbrella.",
+    "f": 1
+   },
+   {
+    "m": "I always forget it in the car.",
+    "b": "I always forget it in the car.",
+    "f": 0
+   },
+   {
+    "m": "I hate the rain.",
+    "b": "I hate the rain.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "My team",
+  "n": "B1",
+  "p": [
+   {
+    "m": "I am a big fan of Betis since I was a child.",
+    "b": "I have been a big fan of Betis since I was a child.",
+    "f": 1
+   },
+   {
+    "m": "My father carried me to the stadium every two week.",
+    "b": "My father took me to the stadium every two weeks.",
+    "f": 2
+   },
+   {
+    "m": "I remember the first party that I saw.",
+    "b": "I remember the first match that I saw.",
+    "f": 1
+   },
+   {
+    "m": "We losed three to zero, but I didn't care.",
+    "b": "We lost three to zero, but I didn't care.",
+    "f": 1
+   },
+   {
+    "m": "The atmosphere was incredible.",
+    "b": "The atmosphere was incredible.",
+    "f": 0
+   },
+   {
+    "m": "Now I go with my son and he enjoys a lot.",
+    "b": "Now I go with my son and he enjoys it a lot.",
+    "f": 1
+   },
+   {
+    "m": "This season the team is playing very good.",
+    "b": "This season the team is playing very well.",
+    "f": 1
+   },
+   {
+    "m": "I think we can win to Sevilla next Sunday.",
+    "b": "I think we can beat Sevilla next Sunday.",
+    "f": 1
+   },
+   {
+    "m": "If we will win, I will invite my friends to dinner.",
+    "b": "If we win, I will invite my friends to dinner.",
+    "f": 1
+   },
+   {
+    "m": "Is only football, but for me is very important.",
+    "b": "It is only football, but for me it is very important.",
+    "f": 2
+   },
+   {
+    "m": "My wife does not understand it.",
+    "b": "My wife does not understand it.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "A film",
+  "n": "A2",
+  "p": [
+   {
+    "m": "The last film that I have seen was Coco.",
+    "b": "The last film that I saw was Coco.",
+    "f": 1
+   },
+   {
+    "m": "I saw it with my daughters last weekend.",
+    "b": "I saw it with my daughters last weekend.",
+    "f": 0
+   },
+   {
+    "m": "It is about of a boy who wants to be musician.",
+    "b": "It is about a boy who wants to be a musician.",
+    "f": 2
+   },
+   {
+    "m": "His family don't like the music.",
+    "b": "His family doesn't like music.",
+    "f": 2
+   },
+   {
+    "m": "One day he travels to the world of the deads.",
+    "b": "One day he travels to the world of the dead.",
+    "f": 1
+   },
+   {
+    "m": "There he knows his grand grandfather.",
+    "b": "There he meets his great-grandfather.",
+    "f": 2
+   },
+   {
+    "m": "The songs are very nice.",
+    "b": "The songs are very nice.",
+    "f": 0
+   },
+   {
+    "m": "At the end I cryed a lot.",
+    "b": "At the end I cried a lot.",
+    "f": 1
+   },
+   {
+    "m": "My daughters laughed of me.",
+    "b": "My daughters laughed at me.",
+    "f": 1
+   },
+   {
+    "m": "I recomend this film to all the families.",
+    "b": "I recommend this film to all the families.",
+    "f": 1
+   },
+   {
+    "m": "It is wonderful.",
+    "b": "It is wonderful.",
+    "f": 0
+   },
+   {
+    "m": "You should watch it.",
+    "b": "You should watch it.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "My village",
+  "n": "A2",
+  "p": [
+   {
+    "m": "My village is in the mountains of Leon.",
+    "b": "My village is in the mountains of Leon.",
+    "f": 0
+   },
+   {
+    "m": "Is very small and only live two hundred people.",
+    "b": "It is very small and only two hundred people live there.",
+    "f": 3
+   },
+   {
+    "m": "There is a church, a bar and some old houses.",
+    "b": "There is a church, a bar and some old houses.",
+    "f": 0
+   },
+   {
+    "m": "The people is very friendly.",
+    "b": "People are very friendly.",
+    "f": 1
+   },
+   {
+    "m": "I go there in August and at Christmas.",
+    "b": "I go there in August and at Christmas.",
+    "f": 0
+   },
+   {
+    "m": "My grandparents lived there all their life.",
+    "b": "My grandparents lived there all their life.",
+    "f": 0
+   },
+   {
+    "m": "When I was little, I played in the street until very late.",
+    "b": "When I was little, I played in the street until very late.",
+    "f": 0
+   },
+   {
+    "m": "There aren't many cars, so is very safe.",
+    "b": "There aren't many cars, so it is very safe.",
+    "f": 1
+   },
+   {
+    "m": "In August there are the parties of the village.",
+    "b": "In August there are the village festivities.",
+    "f": 1
+   },
+   {
+    "m": "I want to live there one day.",
+    "b": "I want to live there one day.",
+    "f": 0
+   },
+   {
+    "m": "All the world dance in the square.",
+    "b": "Everybody dances in the square.",
+    "f": 1
+   }
+  ]
+ },
+ {
+  "t": "A problem at work",
+  "n": "B1",
+  "p": [
+   {
+    "m": "Yesterday I had a problem at work.",
+    "b": "Yesterday I had a problem at work.",
+    "f": 0
+   },
+   {
+    "m": "A client was very angry because his order didn't arrived.",
+    "b": "A client was very angry because his order didn't arrive.",
+    "f": 1
+   },
+   {
+    "m": "He shouted to me for telephone.",
+    "b": "He shouted at me on the telephone.",
+    "f": 2
+   },
+   {
+    "m": "I tried to explain him the situation, but he didn't listen me.",
+    "b": "I tried to explain the situation to him, but he didn't listen to me.",
+    "f": 2
+   },
+   {
+    "m": "Then I checked it in the system.",
+    "b": "Then I checked it in the system.",
+    "f": 0
+   },
+   {
+    "m": "The mistake was of my companion, not mine.",
+    "b": "The mistake was of my colleague, not mine.",
+    "f": 1
+   },
+   {
+    "m": "He had written the address wrong.",
+    "b": "He had written the address wrong.",
+    "f": 0
+   },
+   {
+    "m": "I didn't say nothing to my boss.",
+    "b": "I didn't say anything to my boss.",
+    "f": 1
+   },
+   {
+    "m": "Finally we sent the order again.",
+    "b": "Finally we sent the order again.",
+    "f": 0
+   },
+   {
+    "m": "The client apologized.",
+    "b": "The client apologized.",
+    "f": 0
+   },
+   {
+    "m": "Now everything is fine.",
+    "b": "Now everything is fine.",
+    "f": 0
+   },
+   {
+    "m": "Was very stressing day.",
+    "b": "It was a very stressful day.",
+    "f": 3
+   }
+  ]
+ },
+ {
+  "t": "My dog",
+  "n": "A2",
+  "p": [
+   {
+    "m": "I have one dog that is called Toby.",
+    "b": "I have a dog that is called Toby.",
+    "f": 1
+   },
+   {
+    "m": "He is three years old and he is brown and white.",
+    "b": "He is three years old and he is brown and white.",
+    "f": 0
+   },
+   {
+    "m": "My son and I found him in the street.",
+    "b": "My son and I found him in the street.",
+    "f": 0
+   },
+   {
+    "m": "He was very thin and had afraid.",
+    "b": "He was very thin and was afraid.",
+    "f": 1
+   },
+   {
+    "m": "Now he is the king of the house.",
+    "b": "Now he is the king of the house.",
+    "f": 0
+   },
+   {
+    "m": "Every morning I take out him to walk.",
+    "b": "Every morning I take him out to walk.",
+    "f": 1
+   },
+   {
+    "m": "He loves run in the park.",
+    "b": "He loves running in the park.",
+    "f": 1
+   },
+   {
+    "m": "He no like the other dogs big.",
+    "b": "He doesn't like other big dogs.",
+    "f": 2
+   },
+   {
+    "m": "When I arrive to home, he jump on me.",
+    "b": "When I arrive home, he jumps on me.",
+    "f": 2
+   },
+   {
+    "m": "He sleeps in my bed, although my woman don't want.",
+    "b": "He sleeps in my bed, although my wife doesn't want him to.",
+    "f": 2
+   },
+   {
+    "m": "We love him very much.",
+    "b": "We love him very much.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "If I won the lottery",
+  "n": "B1",
+  "p": [
+   {
+    "m": "If I won the lottery, I will buy a house with garden.",
+    "b": "If I won the lottery, I would buy a house with a garden.",
+    "f": 2
+   },
+   {
+    "m": "I would leave to work, but not immediately.",
+    "b": "I would stop working, but not immediately.",
+    "f": 1
+   },
+   {
+    "m": "First I would pay the mortgage of my parents.",
+    "b": "First I would pay the mortgage of my parents.",
+    "f": 0
+   },
+   {
+    "m": "They have worked very hard all their lives.",
+    "b": "They have worked very hard all their lives.",
+    "f": 0
+   },
+   {
+    "m": "Then I would travel around the world during one year.",
+    "b": "Then I would travel around the world for one year.",
+    "f": 1
+   },
+   {
+    "m": "I would like that my children study in a good university.",
+    "b": "I would like my children to study in a good university.",
+    "f": 1
+   },
+   {
+    "m": "Also I would give money to an animal shelter.",
+    "b": "Also I would give money to an animal shelter.",
+    "f": 0
+   },
+   {
+    "m": "I don't would buy expensive cars because I don't care about them.",
+    "b": "I wouldn't buy expensive cars because I don't care about them.",
+    "f": 1
+   },
+   {
+    "m": "The truth is that I never play, so it is very impossible.",
+    "b": "The truth is that I never play, so it is impossible.",
+    "f": 1
+   },
+   {
+    "m": "But I like to dream.",
+    "b": "But I like to dream.",
+    "f": 0
+   },
+   {
+    "m": "My friend says that I am a boring.",
+    "b": "My friend says that I am boring.",
+    "f": 1
+   }
+  ]
+ },
+ {
+  "t": "A birthday",
+  "n": "A2",
+  "p": [
+   {
+    "m": "Last Friday was my birthday.",
+    "b": "Last Friday was my birthday.",
+    "f": 0
+   },
+   {
+    "m": "I made forty years.",
+    "b": "I turned forty.",
+    "f": 1
+   },
+   {
+    "m": "My family prepared me a surprise party.",
+    "b": "My family prepared a surprise party for me.",
+    "f": 2
+   },
+   {
+    "m": "When I opened the door, all shouted.",
+    "b": "When I opened the door, all of them shouted.",
+    "f": 1
+   },
+   {
+    "m": "I stayed very surprised.",
+    "b": "I was very surprised.",
+    "f": 1
+   },
+   {
+    "m": "There was a big cake with many candles.",
+    "b": "There was a big cake with many candles.",
+    "f": 0
+   },
+   {
+    "m": "My sister gave me a present very special.",
+    "b": "My sister gave me a present very special.",
+    "f": 0
+   },
+   {
+    "m": "It was a book with photos old.",
+    "b": "It was a book with old photos.",
+    "f": 1
+   },
+   {
+    "m": "We danced and sang until the three of the morning.",
+    "b": "We danced and sang until three in the morning.",
+    "f": 2
+   },
+   {
+    "m": "The next day I was very tired.",
+    "b": "The next day I was very tired.",
+    "f": 0
+   },
+   {
+    "m": "I have never have a party so good.",
+    "b": "I have never had such a good party.",
+    "f": 2
+   },
+   {
+    "m": "Thank you to my family!",
+    "b": "Thank you to my family!",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "The mobile phone",
+  "n": "B1",
+  "p": [
+   {
+    "m": "I think we use the mobile too much.",
+    "b": "I think we use the mobile too much.",
+    "f": 0
+   },
+   {
+    "m": "I am the first in do it.",
+    "b": "I am the first to do it.",
+    "f": 1
+   },
+   {
+    "m": "When I wake up, the first thing that I do is look my phone.",
+    "b": "When I wake up, the first thing that I do is look at my phone.",
+    "f": 1
+   },
+   {
+    "m": "I look the messages, the news and the Instagram.",
+    "b": "I look at messages, the news and Instagram.",
+    "f": 3
+   },
+   {
+    "m": "My daughter is twelve and she wants one.",
+    "b": "My daughter is twelve and she wants one.",
+    "f": 0
+   },
+   {
+    "m": "I told her that she must to wait.",
+    "b": "I told her that she must wait.",
+    "f": 1
+   },
+   {
+    "m": "In the restaurants you can see families that nobody speaks.",
+    "b": "In restaurants you can see families where nobody speaks.",
+    "f": 2
+   },
+   {
+    "m": "It is very sad.",
+    "b": "It is very sad.",
+    "f": 0
+   },
+   {
+    "m": "On the other hand, the mobiles are very useful for many things.",
+    "b": "On the other hand, mobiles are very useful for many things.",
+    "f": 1
+   },
+   {
+    "m": "Without it I would be lost.",
+    "b": "Without it I would be lost.",
+    "f": 0
+   },
+   {
+    "m": "I should to use it less.",
+    "b": "I should use it less.",
+    "f": 1
+   },
+   {
+    "m": "Yesterday I spent four hours looking videos.",
+    "b": "Yesterday I spent four hours looking at videos.",
+    "f": 1
+   },
+   {
+    "m": "It was too much time.",
+    "b": "It was too much time.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "Building work at home",
+  "n": "A2",
+  "p": [
+   {
+    "m": "We are doing works in the bathroom.",
+    "b": "We are having work done in the bathroom.",
+    "f": 1
+   },
+   {
+    "m": "The workers arrive at eight and make a lot of noise.",
+    "b": "The workers arrive at eight and make a lot of noise.",
+    "f": 0
+   },
+   {
+    "m": "Is dust in all the house.",
+    "b": "There is dust in all the house.",
+    "f": 1
+   },
+   {
+    "m": "They said us that they would finish in one week, but we are three weeks.",
+    "b": "They told us that they would finish in one week, but it has been three weeks.",
+    "f": 2
+   },
+   {
+    "m": "Now we haven't shower.",
+    "b": "Now we don't have a shower.",
+    "f": 2
+   },
+   {
+    "m": "I have to shower me in the gym.",
+    "b": "I have to shower in the gym.",
+    "f": 1
+   },
+   {
+    "m": "My husband is very nervous.",
+    "b": "My husband is very nervous.",
+    "f": 0
+   },
+   {
+    "m": "The new tiles are very beautiful.",
+    "b": "The new tiles are very beautiful.",
+    "f": 0
+   },
+   {
+    "m": "I chose colour blue.",
+    "b": "I chose the colour blue.",
+    "f": 1
+   },
+   {
+    "m": "I hope that they finish before of Christmas.",
+    "b": "I hope they finish before Christmas.",
+    "f": 2
+   },
+   {
+    "m": "The next time I will go to a hotel.",
+    "b": "The next time I will go to a hotel.",
+    "f": 0
+   },
+   {
+    "m": "Never more!",
+    "b": "Never again!",
+    "f": 1
+   }
+  ]
+ },
+ {
+  "t": "My childhood",
+  "n": "B1",
+  "p": [
+   {
+    "m": "When I was a child, I lived in a small town near of Toledo.",
+    "b": "When I was a child, I lived in a small town near Toledo.",
+    "f": 1
+   },
+   {
+    "m": "I used to playing with my cousins every afternoon.",
+    "b": "I used to play with my cousins every afternoon.",
+    "f": 1
+   },
+   {
+    "m": "We didn't have mobiles neither computers.",
+    "b": "We didn't have mobiles or computers.",
+    "f": 1
+   },
+   {
+    "m": "My grandmother teached me to cook.",
+    "b": "My grandmother taught me to cook.",
+    "f": 1
+   },
+   {
+    "m": "I remember the smell of her kitchen.",
+    "b": "I remember the smell of her kitchen.",
+    "f": 0
+   },
+   {
+    "m": "In summer we bathed in the river.",
+    "b": "In summer we bathed in the river.",
+    "f": 0
+   },
+   {
+    "m": "One day I felt from a tree and broke my arm.",
+    "b": "One day I fell from a tree and broke my arm.",
+    "f": 1
+   },
+   {
+    "m": "My mother was very worried for me.",
+    "b": "My mother was very worried about me.",
+    "f": 1
+   },
+   {
+    "m": "I had to carry a plaster during one month.",
+    "b": "I had to wear a cast for one month.",
+    "f": 2
+   },
+   {
+    "m": "Was a happy time and I miss it a lot.",
+    "b": "It was a happy time and I miss it a lot.",
+    "f": 1
+   },
+   {
+    "m": "Children of now don't play in the street.",
+    "b": "Children nowadays don't play in the street.",
+    "f": 1
+   },
+   {
+    "m": "I have very good memories.",
+    "b": "I have very good memories.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "At the doctor",
+  "n": "A2",
+  "p": [
+   {
+    "m": "On Monday I went to the doctor because I was ill.",
+    "b": "On Monday I went to the doctor because I was ill.",
+    "f": 0
+   },
+   {
+    "m": "Had fever and pain of head.",
+    "b": "I had fever and a headache.",
+    "f": 2
+   },
+   {
+    "m": "I waited more than one hour.",
+    "b": "I waited more than one hour.",
+    "f": 0
+   },
+   {
+    "m": "The doctor was very kind.",
+    "b": "The doctor was very kind.",
+    "f": 0
+   },
+   {
+    "m": "She asked me my symptoms.",
+    "b": "She asked me about my symptoms.",
+    "f": 1
+   },
+   {
+    "m": "She looked my throat and said that was an infection.",
+    "b": "She looked at my throat and said that it was an infection.",
+    "f": 2
+   },
+   {
+    "m": "I must to take pills every eight hours.",
+    "b": "I must take pills every eight hours.",
+    "f": 1
+   },
+   {
+    "m": "Also I have to drink many water.",
+    "b": "Also I have to drink a lot of water.",
+    "f": 1
+   },
+   {
+    "m": "I didn't go to work in two days.",
+    "b": "I didn't go to work for two days.",
+    "f": 1
+   },
+   {
+    "m": "Now I find me much better.",
+    "b": "Now I feel much better.",
+    "f": 1
+   },
+   {
+    "m": "The health is the most important.",
+    "b": "Health is the most important thing.",
+    "f": 2
+   },
+   {
+    "m": "Now I am at home.",
+    "b": "Now I am at home.",
+    "f": 0
+   }
+  ]
+ },
+ {
+  "t": "A complaint",
+  "n": "B1",
+  "p": [
+   {
+    "m": "I want to complain about the internet company.",
+    "b": "I want to complain about the internet company.",
+    "f": 0
+   },
+   {
+    "m": "I pay fifty euros to the month and the connection don't work good.",
+    "b": "I pay fifty euros a month and the connection doesn't work well.",
+    "f": 3
+   },
+   {
+    "m": "I have called them three times.",
+    "b": "I have called them three times.",
+    "f": 0
+   },
+   {
+    "m": "Always answers a machine and I have to wait a lot.",
+    "b": "A machine always answers and I have to wait a long time.",
+    "f": 2
+   },
+   {
+    "m": "The last time a man said me that they would send a technician.",
+    "b": "The last time a man told me that they would send a technician.",
+    "f": 1
+   },
+   {
+    "m": "I am still waiting.",
+    "b": "I am still waiting for him.",
+    "f": 1
+   },
+   {
+    "m": "I work from home, so I need internet.",
+    "b": "I work from home, so I need internet.",
+    "f": 0
+   },
+   {
+    "m": "Yesterday I couldn't send an important email.",
+    "b": "Yesterday I couldn't send an important email.",
+    "f": 0
+   },
+   {
+    "m": "My boss didn't believe to me.",
+    "b": "My boss didn't believe me.",
+    "f": 1
+   },
+   {
+    "m": "If they don't solve it this week, I will change of company.",
+    "b": "If they don't solve it this week, I will change company.",
+    "f": 1
+   },
+   {
+    "m": "I want a solution now.",
+    "b": "I want a solution now.",
+    "f": 0
+   },
+   {
+    "m": "Is a shame.",
+    "b": "It is a shame.",
+    "f": 1
+   }
+  ]
+ }
+]
