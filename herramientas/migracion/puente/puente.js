@@ -32,7 +32,7 @@
       todas.filter(x => /^..\|antes de /.test(x)).sort((x, y) => hora(x) < hora(y) ? -1 : 1).slice(0, -ANTES).forEach(x => C.delete(x));
       if (nuevas[k]) P.put(nuevas[k], k); else P.delete(k);
     } } catch (e) { fin.catch(() => {}); try { t.abort() } catch {} throw e }   // sin esto quedaría guardada solo una asignatura
-    await fin; if (cuenta) vueltas = cuenta; firma(); if (pido && !mando) { mando = true; canal?.postMessage({ manda: YO }) } return copias;
+    await fin; if (cuenta) { vueltas = cuenta; sello = `${YO}.${++sellos}` } firma(); if (pido && !mando) { mando = true; canal?.postMessage({ manda: YO }) } return copias;
   }
   const partida = { en: null, ma: null }, cola = {}, sin = new Set();   // sin: asignaturas cuyo último cambio no se ha podido guardar
   let ultimo = Promise.resolve(), quieta = 0;   // 1: tras traer una partida, la página que se acaba de cerrar ya no puede pisarla. 2: hay un cambio grande a medias
@@ -55,11 +55,11 @@
   let ajena = false, mando = false, leida = null, llega = null, debe = [], abre1; const abierta = new Promise(ok => { abre1 = ok });
   // Las páginas escriben además en localStorage por su cuenta, y al abrirse suman lo que haya ahí. La que manda deja su firma al lado:
   // si la firma es de otra, esa escritura se descarta, aunque esta ventana aún no se haya enterado. Sin el mando (no hay espacio)
-  // se puede escribir mientras la firma siga siendo la que había al abrir
+  // se puede escribir mientras la firma siga siendo la que había al abrir. Volver a una copia estrena firma: lo que tengan las demás ya no vale
   const LOCAL = { en: "nextstop", ma: "nsmates" }, FIRMA = "ns-ventana", pon = Storage.prototype.setItem, firmada = () => { try { return localStorage.getItem(FIRMA) } catch { return null } };
-  const firma = () => { if (firmada() !== YO) try { pon.call(localStorage, FIRMA, YO) } catch { try { localStorage.removeItem(FIRMA) } catch {} } };
+  let sello = YO, sellos = 0; const firma = () => { if (firmada() !== sello) try { pon.call(localStorage, FIRMA, sello) } catch { try { localStorage.removeItem(FIRMA) } catch {} } };
   let deAntes = firmada();
-  const mia = () => { const f = firmada(); return !ajena && (!f || f === YO || !mando && f === deAntes) };
+  const mia = () => { const f = firmada(); return !ajena && (!f || f === sello || !mando && f === deAntes) };
   Storage.prototype.setItem = function (k, v) { if (this === localStorage && Object.values(LOCAL).includes(k) && !mia()) return; return pon.call(this, k, v) };
   if (canal) canal.onmessage = async ({ data: m }) => {
     if (m?.lista === YO) { if (llega) llega(m);
