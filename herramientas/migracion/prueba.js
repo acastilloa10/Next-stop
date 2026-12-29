@@ -205,6 +205,15 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await enIngles(v); await LLENO(v); const w = await otra(v); await w.waitForSelector("#nssin"); assert.equal(await v.locator("#nsotra").count(), 0); await CABE(v);
     await sube(v, 430); await v.evaluate(() => nsPuente.espera()); await enIngles(w); await sube(w, 425); await cartel(w); assert.equal((await ahora(v, "en")).xp, 430); assert.equal(await v.locator("#nsotra").count(), 0); await v.context().close();
   });
+  await caso("Sin espacio en las dos ventanas: al reintentar en la segunda, recibe lo pendiente de la primera", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await enIngles(v); await LLENO(v); await sube(v, 450); await v.waitForSelector("#nssin");
+    const w = await otra(v); await w.waitForSelector("#nssin"); assert.equal(await xpDe(w), 420); await CABE(v); await w.click("#nssin [data-toca]"); await cartel(v); await w.waitForFunction(() => { try { return JSON.parse(nsSave.en).xp === 450 } catch { return false } });
+    assert.equal((await ahora(w, "en")).xp, 450); await v.waitForFunction(() => /está guardado/.test(document.querySelector("#nsotra").textContent)); assert.equal(await w.locator("#nssin").count(), 0); await v.context().close();
+  });
+  await caso("Volver a una copia después de un guardado fallido: lo sustituido no vuelve al abrir de nuevo", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...EN, xp: 430 })); await enIngles(v); await LLENO(v); await sube(v, 550); await v.waitForSelector("#nssin"); await CABE(v);
+    await v.evaluate(async () => { const c = (await nsPuente.copias()).find(c => c.hay?.xp === 420); await nsPuente.vuelve([c.id]) }); assert.equal(await v.locator("#nssin").count(), 0); await v.reload(); await v.waitForSelector(".sj"); assert.equal(await xpDe(v), 420); assert.equal((await ahora(v, "en")).xp, 420); await v.context().close();
+  });
   await caso("Versión nueva: no cambia nada a mitad, entra al volver a abrir y conserva la partida y las voces", async () => {
     const D2 = fs.mkdtempSync(path.join(require("os").tmpdir(), "ns-v2-")); fs.cpSync(DIST, D2, { recursive: true }); const toca = (f, a, z) => { const t = fs.readFileSync(path.join(D2, f), "utf8"); assert(t.includes(a), f); fs.writeFileSync(path.join(D2, f), t.replace(a, z)) };
     toca("sw.js", "ns-base-", "ns-base-v2-"); for (const id of ["hub", "en"]) toca(`paginas/${id}.html`, "</body>", "<i id=v2></i></body>");

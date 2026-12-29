@@ -50,7 +50,9 @@
   const YO = Date.now().toString(36) + Math.random().toString(36).slice(2), canal = window.BroadcastChannel ? new BroadcastChannel("nextstop") : null;
   let ajena = false, mando = false, leida = null, llega = null;
   if (canal) canal.onmessage = async ({ data: m }) => {
-    if (m?.lista === YO) llega?.(m);
+    if (m?.lista === YO) { if (llega) llega(m);
+      // Ya se había abierto con la partida antigua: se vuelve a abrir, y al hacerlo la otra le pasa lo pendiente otra vez
+      else if (Object.keys(m.sin).length) { await fila; for (let u; u !== ultimo;) { u = ultimo; await u } location.reload() } }
     if (m?.tengo?.includes(YO)) { for (const k of [...sin]) hecho(k); cede() }                       // lo pendiente ya está en la otra
     if (m?.manda && m.manda !== YO) { await fila; for (let u; u !== ultimo;) { u = ultimo; await u } ajena = true; canal.postMessage({ lista: m.manda, de: YO, sin: Object.fromEntries([...sin].map(k => [k, partida[k]])) }); cede() }
   };
@@ -152,7 +154,7 @@
       const nuevas = await calcula(); if (!Object.keys(nuevas).length) { suelta(estaba); return {} }
       const copias = await guarda(nuevas, `${motivo} ${new Date().toISOString()}`);
       for (const k in nuevas) partida[k] = nuevas[k] || null;
-      for (const k in nuevas) local(k);
+      for (const k in nuevas) { local(k); hecho(k) } avisaSin();      // lo pendiente de antes ya no cuenta: volvería a sumarse al abrir
       for (const k in nuevas) delete tarde[k];                        // la otra asignatura no ha cambiado: lo suyo sí se guarda
       for (const k in tarde) { partida[k] = tarde[k]; apunta(k) } tarde = {}; quieta = 1;
       return copias;
