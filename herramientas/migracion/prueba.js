@@ -186,6 +186,17 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
   await caso("Dos ventanas: al volver a una que dormía, sale el cartel sin tocar nada", async () => {
     const v = await nueva({}, () => { delete window.BroadcastChannel }); await v.click(".sj[data-id=ma]"); await v.waitForSelector("#app h1, #app button"); await otra(v); await v.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await cartel(v); await v.context().close();
   });
+  await caso("Dos ventanas a la vez: un aviso atrasado no para a la que manda", async () => {
+    const v = await nueva(); await v.evaluate(() => new BroadcastChannel("nextstop").postMessage({ manda: "atrasada" })); await v.waitForTimeout(300); assert.equal(await v.locator("#nsotra").count(), 0, "se ha parado la que manda"); await v.context().close();
+    for (let i = 0; i < 8; i++) { const n = await b.newContext(OP), L = await Promise.all([n.newPage(), n.newPage()]); await Promise.all(L.map(x => x.goto(URL0))); await Promise.all(L.map(x => x.waitForSelector(".sj, #nsotra[open]"))); await L[0].waitForTimeout(500); const q = await Promise.all(L.map(x => x.locator("#nsotra").count())); assert.equal(q[0] + q[1], 1, `vuelta ${i}: carteles ${q}`); await n.close() }
+  });
+  for (const [k, O] of [["en", EN], ["ma", MA]]) for (const sabe of [true, false]) await caso(`Dos ventanas: la que ya no manda no resucita lo descartado al volver a una copia · ${k}${sabe ? "" : ", sin enterarse"}`, async () => {
+    const v = await nueva({}, sabe ? undefined : () => { delete window.BroadcastChannel }); await v.clock.install(); await v.reload(); await v.waitForSelector(".sj");
+    for (const xp of [O.xp, 900]) await v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...O, xp })); await v.click(`.sj[data-id=${k}]`); await v.waitForSelector("#app h1, #app button"); await v.evaluate(() => nsPuente.espera());
+    const w = await otra(v), local = () => w.evaluate(k => JSON.parse(localStorage.getItem({ en: "nextstop", ma: "nsmates" }[k])).xp, k); if (sabe) await cartel(v);
+    await w.evaluate(async ([k, xp]) => { const c = (await nsPuente.copias()).find(c => c.id.startsWith(k + "|") && c.hay?.xp === xp); await nsPuente.vuelve([c.id]) }, [k, O.xp]); assert.equal(await local(), O.xp);
+    await v.clock.runFor(62000); assert.equal(await local(), O.xp, "la otra ventana ha vuelto a escribir lo descartado"); await w.click(`.sj[data-id=${k}]`); await w.waitForSelector("#app h1, #app button"); await w.waitForTimeout(1500); assert.equal((await ahora(w, k)).xp, O.xp); await v.context().close();
+  });
   await caso("Sin espacio: avisa, no pierde la respuesta y al reintentar la guarda", async () => {
     const v = await nueva(); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button"); await v.evaluate(() => { const P = IDBObjectStore.prototype, o = P.put; window.__lleno = 1; P.put = function (...a) { if (window.__lleno && this.name === "partida") throw new DOMException("lleno", "QuotaExceededError"); return o.apply(this, a) } });
     await sube(v, 450); await v.waitForSelector("#nssin"); await foto(v, "sin-espacio"); assert.equal((await ahora(v, "en")).xp, 420); await v.evaluate(() => nsOpen("en")); await v.waitForSelector("#nssin");
