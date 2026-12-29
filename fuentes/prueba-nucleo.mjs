@@ -106,7 +106,9 @@ const PRUEBAS = {
   libro({ pagItems }, { NODES, PAG, same }) { const U = NODES.filter(n => PAG[n.id]); igual(U.length, 37); for (const u of U) { const I = pagItems(u); I.forEach(e => sano(e, same)); const K = I.map(e => e.key).filter(k => k !== 'card'); igual(new Set(K).size, K.length, `claves repetidas en la página ${u.id}`) } },
   conectores({ conItems }, { CON, LN, same }) { for (const f of CON) for (const l of LN) { const I = conItems(f, l); si(I.length); I.forEach(e => sano(e, same)) } },
   teoria({ busT, nT }) { igual(nT('¿Qué  és?'), 'que es'); igual(busT('como se usa since')[0].id, 'since-for'); igual(busT(''), []) },
-  diccionario({ busD }) { igual(busD('went').slice(0, 2).map(x => x.w), ['went', 'go']); si(busD('casa').some(x => x.w === 'house')); igual(busD('zzzzqq'), []) },
+  diccionario({ busD }) { igual(busD('went').slice(0, 2).map(x => x.w), ['went', 'go']); si(busD('casa').some(x => x.w === 'house')); igual(busD('zzzzqq'), []);
+    for (const [es, en] of [['gato', 'cat'], ['profesor', 'teacher'], ['calcetín', 'sock']]) igual(busD(es)[0].w, en);
+  },
 };
 // Lo que una prueba necesita además del módulo, y no está ya entre lo que el módulo usa
 const MAS = { ejercicios: ['curso'], repaso: ['curso', 'contenido'], explicacion: ['curso'], diagnostico: ['curso'], pistas: ['curso'], cero: ['curso'], montar: ['curso', 'recorrido'], libro: ['curso', 'contenido', 'recorrido'], conectores: ['curso', 'contenido', 'recorrido'] };

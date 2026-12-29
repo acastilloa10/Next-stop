@@ -4,7 +4,7 @@
 #   - El principio son temas y expresiones escritos para la app («mother-in-law», «get dressed»): se queda como está.
 #     Cuántas son lo dice nucleo/diccionario.js, que las marca.
 #   - Las demás entran si están en SCOWL hasta el nivel 35, si salen en los textos de la app o si se ponen a mano en `MANO`.
-#   - El orden es: nivel de SCOWL, veces que salen en los textos de la app y alfabeto.
+#   - El orden es: nivel de SCOWL, las de `COLA` después, veces que salen en los textos de la app y alfabeto.
 # Para añadir una palabra se escribe «inglés=español» al final del archivo y se ejecuta esto, que la pone en su sitio.
 import re,json,collections,os,sys,glob
 A=os.path.dirname(os.path.abspath(__file__)); I=os.path.join(A,'..','..','ingles',''); D=I+'data/'; S=sys.argv[1]
@@ -12,7 +12,10 @@ A=os.path.dirname(os.path.abspath(__file__)); I=os.path.join(A,'..','..','ingles
 MANO=set('''alright anymore anytime autism avatar backup backyard barracks billionaire broadband browser cannabis demo developmental entrepreneur
 footballer fundraising gotta grandma hometown inspirational jeep logistics longtime mafia meme messaging mindset millennium outreach pandemic pixel
 prostate residency riverside scam songwriter stainless startup sustainability tech thanksgiving themed township upcoming vegan vibe wireless arabic arctic soviet
-activism advocacy cardiovascular catalyst congrats demographic deploy deployment efficacy ethnicity governance setup shortcut stats'''.split())
+activism advocacy cardiovascular catalyst congrats demographic deploy deployment efficacy ethnicity governance setup shortcut stats regulatory certification promotional receptor
+activation apocalypse genome systemic valuation'''.split())
+# corrientes como palabra, pero no con el sentido que traen aquí: van al final de su nivel para que el corrector proponga antes otras
+COLA=set('re copper ken ace fare bust stellar rep blob feeble bogus mundane enlightenment'.split())
 lv={}      # palabra -> primer nivel de SCOWL en que sale
 for l in (10,20,35):
     for d in ('english','british','american'):
@@ -30,6 +33,6 @@ for w,es in E:
 cabeza,resto=U[:FIJAS],U[FIJAS:]
 entra=lambda w:w in lv or cnt[w]>0 or w in MANO or not re.fullmatch('[a-z]+',w)
 fuera=[w for w,_ in resto if not entra(w)]
-resto=sorted((x for x in resto if entra(x[0])),key=lambda x:(lv.get(x[0],99),-cnt[x[0]],x[0]))
+resto=sorted((x for x in resto if entra(x[0])),key=lambda x:(lv.get(x[0],99),x[0] in COLA,-cnt[x[0]],x[0]))
 open(D+'diccionario.js','w',encoding='utf-8').write('const DICC=`'+'|'.join(w+'='+es for w,es in cabeza+resto)+'`;\n')
 print(len(cabeza)+len(resto),'palabras; fuera',len(fuera),' '.join(fuera))
