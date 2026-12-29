@@ -63,7 +63,7 @@ function count(n=1){const d=dayStr();S.days[d]=(S.days[d]||0)+n;}
 function streak(){const o=other().days||{},D=x=>S.days[x]||o[x];let n=0,d=new Date();if(!D(dayStr(d)))d.setDate(d.getDate()-1);while(D(dayStr(d))){n++;d.setDate(d.getDate()-1)}if(n>(S.best||0))S.best=n;return n}
 function setLvl(l){S.lvl=l;S.lt=Date.now();S.pick=Date.now();save()}
 
-const pic=(n,c="pi")=>n[0]==="#"?`<i class="${c} sw" style="background:${n}"></i>`:n[0]==="="?`<b class="${c} nu">${esc(n.slice(1))}</b>`:`<svg class="${c}" viewBox="0 0 256 256" aria-hidden="true"><path d="${PICS[n]||""}"/></svg>`;
+// @nucleo dibujo
 // @nucleo glosas
 const easyLine=l=>["A0","A1","A2"].includes(l);
 let AC,fxSeq28=0,fxNodes28=[];

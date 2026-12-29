@@ -1,0 +1,1 @@
+const pic=(n,c="pi")=>n[0]==="#"?`<i class="${c} sw" style="background:${n}"></i>`:n[0]==="="?`<b class="${c} nu">${esc(n.slice(1))}</b>`:`<svg class="${c}" viewBox="0 0 256 256" aria-hidden="true"><path d="${PICS[n]||""}"/></svg>`;

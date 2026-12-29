@@ -1,0 +1,107 @@
+// node fuentes/prueba-nucleo.mjs — prueba cada módulo del núcleo de inglés por separado, sin pantalla.
+// node fuentes/prueba-nucleo.mjs --claves — apunta las lecciones y claves de hoy en claves.json (solo al añadir ejercicios al final de una sección)
+import fs from 'node:fs';
+import assert from 'node:assert';
+import { MODULOS, nucleo } from './ingles/nucleo.mjs';
+const J = x => JSON.parse(JSON.stringify(x)), igual = (a, b, m) => assert.deepStrictEqual(J(a), J(b), m), si = assert.ok;
+const CLAVES = new URL('./claves.json', import.meta.url);
+const claves = UNITS => Object.fromEntries(UNITS.map(u => { const n = {}; for (const e of u.ex) { const [, s, i] = /:([A-Z])(\d+)$/.exec(e.key); si(+i === (n[s] || 0), `${e.key} no sigue el orden`); n[s] = +i + 1 } return [u.id, n] }));
+if (process.argv[2] === '--claves') { const T = claves(nucleo('curso').UNITS); fs.writeFileSync(CLAVES, '{\n' + Object.entries(T).map(([k, v]) => ` "${k}": ${JSON.stringify(v)}`).join(',\n') + '\n}\n'); process.exit() }
+const mapa = P => { const o = new Map(); for (const [k, v] of Object.entries(P)) o.set(k, v); return o };
+
+// Un ejercicio listo para salir en pantalla: tiene clave y su propia solución se da por buena
+function sano(e, same) {
+  si(e.key, 'ejercicio sin clave: ' + JSON.stringify(e).slice(0, 150));
+  const K = `${e.key} (${e.k})`;
+  if (e.k === 'c') si(e.o.includes(e.a) && new Set(e.o).size === e.o.length, `${K}: opciones ${e.o} y solución ${e.a}`);
+  else if (e.k === 'g') si(String(e.q).split('___').length - 1 === e.a.length, `${K}: huecos y soluciones no cuadran`);
+  else if (['o', 't', 'e', 'd'].includes(e.k)) si(e.a.length && e.a.every(a => same(a, [a])), `${K}: no acepta su propia solución`);
+  else if (e.k === 'm') si(e.p.length >= 2 && new Set(e.p.map(p => p[1])).size === e.p.length, `${K}: parejas repetidas`);
+  else si(['card', 'new', 'dlg', 'yo'].includes(e.k), `${K}: tipo desconocido`);
+}
+
+const PRUEBAS = {
+  curso({ UNITS, LV, EXAMS, same, near, norm, esc, md }) {
+    igual([UNITS.length, UNITS.flatMap(u => u.ex).length, Object.keys(EXAMS), LV], [74, 1241, ['A1', 'A2', 'B1', 'B2', 'C1'], ['A1', 'A2', 'B1', 'B2', 'C1']]);
+    si(same("I'm tired", ['I am tired.']) && same('i dont know', ["I don't know."]) && same('The colour is gray', ['The color is grey.']) && !same('I am tall', ['I am tired.']) && !same('', ['I am tired.']));
+    si(same("He's gone", ['He has gone.']) && near('becuase', 'because') && !near('cat', 'elephant'));
+    igual([norm(' ¿Hello,  World? '), esc('<b>&"'), md('**a** *b*')], ['hello world', '&lt;b&gt;&amp;&quot;', '<b>a</b> <i class="en" lang="en">b</i>']);
+    // Las claves son la llave del progreso guardado: puede haber más, pero ninguna puede desaparecer
+    const hoy = mapa(claves(UNITS)); for (const [u, S] of Object.entries(JSON.parse(fs.readFileSync(CLAVES, 'utf8')))) for (const [s, n] of Object.entries(S)) si(hoy.get(u)?.[s] >= n, `se pierden claves de progreso en ${u}:${s}`);
+  },
+  corrector({ CORRIGE }) {
+    igual(CORRIGE('She go to school yesterday. I have 30 years.').corregido, 'She went to school yesterday. I am 30 years old.');
+    igual(CORRIGE('She went to school yesterday.').fallos.filter(f => f.tipo !== 'aviso').length, 0);
+  },
+  util({ shuf, hash, fixed, dayStr }) {
+    const L = [1, 2, 3, 4, 5]; igual(shuf(L).sort(), L); igual(L, [1, 2, 3, 4, 5]);
+    igual(fixed(L, 'a'), fixed(L, 'a')); si(hash('hola') === hash('hola') && hash('hola') !== hash('hole'));
+    igual(dayStr(new Date(2026, 0, 5)), '2026-01-05');
+  },
+  limpiar({ noh, fixs }) { igual([noh('a (b) c'), fixs("I <mark>x</mark> .")], ['a c', 'I <mark>x</mark>.']) },
+  iconos({ spk }) { si(/data-say="&quot;Hi&quot;"/.test(spk('"Hi"')) && /data-v="1"/.test(spk('Hi', 1))) },
+  dibujo({ pic }) { si(/background:#fff/.test(pic('#fff')) && />&lt;3</.test(pic('=<3')) && /^<svg/.test(pic('house'))) },
+  glosario({ gl }) { const x = gl('El sujeto y el sujeto <b title="sujeto">'); igual(x.match(/data-gl/g).length, 1); si(x.endsWith('<b title="sujeto">')) },
+  contenido({ DK, PAG, TEM, CON, TEO, NOV, LBR, WORD, senses, twin, apart }) {
+    igual([DK.length, Object.keys(WORD).length, Object.keys(PAG).length, TEM.length, CON.length, TEO.length, NOV.length, Object.values(LBR).flat().length], [153, 1626, 37, 20, 8, 115, 30, 90]);
+    for (const [id, P] of Object.entries(PAG)) si(P.w.length === 12 && P.d.length && P.g && P.o && P.t2 && P.y && P.q.every(q => P.d[q.n]), `página ${id} incompleta`);
+    igual(senses('casa, hogar (de uno) o piso'), ['casa', 'hogar', 'piso']); si(twin({ en: 'house', es: 'casa' }, { en: 'home', es: 'casa, hogar' }));
+    igual(apart([{ en: 'home', es: 'casa' }, { en: 'dog', es: 'perro' }], 2, [{ en: 'house', es: 'casa' }]).map(x => x.en), ['dog']);
+  },
+  recorrido({ LN, NODES, NODE }) { igual([LN, NODES.length], [['A0', 'A1', 'A2', 'B1', 'B2', 'C1'], 92]); si(NODES.every((n, i) => n.ix === i && NODE[n.id] === n)); igual(LN.map(l => NODES.filter(n => n.l === l).at(-1).id), LN.map(l => 'boss-' + l)) },
+  partida({ blank, up }) {
+    const p = up({ g: { 'a1-2': { st: 3, s: 2 }, 'a1-3': { st: 1, s: 0 } } }); igual(p.g['a1-2b'], { st: 3, s: 2 }); si(!p.g['a1-3b'] && p.v5 === true);
+    igual(up({ v5: true, g: { 'a1-2': { st: 3, s: 2 } } }).g, { 'a1-2': { st: 3, s: 2 } }); si(blank().g !== blank().g);
+  },
+  unir({ merge }) {
+    const a = { xp: 100, g: { x: { st: 3, s: 1 } }, days: { '2026-01-01': 5 }, log: [{ t: 1, k: 'a' }], u: { x: { t: 5, r: { a: 1 } } }, propia: 1, v5: true };
+    const b = { xp: 80, g: { x: { st: 2, s: 3 }, y: { st: 1, s: 0 } }, days: { '2026-01-01': 9, '2026-01-02': 1 }, log: [{ t: 1, k: 'a' }, { t: 2, k: 'b' }], u: { x: { t: 9, r: { a: 0 } } }, ajena: 2, v5: true };
+    const o = merge(J(a), J(b)); igual([o.xp, o.g, o.days, o.log.length, o.u.x.t, o.propia, o.ajena], [100, { x: { st: 3, s: 3 }, y: { st: 1, s: 0 } }, { '2026-01-01': 9, '2026-01-02': 1 }, 2, 9, 1, 2]);
+    igual(merge(J(o), J(b)), o, 'unir dos veces lo mismo cambia la partida'); const r = merge(J(b), J(a)); igual([r.xp, r.g, r.days, r.u], [o.xp, o.g, o.days, o.u]);
+    igual(merge(J(a), { ...J(b), ep: 1 }).g, b.g, 'empezar de cero (ep) manda');
+  },
+  ejercicios({ EXK, exByKey, variant, trapped, bk, cut, pair }, { same }) {
+    let n = 0; for (const e of Object.values(EXK)) { sano(e, same); si(e.ask, `${e.key} sin enunciado`); for (const t of 'stz') { const v = variant(e, t); if (!v) continue; n++; igual([bk(v.key), exByKey(v.key).key], [e.key, v.key]); if (v.trap) si(trapped(v, v.trap) && !trapped(v, v.a[0]), `${v.key}: la trampa está en la solución`) } }
+    si(n > 500, `solo ${n} variantes`); igual(cut('«Hello,»'), 'Hello'); igual(pair(EXK['a1-1:A0']), ['I am Spanish.', 'Soy español.']);
+  },
+  familias({ stems, akin, FAMS }) { si(akin('Presente continuo', 'El presente simple') && !akin('Artículos', 'Pasado')); igual(FAMS['a1-1'], ['be', 'place']); si(stems('Presente').has('prese')) },
+  glosas({ ns27text }) { const x = ns27text('I get home <b>'); si(x.includes('data-w="get home">get home<') && x.endsWith('&lt;b&gt;')); igual(ns27text('a<b', false), 'a&lt;b') },
+  voces({ vSex, vk }) {
+    igual(['My wife is here', 'He is tall', 'Hello'].map(vSex), [1, 1, 0]);
+    // La clave une cada frase con su grabación: si cambia, la voz deja de sonar
+    igual([vk('Hello there.', 0), vk('Hello there.', 1), vk('“Hello  there.”', 0)], ['1ufj8xddiql', 'wzg3kx68fq', '1ufj8xddiql']);
+  },
+  lectura({ enQ, esTxt }) { igual(enQ({ k: 'g', q: 'The shops ___ open.', a: [['are']] }).map(x => x.text), ['The shops … open.']); igual(enQ({ k: 'e', q: 'I has a dog.', a: ['I have a dog.'] }), []); si(esTxt('Hola, ¿qué tal?') && !esTxt('I am here')) },
+  explicacion({ forms1, uses1, steps1, why1, words1, idea1, solved, vs1, bad1, eq1, kw1 }, { UNITS }) {
+    for (const u of UNITS) { const h = [forms1(u), uses1(u), steps1(u), why1(u), words1(u), idea1(u), bad1(u), eq1(u), u.not ? vs1(u) : '', u.k ? kw1(u) : '', ...u.sec.filter(s => !s.x).map(s => solved(s.x0))].join(''); si(!/undefined|NaN|\[object/.test(h), `${u.id}: hueco en la explicación: …${h.slice(Math.max(0, h.search(/undefined|NaN|\[object/) - 80)).slice(0, 160)}`) }
+  },
+  diagnostico({ diagOf, sent, also, zfix }, { UNITS }) {
+    for (const e of UNITS.flatMap(u => u.ex)) { const v = e.k === 'g' ? e.a.map(() => 'zzz') : ['zzz'], d = diagOf(e, v); si(d.c && d.right?.length && !/undefined/.test(d.t + sent(e, v, d.right, 'mark')), `${e.key}: ${JSON.stringify(d)}`) }
+    const e = UNITS[0].ex.find(e => e.key === 'a1-1:A3'); igual(sent(e, ['is'], ['are'], 'mark'), 'The shops <mark>is</mark> open.'); si(!also(e, 'is')); igual(zfix({ words: ['I', 'has', 'it.'], sel: 1 }, 'I have it.'), 'have');
+  },
+  pistas({ hints }, { UNITS }) { for (const e of UNITS.flatMap(u => u.ex)) { const H = hints(e); si(H.length <= 2 && H.every(x => x && !/undefined/.test(x)), `${e.key}: ${H}`) } si(hints(UNITS[0].ex[3]).length === 2) },
+  historias({ STO }) { igual(STO.length, 20); for (const o of STO) { const Q = o.s.filter(x => x.k === 'q'); si(Q.length === o.nq && Q.length && Q.every(q => q.o.length > 1 && q.o.some(x => x.v === '+')) && ['+', '~', '-'].every(k => o.f[k]?.en), `historia ${o.id}`) } },
+  habla({ judge, vPick, vNum }) {
+    igual([judge("I'm 21 years old", 'i am twenty one years old').pct, judge('I like tea', 'I like tea').pct, judge('I like tea', '').pct], [100, 100, 0]);
+    const r = judge('I like tea', 'i do not like tea'); si(r.neg && r.pct <= 60); igual([vPick(['Go home', 'Stay here'], 'stay here'), vPick(['Go home', 'Stay here'], 'banana')], [1, -1]); igual(vNum(42), 'forty two');
+  },
+  cero({ zc, zo, zm }, { same }) { const w = i => ({ en: 'w' + i, es: 'p' + i, pr: 'x', key: `w:a0-1:w${i}` }), W = [1, 2, 3, 4].map(w); for (const m of ['en', 'es', 'au']) { const e = zc(W[0], m, W); sano(e, same); igual([e.o.length, e.key], [3, `w:a0-1:w1:${m}`]) } sano(zo({ en: 'I am Ana.', es: 'Soy Ana.', pr: 'x' }, 'a0-1'), same); sano(zm(W, 'a0-1'), same) },
+  montar({ build, soft }, { NODES, same }) {
+    let n = 0; for (const x of NODES) for (const [st, k] of x.boss ? [[0, 0]] : [[0, 0], ...(x.sec || [0]).map((s, i) => [1, s?.x ? 0 : i]), [2, 0]]) for (let r = 0; r < 3; r++) { const S = build(x, st, k); si(S.length > 2, `${x.id}, fase ${st}: solo ${S.length}`); for (const e of S) { sano(e, same); si(!e.html || !/undefined|NaN|\[object/.test(e.html), `${x.id}, fase ${st}: tarjeta con un hueco`); n++ } }
+    si(n > 5000); const e = soft({ k: 't', l: 'A1', q: 'Soy yo', a: ["It's me."], key: 'x' }); igual([e.k, e.x.length], ['o', 2]); igual(soft({ k: 't', l: 'B1', key: 'x' }).k, 't');
+  },
+  libro({ pagItems }, { NODES, PAG, same }) { const U = NODES.filter(n => PAG[n.id]); igual(U.length, 37); for (const u of U) { const I = pagItems(u); I.forEach(e => sano(e, same)); const K = I.map(e => e.key).filter(k => k !== 'card'); igual(new Set(K).size, K.length, `claves repetidas en la página ${u.id}`) } },
+  conectores({ conItems }, { CON, LN, same }) { for (const f of CON) for (const l of LN) { const I = conItems(f, l); si(I.length); I.forEach(e => sano(e, same)) } },
+  teoria({ busT, nT }) { igual(nT('¿Qué  és?'), 'que es'); igual(busT('como se usa since')[0].id, 'since-for'); igual(busT(''), []) },
+  diccionario({ busD }) { igual(busD('went').slice(0, 2).map(x => x.w), ['went', 'go']); si(busD('casa').some(x => x.w === 'house')); igual(busD('zzzzqq'), []) },
+};
+// Lo que una prueba necesita además del módulo, y no está ya entre lo que el módulo usa
+const MAS = { ejercicios: ['curso'], explicacion: ['curso'], diagnostico: ['curso'], pistas: ['curso'], cero: ['curso'], montar: ['curso', 'recorrido'], libro: ['curso', 'contenido', 'recorrido'], conectores: ['curso', 'contenido', 'recorrido'] };
+
+let mal = 0;
+for (const m of Object.keys(MODULOS)) {
+  try { si(PRUEBAS[m], 'no tiene prueba'); const N = nucleo(m); for (const x of MODULOS[m].da.split(' ')) si(N[x] !== undefined, `no da ${x}`); const T = MAS[m] ? nucleo(m, ...MAS[m]) : N; await PRUEBAS[m](T, T); console.log('bien ', m) }
+  catch (e) { mal++; console.log('MAL  ', m.padEnd(12), String(e.message).slice(0, 600)) }
+}
+console.log(mal ? `${mal} módulos fallan` : `bien  los ${Object.keys(MODULOS).length} módulos del núcleo de inglés funcionan sin pantalla`);
+process.exit(mal ? 1 : 0);

@@ -2,5 +2,9 @@
   "name": "next-stop-migracion",
   "private": true,
   "description": "Solo para las pruebas: la app no usa ningún paquete",
-  "devDependencies": { "playwright": "1.63.0" }
+  "devDependencies": {
+    "acorn": "8.19.2",
+    "eslint-scope": "9.1.3",
+    "playwright": "1.63.0"
+  }
 }
