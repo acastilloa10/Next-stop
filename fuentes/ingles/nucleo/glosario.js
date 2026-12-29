@@ -1,0 +1,3 @@
+// Convierte palabras técnicas en botones que las explican (solo la primera vez en cada bloque)
+const GRE=GLOSS.map(([p])=>new RegExp("(^|[^\\p{L}>])("+p+")(?=[^\\p{L}]|$)","iu"));
+const gl=html=>{const used=new Set();return html.split(/(<[^>]+>)/).map((s,n)=>{if(n%2||!s)return s;const hits=[];GRE.forEach((re,i)=>{if(used.has(i))return;const m=re.exec(s);if(m){const a=m.index+m[1].length,b=a+m[2].length;if(!hits.some(x=>a<x.b&&b>x.a)){used.add(i);hits.push({a,b,i})}}});hits.sort((x,y)=>y.a-x.a).forEach(({a,b,i})=>{s=s.slice(0,a)+`<button type="button" class="gl" data-gl="${i}">${s.slice(a,b)}</button>`+s.slice(b)});return s}).join("")};

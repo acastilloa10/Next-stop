@@ -13,6 +13,8 @@ if [ -z "$js" ]; then
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
   python3 "$fuentes/construir.py" "$tmp"
   node "$fuentes/prueba.mjs" "$tmp"
+  node "$aqui/limites.mjs"
+  node "$fuentes/prueba-nucleo.mjs"
   node "$fuentes/pruebas-corrector/medir.mjs"
   js=$tmp/NextStop.js
 fi
