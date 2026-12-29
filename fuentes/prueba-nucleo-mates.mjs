@@ -121,13 +121,19 @@ const PRUEBAS = {
     for (const l of LV) { const B = bossItems(l); igual([B.length, new Set(B.map(e => e.u)).size], [12, 12]); si(B.every(e => e.l === l && /:[BC]#/.test(e.key))) }
   },
   familias({ stems, rival, akin }, { UNIT, UNITS }) { si(akin('Sumar fracciones', 'Restar fracciones') && !akin('Matrices', 'Derivadas') && stems('Raíces').has('raice')); si(!rival(UNIT['2-1'], UNIT['2-2'])); for (const u of UNITS) if (u.id !== '0-12') si(UNITS.filter(x => rival(u, x)).length >= 3, `${u.id}: sin bastantes opciones falsas`) },
-  fallos({ falGen, falVale, falDe, falCuatro, falRepetido, falCierra, falAntes, falResistia }, { dayNo, ex, UNITS }) {
+  fallos({ falGen, falVale, falDe, falFirma, falCuatro, falRepetido, falCierra, falAntes, falResistia }, { dayNo, ex, UNITS }) {
     const D = 864e5, hoy = Date.now(), pon = (d, k, ok = 0, c = 'signo') => ({ t: hoy - d * D, k, ok, ...(ok ? {} : { a: ['1'], c }) }), g = L => L.map(e => falGen(e.key));
     igual(['0-1:A#0-abc', '0-1:A#0-abc~p', '0-1:A#0-9n~l'].map(falGen), Array(3).fill('0-1:A#0')); const X = [...todas({ UNITS, VIDA: [] }, 1)].find(k => ex(k + '~p') && ex(k + '~l')); igual(['0-1:A#0-abc', X + '~p', X + '~l', '0-1:A#0-abc~x', 'v-x', '9-99:A#0-a'].map(falVale), [true, true, true, false, false, false]);
     const F = { log: [pon(22, '0-2:A#0-a'), pon(20, '0-1:A#0-a'), pon(5, '0-1:B#0-b'), pon(4, '0-1:A#0-c', 1), pon(3, '0-1:C#0-d', 0, 'otro'), pon(1, 'v-x')] };
     igual(falDe(F, 'signo').map(x => x.k), ['0-1:A#0-a', '0-1:B#0-b'], 'tres semanas y solo de lecciones'); igual([falDe({ log: [] }, 'signo'), falCuatro({ log: [] }, 'signo')], [[], []]);
     for (let i = 0; i < 30; i++) { const C = falCuatro(F, 'signo'), G = g(C); si(C.length > 1 && C.length <= 4 && G[0] === '0-1:B#0' && G.every(x => x === '0-1:A#0' || x === '0-1:B#0') && G.includes('0-1:A#0'), `de los mismos generadores, primero el último: ${G}`); igual(new Set(C.map(e => e.ask + '|' + e.q)).size, C.length, 'sin repetir'); si(C.every(e => !F.log.some(x => x.k === e.key)), 'con números nuevos') }
     for (let i = 0; i < 10; i++) si(falCuatro({ log: [pon(1, '3-12:C#0-a')] }, 'signo').length <= 2, 'ese generador solo tiene dos preguntas: no se repiten');
+    // Mismo enunciado y distinto dibujo, o con la pregunta en las opciones: son ejercicios distintos y se ofrece arreglar el fallo
+    for (const k of ['1-3:A#0', '1-5:A#0', '1-5:B#0', '1-9:A#0', '2-1:A#0', '2-16:B#1', '2-17:A#0', '2-19:A#0', '2-19:B#0', '3-10:A#0']) {
+      const log = ['a', 'b', 'c'].map(s => pon(1, `${k}-${s}`)); igual([falCuatro({ log }, 'signo').length, falRepetido({ log }, 0)], [4, 'signo'], k) }
+    // Y al revés: la misma pregunta con otras opciones de relleno no es otra
+    for (let i = 0; i < 100; i++) { const C = falCuatro({ log: [pon(1, '3-1:C#0-a')] }, 'signo'); igual(new Set(C.map(e => e.ask)).size, C.length, 'misma pregunta con otras opciones') }
+    const f = (x = {}) => falFirma({ ask: 'A', q: '', a: ['1'], v: 'V', o: ['1', '2'], ...x }); igual([{ o: ['1', '3'] }, { v: 'W' }, { a: ['2'] }, { lines: ['x'] }, { ask: 'B' }, { q: '1' }].map(x => f(x) === f()), [true, false, false, false, false, false]); igual(f({ q: '1', a: ['2'] }), f({ q: '1' }), 'con cuenta, la respuesta escrita de otra forma no cuenta');
     const tres = (d = 1, c = 'signo') => ['a', 'b', 'c'].map((s, i) => pon(d + i / 10, '0-1:A#0-' + s, 0, c)), R = (x, from = 0) => falRepetido({ log: tres(), ...x }, from);
     igual([R(), R({ log: tres().slice(1) }), R({ log: ['', '~p', '~l'].map(x => pon(1, X + x)) }), R({ log: tres(7) }), R({ log: tres(1, 'blank') }), R({}, hoy - D / 2), R({ clD: dayNo() }), R({ clD: dayNo() - 1 }), falRepetido({}, 0)], ['signo', null, null, null, null, null, null, 'signo', null], 'tres ejercicios distintos en una semana, y una vez al día');
     const o = Object.keys(nucleo('otra').OTRAF).find(c => c !== 'signo'); igual(R({ log: [...tres(1, o), ...tres(2), pon(2, '0-1:A#0-d')] }), 'signo', 'primero el que más se repite'); igual(R({ log: [...tres(2), ...tres(1, o)] }), o, 'a igualdad, el más reciente');
