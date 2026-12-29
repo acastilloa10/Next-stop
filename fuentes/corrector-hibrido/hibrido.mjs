@@ -25,7 +25,7 @@ export async function evaluar(entrada, motores = {}) {
   const { reglas, asesorLocal, plazo = 1500 } = motores
   if (ficha != null && !fichaValida(ficha)) return duda()
   const activa = ficha && original === ficha.original && original
-  const prohibida = x => activa && ficha.errores.some(([e]) => clave(e) === clave(x))
+  const autorizada = x => !original && !ficha || (activa && ficha.validas.some(v => clave(v) === clave(x)) && !ficha.errores.some(([e]) => clave(e) === clave(x)))
   if (typeof texto !== 'string' || !texto.trim() || texto.length > 4000) return duda()
   if (ficha && original === ficha.original && original) {
     const k = clave(texto)
@@ -39,10 +39,12 @@ export async function evaluar(entrada, motores = {}) {
   }
   const resultado = duda()
   try {
-    const r = await reglas?.(texto, { nivel })
-    if (r?.fallos?.length && typeof r.corregido === 'string' && !prohibida(r.corregido)) resultado.indicios = r
+    // CORRIGE es síncrono; no esperar proveedores asíncronos.
+    const r = reglas?.(texto, { nivel })
+    if (r && typeof r.then === 'function') Promise.resolve(r).catch(() => {})
+    if (r?.fallos?.length && typeof r.corregido === 'string' && autorizada(r.corregido)) resultado.indicios = r
   } catch { /* La ausencia de reglas nunca acredita un acierto. */ }
-  if (!asesorLocal) return resultado
+  if (!asesorLocal || original || ficha) return resultado
   const control = new AbortController()
   let timer
   try {
@@ -52,7 +54,7 @@ export async function evaluar(entrada, motores = {}) {
     const consejo = await Promise.race([asesorLocal({ texto, original, nivel, signal: control.signal }), limite])
     // Solo sugerencia, para presentar con textContent. Nunca modifica la nota.
     // En traducciones no mostrar texto libre no verificado como recomendación.
-    if (!original && typeof consejo === 'string' && consejo.trim() && consejo.length <= 500) resultado.sugerencia = consejo
+    if (!original && !ficha && typeof consejo === 'string' && consejo.trim() && consejo.length <= 500) resultado.sugerencia = consejo
   } catch { /* Se mantienen los indicios locales. */ }
   finally { clearTimeout(timer) }
   return resultado
