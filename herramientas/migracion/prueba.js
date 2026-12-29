@@ -210,11 +210,16 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     const w = await otra(v); await w.waitForSelector("#nssin"); assert.equal(await xpDe(w), 420); await CABE(v); await w.click("#nssin [data-toca]"); await cartel(v); await w.waitForFunction(() => { try { return JSON.parse(nsSave.en).xp === 450 } catch { return false } });
     assert.equal((await ahora(w, "en")).xp, 450); await v.waitForFunction(() => /está guardado/.test(document.querySelector("#nsotra").textContent)); assert.equal(await w.locator("#nssin").count(), 0); await v.context().close();
   });
+  await caso("Lo pendiente que llega tarde se conserva aunque la otra ventana se cierre enseguida", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await enIngles(v); await LLENO(v); await sube(v, 450); await v.waitForSelector("#nssin");
+    const w = await otra(v); await w.waitForSelector("#nssin"); await CABE(v); await v.evaluate(() => { const o = BroadcastChannel.prototype.postMessage; let n = 0; BroadcastChannel.prototype.postMessage = function (m) { if (!m.lista || !n++) o.call(this, m) } });   // solo contesta una vez, como si se cerrara
+    await w.click("#nssin [data-toca]"); await w.waitForFunction(() => { try { return JSON.parse(nsSave.en).xp === 450 } catch { return false } }); assert.equal((await ahora(w, "en")).xp, 450); await v.context().close();
+  });
   await caso("Volver a una copia después de un guardado fallido: lo sustituido no vuelve al abrir de nuevo", async () => {
     const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...EN, xp: 430 })); await enIngles(v); await LLENO(v); await sube(v, 550); await v.waitForSelector("#nssin"); await CABE(v);
     await v.evaluate(async () => { const c = (await nsPuente.copias()).find(c => c.hay?.xp === 420); await nsPuente.vuelve([c.id]) }); assert.equal(await v.locator("#nssin").count(), 0); await v.reload(); await v.waitForSelector(".sj"); assert.equal(await xpDe(v), 420); assert.equal((await ahora(v, "en")).xp, 420); await v.context().close();
   });
-  await caso("Versión nueva: no cambia nada a mitad, entra al volver a abrir y conserva la partida y las voces", async () => {
+  await caso("Versión nueva: no cambia nada a mitad ni en otra ventana abierta, entra al volver a abrir y conserva la partida y las voces", async () => {
     const D2 = fs.mkdtempSync(path.join(require("os").tmpdir(), "ns-v2-")); fs.cpSync(DIST, D2, { recursive: true }); const toca = (f, a, z) => { const t = fs.readFileSync(path.join(D2, f), "utf8"); assert(t.includes(a), f); fs.writeFileSync(path.join(D2, f), t.replace(a, z)) };
     toca("sw.js", "ns-base-", "ns-base-v2-"); for (const id of ["hub", "en"]) toca(`paginas/${id}.html`, "</body>", "<i id=v2></i></body>");
     const v = await nueva(), v2 = () => v.locator("#v2").count(), bases = () => v.evaluate(async () => (await caches.keys()).filter(k => k.startsWith("ns-base-")).map(k => k.startsWith("ns-base-v2-") ? 2 : 1).join()), pide = () => v.evaluate(() => new Promise(ok => { window.nsPinta = ok; nsAsk = { busca: 1 } }).then(() => nsEst));
@@ -224,6 +229,9 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
       raiz = D2; rota = "en.html"; await pide(); await espera(false); await v.reload(); await v.waitForSelector(".sj"); assert.equal(await v2(), 0, "ha entrado una versión a medias"); assert.equal((await ahora(v, "en")).xp, 420);
       rota = ""; assert((await pide()) > 0, "no dice que hay versión nueva"); await espera(true); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button"); assert.equal(await v2(), 0, "mezcla dos versiones");
       await v.reload().catch(() => {}); await v.waitForSelector("#v2", { state: "attached" }); assert.equal(await bases(), "2"); assert.equal((await ahora(v, "en")).xp, 420); assert(await v.evaluate(async () => !!(await (await caches.open("ns-voces-1")).match("voces/prueba")))); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button"); assert.equal(await v2(), 1);
+      raiz = DIST; const a = await nueva({}, () => { delete window.BroadcastChannel }); await a.evaluate(() => navigator.serviceWorker.ready); await a.reload(); await a.waitForSelector(".sj"); raiz = D2;
+      await a.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update() }); await a.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration()).waiting);
+      const n = await otra(a); await n.waitForSelector("#v2", { state: "attached" }); await cartel(a); await a.evaluate(() => nsOpen("en")); assert.equal(await a.locator("#v2").count(), 0, "la ventana antigua mezcla dos versiones"); await a.click("#nsotra button"); await a.waitForSelector("#v2", { state: "attached" }); await a.context().close();
     } finally { raiz = DIST; rota = ""; fs.rmSync(D2, { recursive: true, force: true }); await v.context().close() }
   });
   await caso("Voces: se ve cómo van, si se corta se puede reintentar y si no caben lo dice antes de bajar", async () => { omite(!HAYVOZ, "construida sin voces");

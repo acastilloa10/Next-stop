@@ -51,8 +51,10 @@
   let ajena = false, mando = false, leida = null, llega = null;
   if (canal) canal.onmessage = async ({ data: m }) => {
     if (m?.lista === YO) { if (llega) llega(m);
-      // Ya se había abierto con la partida antigua: se vuelve a abrir, y al hacerlo la otra le pasa lo pendiente otra vez
-      else if (Object.keys(m.sin).length) { await fila; for (let u; u !== ultimo;) { u = ultimo; await u } location.reload() } }
+      // Ya se había abierto con la partida antigua: se aparta lo recibido, se confirma y se vuelve a abrir para sumarlo antes de cargar nada
+      else if (Object.keys(m.sin).length) { await fila; for (let u; u !== ultimo;) { u = ultimo; await u } quieta = 1;
+        try { for (const k in m.sin) sessionStorage.setItem(SIN + k, JSON.stringify(une(k, partida[k] ? JSON.parse(partida[k]) : null, JSON.parse(m.sin[k])))); canal.postMessage({ tengo: [m.de] }) } catch (e) { fallos.push("apartar lo recibido: " + e) }
+        location.reload() } }
     if (m?.tengo?.includes(YO)) { for (const k of [...sin]) hecho(k); cede() }                       // lo pendiente ya está en la otra
     if (m?.manda && m.manda !== YO) { await fila; for (let u; u !== ultimo;) { u = ultimo; await u } ajena = true; canal.postMessage({ lista: m.manda, de: YO, sin: Object.fromEntries([...sin].map(k => [k, partida[k]])) }); cede() }
   };
@@ -229,9 +231,14 @@
   const busca = async () => { let e = 0; try { const r = await navigator.serviceWorker?.getRegistration(); if (r) { await r.update(); if (r.installing || r.waiting) e = window.nsV + 1 } } catch { e = -1 } window.nsEst = e; window.nsPinta?.() };
 
   // Una versión nueva se instala entera al lado de la que se usa y solo entra al abrir la app, antes de cargar nada: nunca se mezclan archivos de dos versiones
+  // Si la versión cambia por otra ventana, esta se para: su código es el antiguo y las páginas que pidiera ya serían las nuevas
+  const SW = navigator.serviceWorker; let version = SW?.controller || null, estrenando = false;
+  const otraVersion = () => !!version && SW.controller !== version;
+  SW?.addEventListener("controllerchange", () => { if (!version) version = SW.controller; else if (!estrenando && otraVersion()) cede() });
   async function estrena() {
+    if (!mando) return false;
     const r = await navigator.serviceWorker?.getRegistration().catch(() => null); if (!r?.waiting || !navigator.serviceWorker.controller) return false;
-    const cambia = new Promise(ok => { navigator.serviceWorker.oncontrollerchange = () => ok(true); setTimeout(() => ok(false), 4000) }); r.waiting.postMessage("entra"); return cambia;
+    const cambia = new Promise(ok => { navigator.serviceWorker.oncontrollerchange = () => ok(true); setTimeout(() => ok(false), 4000) }); estrenando = true; r.waiting.postMessage("entra"); const ya = await cambia; if (!ya) estrenando = false; return ya;
   }
 
   // ---- Cambiar de página: igual que en Scriptable, se retiran los oyentes de la anterior
@@ -242,7 +249,7 @@
   const cabecera = [...document.head.querySelectorAll("link,meta[name^=apple-]")].map(x => x.outerHTML).join("");
   let letras = [];
   window.nsOpen = async id => {
-    const h = await pagina(id); if (ajena) return;
+    const h = await pagina(id); if (otraVersion()) cede(); if (ajena) return;
     if (id !== "hub") quieta = 0;
     window.nsStopEnglish?.(); window.nsStopEnglish = null; window.nsPinta = null;
     oyentes.forEach(([t, n, f, o]) => t.removeEventListener(n, f, o)); oyentes = [];
