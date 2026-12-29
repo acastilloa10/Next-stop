@@ -20,11 +20,17 @@ def escapa(js):
     return js.replace("</script", "<\\/script")
 
 
+def codigo(archivo):
+    """Un archivo de código, con cada línea «// @nucleo X» cambiada por nucleo/X.js de su misma carpeta."""
+    carpeta = archivo.rsplit("/", 1)[0]
+    return re.sub(r"^// @nucleo (\w+)$", lambda m: lee(f"{carpeta}/nucleo/{m[1]}.js").removesuffix("\n"), lee(archivo), flags=re.M)
+
+
 def pagina(carpeta):
     """Mete todos los <script src> de index.html en uno solo, dentro de una función para que las dos asignaturas no choquen."""
     s = lee(f"{carpeta}/index.html")
     archivos = re.findall(r'<script src="([^"]+)"></script>', s)
-    js = "(function(){\n" + "\n".join(lee(f"{carpeta}/{f}") for f in archivos) + "\n})();"
+    js = "(function(){\n" + "\n".join(codigo(f"{carpeta}/{f}") for f in archivos) + "\n})();"
     i = s.index("<script src=")
     j = s.index("</script>", s.rindex("<script src=")) + len("</script>")
     return s[:i] + "<script>" + escapa(js) + "</script>" + s[j:]

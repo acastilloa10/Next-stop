@@ -1,0 +1,8 @@
+const pickN=(a,n)=>shuf(a).slice(0,n);
+// Ejercicios de la línea A0. modo: en (qué significa), es (cómo se dice), au (de oído)
+function zc(w,mode,pool){ const all=(pool||ZERO.flatMap(z=>z.w)).filter(x=>!twin(x,w)), near=all.filter(x=>x.key.split(":")[1]===w.key.split(":")[1]), o=apart([...shuf(near),...shuf(all)],2), f=mode==="es"?"en":"es";
+  return{k:"c",big:true,l:"A0",sk:w.key,key:`${w.key}:${mode}`,name:mode==="au"?"Escucha: ¿qué significa?":mode==="es"?"¿Cómo se dice?":"¿Qué significa?",q:mode==="es"?w.es:mode==="en"?w.en:"",qes:mode==="es"?1:0,pre:mode==="au"?`<div class="act" style="margin:0 0 14px"><button type="button" data-say="${esc(w.en)}">${ic("spk")} Escuchar</button><button type="button" class="alt" data-r=".7" data-say="${esc(w.en)}">Despacio</button></div>`:mode==="es"?w.pic?pic(w.pic,"pb"):"":spk(w.en),aud:mode==="au"?w.en:undefined,o:[w[f],...o.map(x=>x[f])],a:w[f],sayt:w.en,ask:mode==="au"?"Escucha y elige qué significa":mode==="es"?"¿Cómo se dice en inglés?":"¿Qué significa?",why:`*${w.en}* significa «${w.es}». Suena «${w.pr}».`} }
+const zo=(f,id)=>({k:"o",l:"A0",key:`${id}:f:${f.en}`,q:f.es,a:[f.en],why:`${ZEROW[f.en]||""} Suena «${f.pr}».`});
+const zm=(ws,id)=>({k:"m",key:`${id}:m:${ws[0].en}`,p:ws.map(w=>[w.en,w.es]),q:"",l:"A0"});
+// ---- Página de libro: palabras del tema, diálogo primero de oído, preguntas, práctica y «Te toca»
+const dlgH=(P,es)=>`<div class="dlg${es?"":" noes"}">${P.d.map((l,j)=>`<button type="button" class="dl${l.v?" m":""}" data-j="${j}"><small>${esc(l.who)}</small><b lang="en">${esc(l.en)}</b><i lang="es">${esc(l.es)}</i></button>`).join("")}</div>`;
