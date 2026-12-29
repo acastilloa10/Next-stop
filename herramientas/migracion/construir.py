@@ -122,6 +122,8 @@ def main():
     for f in PUENTE.iterdir():
         if f.suffix in (".html", ".js", ".webmanifest", ".svg"):
             (sal / f.name).write_text(f.read_text(encoding="utf-8").replace("__NSV__", ver), encoding="utf-8")
+        elif f.suffix == ".png":
+            (sal / f.name).write_bytes(f.read_bytes())
     base = sorted(x for x in sal.rglob("*") if x.is_file() and x.name != "sw.js" and "voces" not in x.parts)
     rutas = ["./"] + [x.relative_to(sal).as_posix() for x in base]
     huella = hashlib.sha256(b"".join(x.read_bytes() for x in base)).hexdigest()[:10]

@@ -1,0 +1,6 @@
+{
+  "name": "next-stop-migracion",
+  "private": true,
+  "description": "Solo para las pruebas: la app no usa ningún paquete",
+  "devDependencies": { "playwright": "1.63.0" }
+}

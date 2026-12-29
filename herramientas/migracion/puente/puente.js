@@ -153,6 +153,8 @@
   let oyentes = []; const paginas = {};
   for (const t of [window, document]) { const a = t.addEventListener; t.addEventListener = function (n, f, o) { oyentes.push([t, n, f, o]); return a.call(t, n, f, o) } }
   const pagina = id => paginas[id] ??= fetch(`paginas/${id}.html`).then(r => { if (!r.ok) throw Error(id + " " + r.status); return r.text() }).catch(e => { paginas[id] = null; throw e });
+  // document.open borra la cabecera de index.html: sin esto, Safari no ve ni el icono ni el manifiesto al añadir la app a la pantalla de inicio
+  const cabecera = [...document.head.querySelectorAll("link,meta[name^=apple-]")].map(x => x.outerHTML).join("");
   let letras = [];
   window.nsOpen = async id => {
     const h = await pagina(id);
@@ -160,7 +162,7 @@
     window.nsStopEnglish?.(); window.nsStopEnglish = null; window.nsPinta = null;
     oyentes.forEach(([t, n, f, o]) => t.removeEventListener(n, f, o)); oyentes = [];
     try { history.replaceState(null, "", location.pathname) } catch {}
-    document.open(); document.write(h); document.close();
+    document.open(); document.write(h.replace("<head>", () => "<head>" + cabecera)); document.close();
     letras.forEach(f => document.fonts.add(f)); scrollTo(0, 0);
     if (id === "hub") window.nsProgreso?.();
   };

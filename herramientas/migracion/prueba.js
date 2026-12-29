@@ -2,7 +2,7 @@
 // No sustituye a la prueba en un iPhone real: Chromium no es Safari.
 const fs = require("fs"), http = require("http"), path = require("path"), assert = require("assert"), { chromium } = require("playwright");
 const [, , JS, DIST, FOTOS] = process.argv, SUB = "/Next-stop/", js = fs.readFileSync(JS, "utf8");
-const TIPO = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+const TIPO = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };
 let corta = 0, pedidos = [];
 const srv = http.createServer((q, r) => {
   const p = decodeURIComponent(q.url.split("?")[0]); pedidos.push(p);
@@ -30,6 +30,18 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
 
   await caso("Abre la portada en la subruta de GitHub Pages", portada);
   await caso("El service worker guarda la app base", () => p.evaluate(async () => { await navigator.serviceWorker.ready; const k = (await caches.keys()).find(x => x.startsWith("ns-base-")); return (await (await caches.open(k)).keys()).length + " archivos" }));
+  await caso("Iconos PNG: existen, miden lo que dicen, son opacos y son el mismo dibujo que icono.svg", () => p.evaluate(async () => {
+    const pinta = async (src, n) => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d"); x.drawImage(i, 0, 0, n, n); return [i, x.getImageData(0, 0, n, n).data] };
+    const M = await (await fetch(document.querySelector("link[rel=manifest]").href)).json(), a = document.querySelector("link[rel=apple-touch-icon]"), L = [{ src: a.getAttribute("href"), sizes: a.sizes.value }, ...M.icons.filter(x => x.type === "image/png")];
+    if (L[0].sizes !== "180x180" || !["192x192", "512x512"].every(s => L.some(x => x.sizes === s))) throw Error("faltan tamaños");
+    for (const { src, sizes } of L) { const n = parseInt(sizes), [i, d] = await pinta(src, n), [, s] = await pinta("icono.svg", n); let dif = 0; if (i.naturalWidth !== n || i.naturalHeight !== n) throw Error(src + " no mide " + sizes);
+      for (let k = 0; k < d.length; k += 4) { if (d[k + 3] !== 255) throw Error(src + " tiene transparencia"); if (Math.max(...[0, 1, 2].map(j => Math.abs(d[k + j] - s[k + j]))) > 40) dif++ } if (dif > n * n / 1000) throw Error(`${src} no es icono.svg: ${dif} puntos distintos`) }
+    return L.map(x => x.src).join(", ");
+  }));
+  await caso("La cabecera para instalar en el iPhone sigue puesta en la portada, inglés y matemáticas", async () => {
+    const cab = () => p.evaluate(() => ["link[rel=manifest]", "link[rel=apple-touch-icon]", "meta[name=apple-mobile-web-app-capable]", "meta[name=apple-mobile-web-app-title]", "meta[name=apple-mobile-web-app-status-bar-style]"].map(s => document.head.querySelectorAll(s).length));
+    await portada(); assert.deepStrictEqual(await cab(), [1, 1, 1, 1, 1], "portada"); for (const id of ["en", "ma"]) { await portada(); await entra(id); assert.deepStrictEqual(await cab(), [1, 1, 1, 1, 1], id) } await portada();
+  });
   await caso("Sin partida, inglés y matemáticas arrancan", async () => { for (const id of ["en", "ma"]) { await portada(); await entra(id) } });
 
   await caso("Trae las dos partidas de Scriptable y las guarda enteras", async () => {
@@ -188,5 +200,5 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     assert.deepStrictEqual(dif, []); return n + " pantallas iguales en texto e imagen";
   });
   await caso("Sin errores de JavaScript", async () => { assert.deepStrictEqual(err, []); assert.deepStrictEqual(await p.evaluate(() => nsErr), []) });
-  await b.close(); const [mal, bien, om] = [0, 1, 2].map(k => casos.filter(x => x[0] === k).length); console.log(`\n${bien} correctas, ${mal} con fallo y ${om} omitidas, de ${casos.length}`); process.exit(mal ? 1 : 0);
+  await b.close(); const [mal, bien, om] = [0, 1, 2].map(k => casos.filter(x => x[0] === k).length); console.log(`\n${bien} correctas, ${mal} con fallo y ${om} omitidas, de ${casos.length}`); process.exit(mal || om && process.env.SIN_OMITIR ? 1 : 0);
 })();
