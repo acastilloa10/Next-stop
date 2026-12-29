@@ -72,7 +72,7 @@ def partidas(p):
             # Sin fecha de nivel, la V29 dejaría sin nivel a quien aún no lo ha elegido aquí
             "if(!o.lvl&&b.lvl&&(b.ep||0)===(a.ep||0)){o.lvl=b.lvl;o.place=b.place}"
             # hub es el resumen que pinta la portada: solo vale si describe la partida unida; si no, se quita y la página lo rehace al abrirse
-            "const tal=x=>x.lvl===o.lvl&&Object.keys(o.g).every(i=>x.g?.[i]?.st===o.g[i].st);"
+            "const tal=x=>x.lvl===o.lvl&&Object.keys({...x.g,...o.g}).every(i=>x.g?.[i]?.st===o.g[i]?.st);"
             "const h=tal(a)&&a.hub||tal(b)&&b.hub;if(h)o.hub=h;else delete o.hub;return o};\n"
             "globalThis.nsPartidas={en:{...en,merge:completa(en.merge)},ma:{...ma,merge:completa(ma.merge)}};\n")
 
