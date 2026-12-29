@@ -72,7 +72,7 @@ def main():
         ref = Path(sys.argv[sys.argv.index("--igual") + 1]).read_bytes().decode()
         x, y = abre(js), abre(ref); mal = [k for k in y if x[k] != y[k]]
         print("Páginas, letras y código de Scriptable:", "IDÉNTICOS" if not mal else f"DISTINTOS en {mal}")
-        print("NextStop.js byte por byte:", "IDÉNTICO" if js == ref else "distinto: el contenido es el mismo y solo cambia cómo se ha comprimido")
+        print("NextStop.js byte por byte:", "IDÉNTICO" if js == ref else "distinto" if mal else "distinto: el contenido es el mismo y solo cambia cómo se ha comprimido")
         return 1 if mal else 0
     return 0
 
