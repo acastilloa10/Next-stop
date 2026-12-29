@@ -109,7 +109,7 @@ const PRUEBAS = {
   diccionario({ busD }) { igual(busD('went').slice(0, 2).map(x => x.w), ['went', 'go']); si(busD('casa').some(x => x.w === 'house')); igual(busD('zzzzqq'), []) },
 };
 // Lo que una prueba necesita además del módulo, y no está ya entre lo que el módulo usa
-const MAS = { ejercicios: ['curso'], explicacion: ['curso'], diagnostico: ['curso'], pistas: ['curso'], cero: ['curso'], montar: ['curso', 'recorrido'], libro: ['curso', 'contenido', 'recorrido'], conectores: ['curso', 'contenido', 'recorrido'] };
+const MAS = { ejercicios: ['curso'], repaso: ['curso', 'contenido'], explicacion: ['curso'], diagnostico: ['curso'], pistas: ['curso'], cero: ['curso'], montar: ['curso', 'recorrido'], libro: ['curso', 'contenido', 'recorrido'], conectores: ['curso', 'contenido', 'recorrido'] };
 
 let mal = 0;
 for (const m of Object.keys(MODULOS)) {
