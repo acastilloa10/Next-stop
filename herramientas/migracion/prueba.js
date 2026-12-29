@@ -74,7 +74,7 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     pon(MA, [["sec", []], ["sec", { a: 1 }], ["srs", 1], ["rec", { a: "x" }], ["vok", [1]], ["vok", { a: "2" }], ["log", "x"], ["g", 7], ["days", []], ["lvl", "A1"]]);
     const todo = g => g.evaluate(async () => { await nsPuente.espera(); const d = await new Promise(r => { const q = indexedDB.open("nextstop"); q.onsuccess = () => r(q.result) }), T = d.transaction(["partida", "copia"]), o = {}; for (const s of ["partida", "copia"]) for (const m of ["getAllKeys", "getAll"]) o[s + m] = await new Promise(r => { const q = T.objectStore(s)[m](); q.onsuccess = () => r(q.result) }); return JSON.stringify([o, nsSave.en, nsSave.ma, localStorage.getItem("nextstop"), localStorage.getItem("nsmates")]) });
     const n = await b.newContext(OP), v = await n.newPage(); await v.goto(URL0); await v.waitForSelector(".sj"); await portada();
-    for (const [g, cual] of [[p, "con partida"], [v, "sin partida"]]) { const a = await todo(g); assert.equal(a.includes("xp"), g === p);
+    for (const [g, cual] of [[p, "con partida"], [v, "sin partida"]]) { const a = await todo(g); assert.equal(/"xp\\*"/.test(a), g === p);   // entre comillas: el identificador aleatorio de la ventana también puede contener «xp»
       for (const x of malas) { const r = await g.evaluate(x => nsPuente.trae(x).then(() => "aceptado", e => e.message), JSON.stringify(x)); assert(/no es válido|no existe|No es una partida/.test(r), `${cual}: ${r}: ${JSON.stringify(x).slice(-90)}`) } assert.equal(await todo(g), a, cual) }
     await n.close(); return `${malas.length} partidas erróneas, dos veces`;
   });
