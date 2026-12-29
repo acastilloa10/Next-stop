@@ -77,11 +77,24 @@ def partidas(p):
             "globalThis.nsPartidas={en:{...en,merge:completa(en.merge)},ma:{...ma,merge:completa(ma.merge)}};\n")
 
 
+# Grabaciones que aún no están en `main`: se añaden solas a las de CARPETA_DE_VOCES
+VOCES_NUEVAS = pathlib.Path(__file__).resolve().parents[2] / "fuentes" / "voces"
+
+
+def archivos_de_voces(*carpetas):
+    por_nombre = {}
+    for c in carpetas:
+        for a in pathlib.Path(c).glob("voces*.json"):
+            if a.read_bytes() != por_nombre.setdefault(a.name, a).read_bytes():
+                raise SystemExit(f"{a.name} está en dos carpetas con contenido distinto")
+    return [por_nombre[n] for n in sorted(por_nombre)]
+
+
 def voces(origen, salida):
     """Cada archivo de voces pasa a un .bin con las frases seguidas; el índice dice dónde está cada una."""
     indice, archivos = {}, []
     salida.mkdir(parents=True, exist_ok=True)
-    for a in sorted(pathlib.Path(origen).glob("voces*.json")):
+    for a in archivos_de_voces(origen, VOCES_NUEVAS):
         t = a.read_text(encoding="utf-8").split("\n")
         cab, trozos, pos, n = json.loads(t[0]), [], 0, 0
         for l in t[1:]:

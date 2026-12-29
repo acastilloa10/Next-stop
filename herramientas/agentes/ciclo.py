@@ -69,7 +69,7 @@ class Ciclo:
     # ---- estado: un solo comentario por agente
     def issue(self):
         for i in self.gh.lista("issues?state=open"):
-            if i["title"] == TITULO and "pull_request" not in i:
+            if i["title"] == TITULO and "pull_request" not in i and i["user"]["login"] in CUENTAS:
                 return i["number"]
         raise SystemExit(f"No existe el issue «{TITULO}»")
 
@@ -182,7 +182,7 @@ class Ciclo:
     def comentar(self, n, clave, texto):
         """Un comentario por clave, aunque el ciclo se repita."""
         sello = f"<!-- {self.a}:{clave} -->"
-        coms = self.gh.lista(f"issues/{n}/comments")
+        coms = [c for c in self.gh.lista(f"issues/{n}/comments") if c["user"]["login"] in CUENTAS]
         if any(sello in c["body"] for c in coms):
             print("Ya estaba comentado: no se repite")
             return 13

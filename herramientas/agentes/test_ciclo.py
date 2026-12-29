@@ -172,6 +172,20 @@ class Pruebas(unittest.TestCase):
         self.assertEqual(r, [0] * C.TOPE_DIA + [14])
         self.assertEqual(self.corre("claude", "comentar", 8, "c:9", t)[0], 0, "el tope es por hilo")
 
+    def test_otra_cuenta_no_puede_impedir_un_comentario(self):
+        t, otra = "**Agente: claude** · respuesta", {"login": "extraño"}
+        self.g.comenta(7, "<!-- claude:c:1 -->", user=otra)
+        self.assertEqual(self.corre("claude", "comentar", 7, "c:1", t)[0], 0, "un sello ajeno no cuenta como ya comentado")
+        for i in range(C.TOPE_DIA):
+            self.g.comenta(8, f"<!-- claude:x{i} -->", user=otra)
+        self.assertEqual(self.corre("claude", "comentar", 8, "c:2", t)[0], 0, "los comentarios ajenos no gastan el tope")
+
+    def test_un_issue_ajeno_con_el_mismo_titulo_no_suplanta_la_coordinacion(self):
+        self.acaba()
+        self.g.iss.insert(0, dict(number=99, title=C.TITULO, body="", user={"login": "extraño"}))
+        self.assertEqual(self.corre()[0], 10, "el estado se sigue leyendo del issue propio")
+        self.assertNotIn(99, self.g.coms)
+
     def test_freno_cerrar_el_issue_de_coordinacion(self):
         self.g.iss = []
         with self.assertRaises(SystemExit):
