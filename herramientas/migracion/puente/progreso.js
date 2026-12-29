@@ -71,7 +71,7 @@ ${planes.map(p => `<section class="as" style="--c:${COLOR[p.k]}" data-as="${p.k}
 
   // Avisos de las piezas de otros que lleva la app. Están en la app base, así que se leen también sin conexión
   async function licencias() {
-    pinta("Licencias", `<p>Next Stop usa estas piezas hechas por otras personas. Los textos originales están en inglés.</p><div class="av" role="alert" id="pga"></div><div id="pgli"></div><button type="button" class="bt" id="pgn">Volver</button>`);
+    pinta("Licencias", `<p>Next Stop usa estas piezas hechas por otras personas. Los textos originales están en inglés.</p><div class="av" role="alert" id="pga"></div><div id="pgli" style="margin-top:16px"></div><button type="button" class="bt" id="pgn">Volver</button>`);
     q("#pgn").onclick = () => inicio(); const esta = vez;
     const t = await fetch("licencias.txt").then(r => r.ok ? r.text() : Promise.reject()).catch(() => ""); if (esta !== vez) return;
     if (!t) return avisa("#pga", "No se han podido abrir", "Inténtalo otra vez cuando tengas conexión.");
