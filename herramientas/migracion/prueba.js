@@ -157,6 +157,13 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     v = await nueva(); await T({ v5: true }); await T({ v5: true, lvl: "B1" }); assert.equal((await ahora(v, "en")).lvl, "B1"); await v.context().close();
     v = await nueva(); const H = (l, d) => ({ v5: true, pick: 1, lvl: l, lt: d, g: {}, hub: { l, t: l, d, n: 20 } }); await T(H("A1", 1)); await T(H("B2", 9)); assert.equal((await ahora(v, "en")).hub.l, "B2"); for (let i = 0; i < 12; i++) await T({ xp: 100 + i }); const L = await v.evaluate(() => nsPuente.copias()); assert.equal(L.length, 6); assert.equal(L[0].hay.xp, 110); await v.context().close();
   });
+  await caso("Traer una partida empezada de cero en el mismo nivel: la portada no enseña el resumen de la anterior", async () => {
+    for (const [k, l, id, base] of [["en", "A1", "a1-1", { v5: true, u: {}, srs: {} }], ["ma", "L0", "0-1", { sec: {}, srs: {} }]]) {
+      const v = await nueva(), T = o => v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...base, pick: 1, lvl: l, ...o })), hub = d => ({ l, t: "Resumen " + d, d, n: 9 });
+      await T({ lt: 1, g: { [id]: { st: 3, s: 3 } }, hub: hub(1) }); assert.equal((await ahora(v, k)).hub.d, 1); await T({ lt: 2, ep: 1, g: {} }); const z = await ahora(v, k); assert.deepStrictEqual([z.ep, z.g, z.hub], [1, {}, undefined], k);
+      await T({ lt: 3, ep: 2, g: {}, hub: hub(0) }); assert.equal((await ahora(v, k)).hub.d, 0, k); await v.context().close();
+    }
+  });
   await caso("Pantalla: cabe en 320 px, botones de 44 px, foco en el título y Escape cierra", async () => {
     const v = await nueva({ viewport: { width: 320, height: 568 } }); const mide = async () => assert.deepStrictEqual(await v.evaluate(() => { const d = document.querySelector("dialog"), m = [...d.querySelectorAll("button,label.bt")].filter(x => { const r = x.getBoundingClientRect(); return r.height < 44 || r.right > innerWidth + 1 || r.left < 0 }).map(x => x.textContent); return [d.scrollWidth <= d.clientWidth && [...d.querySelectorAll("table")].every(t => t.getBoundingClientRect().right <= t.parentNode.getBoundingClientRect().right - 10), document.activeElement.id, m] }), [true, "pgt", []]);
     await pantalla(v); await mide(); await elige(v, fich("un-nombre-larguisimo-sin-espacios-que-podria-no-caber-en-pantalla.json", "x"), fich("a.json", { ...EN, xp: 1234567 }), fich("b.json", MA)); await mide(); await foto(v, "progreso-9-320"); await acepta(v); await mide(); await v.keyboard.press("Escape"); await v.waitForFunction(() => !document.querySelector("dialog[open]") && /Nivel A1/.test(document.querySelector(".sj")?.textContent)); await v.context().close();
