@@ -1,0 +1,73 @@
+{
+ "frases 1": {
+  "total": 400,
+  "detecta": 391,
+  "exactas": 380
+ },
+ "frases correctas 1": {
+  "total": 250,
+  "falsas": 0
+ },
+ "frases 2": {
+  "total": 300,
+  "detecta": 268,
+  "exactas": 242
+ },
+ "frases correctas 2": {
+  "total": 60,
+  "falsas": 0
+ },
+ "frases 3": {
+  "total": 153,
+  "detecta": 141,
+  "exactas": 79
+ },
+ "frases correctas 3": {
+  "total": 40,
+  "falsas": 0
+ },
+ "frases 4": {
+  "total": 141,
+  "detecta": 114,
+  "exactas": 65
+ },
+ "frases correctas 4": {
+  "total": 30,
+  "falsas": 0
+ },
+ "frases 5": {
+  "total": 181,
+  "detecta": 156,
+  "exactas": 121
+ },
+ "textos a": {
+  "total": 123,
+  "detecta": 105,
+  "exactas": 88,
+  "falsas": 1
+ },
+ "textos b": {
+  "total": 113,
+  "detecta": 95,
+  "exactas": 86,
+  "falsas": 0
+ },
+ "textos c": {
+  "total": 194,
+  "detecta": 183,
+  "exactas": 163,
+  "falsas": 5
+ },
+ "textos d": {
+  "total": 152,
+  "detecta": 96,
+  "exactas": 83,
+  "falsas": 3
+ },
+ "textos limpios-1": {
+  "falsas": 0
+ },
+ "textos limpios-2": {
+  "falsas": 1
+ }
+}

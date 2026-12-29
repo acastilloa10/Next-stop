@@ -2,7 +2,7 @@
 // Cuenta también puntos, comas y mayúsculas, que es donde fallan los textos escritos deprisa.
 // DD=carpeta para medir otra versión del corrector (por defecto, ../ingles/data)
 import fs from 'node:fs';
-const D = process.env.DD || new URL('../ingles/data/', import.meta.url).pathname;
+const D = process.env.DD || new URL('../ingles/data', import.meta.url).pathname;
 const CORRIGE = new Function(['diccionario', 'lexico', 'gramatica', 'tablas', 'corrector'].map(f => fs.readFileSync(`${D}/${f}.js`, 'utf8')).join('\n') + ';return CORRIGE')();
 const J = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), V = process.argv[3];
 const tk = s => s.replace(/[’]/g, "'").replace(/([.,;:!?"()])/g, ' $1 ').trim().split(/\s+/);

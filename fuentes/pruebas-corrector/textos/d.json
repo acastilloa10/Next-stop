@@ -1,0 +1,142 @@
+[
+{
+"id": "d01",
+"n": "A2",
+"tema": "mensaje a un amigo para quedar",
+"mal": "hi Marcos, how are you? I am writing you because this saturday is my birthday and I want to do a party in my house. Is at nine o'clock. You can bring your girlfriend if you want, we will be like fifteen persons. Please say me if you come, I have to buy the drinks.",
+"bien": "Hi Marcos, how are you? I am writing to you because this Saturday is my birthday and I want to have a party at my house. It's at nine o'clock. You can bring your girlfriend if you want. We will be like fifteen people. Please tell me if you are coming. I have to buy the drinks."
+},
+{
+"id": "d02",
+"n": "A2",
+"tema": "presentación personal",
+"mal": "Hello everybody, my name is Rocío and I have 34 years. I am from Albacete but now I live in Valencia with my husband and my two childrens. I work as nurse in a hospital. In my free time I like very much to cook and walk for the beach. I study english since two months.",
+"bien": "Hello everybody, my name is Rocío and I am 34 years old. I am from Albacete but now I live in Valencia with my husband and my two children. I work as a nurse in a hospital. In my free time I like cooking and walking along the beach very much. I have been studying English for two months."
+},
+{
+"id": "d03",
+"n": "A2",
+"tema": "correo al jefe por enfermedad",
+"mal": "Good morning Mrs Taylor. I can't to go to the office today because I am with fever since yesterday night. I went to the doctor this morning and he said me that I need stay in bed two days. The report of sales is almost finish, Javier can send it. Sorry for the problems.",
+"bien": "Good morning Mrs Taylor. I can't go to the office today because I have had a fever since last night. I went to the doctor this morning and he told me that I need to stay in bed for two days. The sales report is almost finished. Javier can send it. Sorry for the problems."
+},
+{
+"id": "d04",
+"n": "A2",
+"tema": "reseña de un hotel",
+"mal": "We stayed in this hotel three nights in August. The room was very small but clean. The breakfast was very good, there was many fruit and the people of the reception was very nice. The bad thing is that the air conditioner didn't worked and we couldn't to sleep. Is not expensive.",
+"bien": "We stayed at this hotel for three nights in August. The room was very small but clean. The breakfast was very good. There was a lot of fruit and the people at reception were very nice. The bad thing is that the air conditioner didn't work and we couldn't sleep. It's not expensive."
+},
+{
+"id": "d05",
+"n": "A2",
+"tema": "fin de semana pasado",
+"mal": "Last weekend I go to my village with my parents. On saturday we eated paella in the house of my grandmother, was delicious. After I played to football with my cousins and I broke the glasses. My mother was very angry with me. On sunday it rained all the day so we didn't nothing.",
+"bien": "Last weekend I went to my village with my parents. On Saturday we ate paella at my grandmother's house. It was delicious. Afterwards I played football with my cousins and I broke my glasses. My mother was very angry with me. On Sunday it rained all day so we didn't do anything."
+},
+{
+"id": "d06",
+"n": "A2",
+"tema": "descripción de una foto",
+"mal": "In the photo there is a family in a park. The father is wearing a blue shirt and he is play with the dog. The mother is sit on the grass and reading a book. Behind of them there are some trees and one lake. I think is spring because there is many flowers. They looks happy.",
+"bien": "In the photo there is a family in a park. The father is wearing a blue shirt and he is playing with the dog. The mother is sitting on the grass and reading a book. Behind them there are some trees and a lake. I think it is spring because there are many flowers. They look happy."
+},
+{
+"id": "d07",
+"n": "A2",
+"tema": "instrucciones para cuidar al gato",
+"mal": "Hi Ana, thank you for take care of my cat. You have to give him the food two times in the day, in the morning and in the night. The food is in the cupboard under of the sink. Don't open the window of the kitchen because he can to escape. If there is any problem, call to me.",
+"bien": "Hi Ana, thank you for taking care of my cat. You have to give him food twice a day, in the morning and at night. The food is in the cupboard under the sink. Don't open the kitchen window because he can escape. If there is any problem, call me."
+},
+{
+"id": "d08",
+"n": "A2",
+"tema": "carta a una familia de acogida",
+"mal": "Dear Smith family, my name is Pablo and I will live with you this summer. I am very exciting for know you. I am a boy quiet and I like the videogames and the music. I am allergic to the nuts. Can you say me if your house is near of the school? See you soon.",
+"bien": "Dear Smith family, my name is Pablo and I will live with you this summer. I am very excited to meet you. I am a quiet boy and I like video games and music. I am allergic to nuts. Can you tell me if your house is near the school? See you soon."
+},
+{
+"id": "d09",
+"n": "A2",
+"tema": "plan de vacaciones",
+"mal": "This summer I will travel to Italy with my friend Nerea. We go to stay one week in Rome and after three days in Florence. I want visit the Colosseum and eat a lot of ice creams. We have already buyed the tickets of plane. I hope that the weather is good and not too much hot.",
+"bien": "This summer I will travel to Italy with my friend Nerea. We are going to stay one week in Rome and afterwards three days in Florence. I want to visit the Colosseum and eat a lot of ice creams. We have already bought the plane tickets. I hope that the weather is good and not too hot."
+},
+{
+"id": "d10",
+"n": "A2",
+"tema": "queja a una tienda online",
+"mal": "Hello, I bought a jacket in your web the last week and today it arrived but is not the correct. I ordered a black jacket in size M and I received a green one in size XL. Also the box was broke. I want that you send me the correct jacket or return me the money. Thanks.",
+"bien": "Hello, I bought a jacket on your website last week and today it arrived but it is not the correct one. I ordered a black jacket in size M and I received a green one in size XL. Also the box was broken. I want you to send me the correct jacket or give me the money back. Thanks."
+},
+{
+"id": "d11",
+"n": "A2",
+"tema": "rutina diaria",
+"mal": "I wake up at seven o'clock and I take a shower. Then I have breakfast with my daughter and I carry her to the school. I go to my work in bus because the parking is very expensive. I finish to work at five. In the evenings usually I am very tired and I see the TV.",
+"bien": "I wake up at seven o'clock and I take a shower. Then I have breakfast with my daughter and I take her to school. I go to work by bus because parking is very expensive. I finish working at five. In the evenings I am usually very tired and I watch TV."
+},
+{
+"id": "d12",
+"n": "A2",
+"tema": "película favorita",
+"mal": "My favourite film is Coco. It is about of a boy who wants to be musician but his family don't let him. One day he travels to the world of the dead and there he knows his great great grandfather. I have seen it five times and always I cry in the end. You have to see it!",
+"bien": "My favourite film is Coco. It is about a boy who wants to be a musician but his family doesn't let him. One day he travels to the world of the dead and there he meets his great great grandfather. I have seen it five times and I always cry at the end. You have to see it!"
+},
+{
+"id": "d13",
+"n": "B1",
+"tema": "historia de miedo",
+"mal": "Last night I was alone in home when I heard a strange noise in the kitchen. At first I thought that was the neighbour, but then the light turned off and someone started to knock the window. I was so scare that I couldn't move me. When finally I opened the curtain, there was only a branch of a tree moving with the wind.",
+"bien": "Last night I was alone at home when I heard a strange noise in the kitchen. At first I thought that it was the neighbour, but then the light went off and someone started to knock on the window. I was so scared that I couldn't move. When I finally opened the curtain, there was only a branch of a tree moving in the wind."
+},
+{
+"id": "d14",
+"n": "B1",
+"tema": "opinión sobre el teletrabajo",
+"mal": "In my opinion, work from home has more advantages that disadvantages. You save a lot of time because you don't need to take the car, and you can organise better your day. However, some people feels lonely and it's difficult to disconnect when your office is in your bedroom. I would prefer to going to the office one or two days for week.",
+"bien": "In my opinion, working from home has more advantages than disadvantages. You save a lot of time because you don't need to take the car, and you can organise your day better. However, some people feel lonely and it's difficult to disconnect when your office is in your bedroom. I would prefer to go to the office one or two days a week."
+},
+{
+"id": "d15",
+"n": "B1",
+"tema": "anécdota en el aeropuerto",
+"mal": "You won't believe what happened me in the airport yesterday. I was waiting in the queue when I realised that I had forgot my passport in the taxi. I called to the company and luckily the driver was still near. He came back in ten minutes and I didn't lost the flight. I gave him a good tip, he really deserved it.",
+"bien": "You won't believe what happened to me at the airport yesterday. I was waiting in the queue when I realised that I had forgotten my passport in the taxi. I called the company and luckily the driver was still near. He came back in ten minutes and I didn't miss the flight. I gave him a good tip. He really deserved it."
+},
+{
+"id": "d16",
+"n": "B1",
+"tema": "solicitud de trabajo",
+"mal": "Dear Sir or Madam, I am writing for apply for the job of receptionist that I saw in your website. I have been working in a hotel during three years and I am used to deal with foreign customers. I speak Spanish, French and a bit of German. I attach my curriculum and I look forward to hear from you.",
+"bien": "Dear Sir or Madam, I am writing to apply for the job of receptionist that I saw on your website. I have been working in a hotel for three years and I am used to dealing with foreign customers. I speak Spanish, French and a bit of German. I attach my CV and I look forward to hearing from you."
+},
+{
+"id": "d17",
+"n": "B1",
+"tema": "consejos a un amigo que visita Sevilla",
+"mal": "If you will come to Seville in July, you must to be careful with the heat. I recommend you to visit the Alcázar early in the morning and book the tickets with antelation. Don't eat in the restaurants next to the cathedral, they are very expensive and the food is not so good. In the night, go to Triana, is my favourite neighbourhood.",
+"bien": "If you come to Seville in July, you must be careful with the heat. I recommend you visit the Alcázar early in the morning and book the tickets in advance. Don't eat in the restaurants next to the cathedral. They are very expensive and the food is not so good. At night, go to Triana. It's my favourite neighbourhood."
+},
+{
+"id": "d18",
+"n": "B1",
+"tema": "queja al casero",
+"mal": "Hi Mr Brown, I'm writing about the heating, which it doesn't work since Monday. I already told you by phone but nobody has come yet. We are freezing and my flatmate has catched a cold. Could you send to someone this week, please? Otherwise we will have to call a technician ourselves and discount the price from the rent.",
+"bien": "Hi Mr Brown, I'm writing about the heating, which hasn't worked since Monday. I already told you by phone but nobody has come yet. We are freezing and my flatmate has caught a cold. Could you send someone this week, please? Otherwise we will have to call a technician ourselves and deduct the price from the rent."
+},
+{
+"id": "d19",
+"n": "B2",
+"tema": "opinión sobre las redes sociales",
+"mal": "Although social media can be really useful to keep in touch with people who lives far away, I believe we are becoming too depending on it. Last month I decided to delete all the apps of my phone during two weeks. At the beginning I felt a bit anxious, but soon I realised how much time I was wasting. Since then, I sleep much better and I've started reading again.",
+"bien": "Although social media can be really useful to keep in touch with people who live far away, I believe we are becoming too dependent on it. Last month I decided to delete all the apps from my phone for two weeks. At the beginning I felt a bit anxious, but soon I realised how much time I was wasting. Since then, I have been sleeping much better and I've started reading again."
+},
+{
+"id": "d20",
+"n": "B2",
+"tema": "reseña de un restaurante",
+"mal": "We booked a table for celebrate our anniversary and, to be honest, we left quite disappointed. The staff were friendly, but we had to wait almost one hour until the first course arrived. The risotto was tasty, although it was nearly cold. If they would have apologised, I wouldn't mind so much, but nobody seemed to care. For that price, I expected something more better.",
+"bien": "We booked a table to celebrate our anniversary and, to be honest, we left quite disappointed. The staff were friendly, but we had to wait almost an hour until the first course arrived. The risotto was tasty, although it was nearly cold. If they had apologised, I wouldn't have minded so much, but nobody seemed to care. For that price, I expected something better."
+}
+]

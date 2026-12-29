@@ -1,0 +1,1802 @@
+[
+ {
+  "m": "I work in a hospital since eight years.",
+  "b": "I have worked in a hospital for eight years.",
+  "c": "tiempos",
+  "n": "A2"
+ },
+ {
+  "m": "My shift start at seven in the morning.",
+  "b": "My shift starts at seven in the morning.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "When I arrive to the ward, is always full of people and nobody can stop for a coffee.",
+  "b": "When I arrive on the ward, it is always full of people and nobody can stop for a coffee.",
+  "c": "sujeto",
+  "n": "B1"
+ },
+ {
+  "m": "Yesterday a patient ask me for water every ten minutes.",
+  "b": "Yesterday a patient asked me for water every ten minutes.",
+  "c": "pasado",
+  "n": "A2"
+ },
+ {
+  "m": "Actually I am working in the emergency room, but I used to be in children's care.",
+  "b": "Currently I am working in the emergency room, but I used to be in children's care.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "The doctor told me that I must to check the blood pressure again before the family arrived.",
+  "b": "The doctor told me that I must check the blood pressure again before the family arrived.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "Some peoples are very nervous when they see a needle.",
+  "b": "Some people are very nervous when they see a needle.",
+  "c": "plurales",
+  "n": "A2"
+ },
+ {
+  "m": "It depends of the day, but usually I finish late and I take the last bus home.",
+  "b": "It depends on the day, but usually I finish late and I take the last bus home.",
+  "c": "preposiciones",
+  "n": "B1"
+ },
+ {
+  "m": "I am nurse and I like my job a lot.",
+  "b": "I am a nurse and I like my job a lot.",
+  "c": "articulos",
+  "n": "A2"
+ },
+ {
+  "m": "If we would have more staff, we could spend more time talking with the older patients.",
+  "b": "If we had more staff, we could spend more time talking with the older patients.",
+  "c": "condicional",
+  "n": "B2"
+ },
+ {
+  "m": "In my bar is a big terrace.",
+  "b": "In my bar there is a big terrace.",
+  "c": "sujeto",
+  "n": "A1"
+ },
+ {
+  "m": "The people is very impatient in summer and they want everything at the same time.",
+  "b": "The people are very impatient in summer and they want everything at the same time.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "I serve every day more than a hundred coffees.",
+  "b": "I serve more than a hundred coffees every day.",
+  "c": "orden",
+  "n": "A2"
+ },
+ {
+  "m": "Last Saturday a man leaved without paying and my boss was very angry with me.",
+  "b": "Last Saturday a man left without paying and my boss was very angry with me.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "My boss doesn't let us to sit down, even when the bar is completely empty in the afternoon.",
+  "b": "My boss doesn't let us sit down, even when the bar is completely empty in the afternoon.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "The clients can pay by card or in cash, but they don't usually let tip.",
+  "b": "The clients can pay by card or in cash, but they don't usually leave tips.",
+  "c": "vocabulario",
+  "n": "A2"
+ },
+ {
+  "m": "At weekends I arrive to home at three o'clock.",
+  "b": "At weekends I arrive home at three o'clock.",
+  "c": "preposiciones",
+  "n": "A2"
+ },
+ {
+  "m": "Working in the kitchen is more hard than serving tables, although you don't have to smile.",
+  "b": "Working in the kitchen is harder than serving tables, although you don't have to smile.",
+  "c": "comparar",
+  "n": "B1"
+ },
+ {
+  "m": "The tourists from England always ask for the paella at the night.",
+  "b": "The tourists from England always ask for the paella at night.",
+  "c": "articulos",
+  "n": "A2"
+ },
+ {
+  "m": "When the summer will finish, I will take two weeks off and visit my parents in Cadiz.",
+  "b": "When the summer finishes, I will take two weeks off and visit my parents in Cadiz.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "I was born in a small village and I have moved to Madrid in 1975.",
+  "b": "I was born in a small village and I moved to Madrid in 1975.",
+  "c": "pasado",
+  "n": "A2"
+ },
+ {
+  "m": "When I was young, I use to play football in the street until my mother called me.",
+  "b": "When I was young, I used to play football in the street until my mother called me.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "My wife and I walks in the park every morning.",
+  "b": "My wife and I walk in the park every morning.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "I am retired since 2015 and I finally have time for my vegetable garden.",
+  "b": "I have been retired since 2015 and I finally have time for my vegetable garden.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "I have three childrens and they live far from here.",
+  "b": "I have three children and they live far from here.",
+  "c": "plurales",
+  "n": "A2"
+ },
+ {
+  "m": "My grandson is very good in maths, so I don't need to help him with his homework.",
+  "b": "My grandson is very good at maths, so I don't need to help him with his homework.",
+  "c": "preposiciones",
+  "n": "B1"
+ },
+ {
+  "m": "I like very much the old films.",
+  "b": "I like the old films very much.",
+  "c": "orden",
+  "n": "A2"
+ },
+ {
+  "m": "If I had studied when I was young, now I would have been able to read books in English.",
+  "b": "If I had studied when I was young, now I would be able to read books in English.",
+  "c": "condicional",
+  "n": "B2"
+ },
+ {
+  "m": "In my village all the persons knew each other and the doors were always open.",
+  "b": "In my village all the people knew each other and the doors were always open.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "The life was harder then, but we were happy with very few things.",
+  "b": "Life was harder then, but we were happy with very few things.",
+  "c": "articulos",
+  "n": "B1"
+ },
+ {
+  "m": "I am working as a programmer for five years, mostly with databases and web pages.",
+  "b": "I have been working as a programmer for five years, mostly with databases and web pages.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "Yesterday I assisted to a meeting that lasted three hours and we didn't decide anything.",
+  "b": "Yesterday I attended a meeting that lasted three hours and we didn't decide anything.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "I suggested to change the server, but my manager said it was too expensive for this year.",
+  "b": "I suggested changing the server, but my manager said it was too expensive for this year.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "If the client will accept the budget, we will start the new project in February.",
+  "b": "If the client accepts the budget, we will start the new project in February.",
+  "c": "condicional",
+  "n": "B2"
+ },
+ {
+  "m": "The application don't work when there are many users.",
+  "b": "The application doesn't work when there are many users.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "I am responsible of the security of the system, so sometimes they call me at midnight.",
+  "b": "I am responsible for the security of the system, so sometimes they call me at midnight.",
+  "c": "preposiciones",
+  "n": "B2"
+ },
+ {
+  "m": "I need more informations about the error before I can fix it.",
+  "b": "I need more information about the error before I can fix it.",
+  "c": "plurales",
+  "n": "B1"
+ },
+ {
+  "m": "I don't know why does the program crash only on Mondays, when nobody has touched anything.",
+  "b": "I don't know why the program crashes only on Mondays, when nobody has touched anything.",
+  "c": "orden",
+  "n": "B2"
+ },
+ {
+  "m": "We didn't found the problem until a colleague looked at the old files.",
+  "b": "We didn't find the problem until a colleague looked at the old files.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "I usually work from home on fridays because the office is very noisy.",
+  "b": "I usually work from home on Fridays because the office is very noisy.",
+  "c": "ortografia",
+  "n": "B1"
+ },
+ {
+  "m": "My youngest daughter have five years and she never wants to go to bed.",
+  "b": "My youngest daughter is five years old and she never wants to go to bed.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "Is very difficult to prepare three breakfasts before eight o'clock.",
+  "b": "It is very difficult to prepare three breakfasts before eight o'clock.",
+  "c": "sujeto",
+  "n": "A2"
+ },
+ {
+  "m": "I must to take the children to school and then I go to work.",
+  "b": "I must take the children to school and then I go to work.",
+  "c": "verbos",
+  "n": "A2"
+ },
+ {
+  "m": "My oldest son is married with his phone, and he never listens me when I call him.",
+  "b": "My oldest son is married to his phone, and he never listens to me when I call him.",
+  "c": "preposiciones",
+  "n": "B1"
+ },
+ {
+  "m": "Last night the baby didn't slept and I am very tired today.",
+  "b": "Last night the baby didn't sleep and I am very tired today.",
+  "c": "pasado",
+  "n": "A2"
+ },
+ {
+  "m": "I have to do a cake for tomorrow while my husband helps the middle one with his reading.",
+  "b": "I have to make a cake for tomorrow while my husband helps the middle one with his reading.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "My husband and I want that our children learn English better than us.",
+  "b": "My husband and I want our children to learn English better than us.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "At the weekend we go to the my mother's house for lunch.",
+  "b": "At the weekend we go to my mother's house for lunch.",
+  "c": "articulos",
+  "n": "A2"
+ },
+ {
+  "m": "I will call you when the children will be asleep, probably after ten.",
+  "b": "I will call you when the children are asleep, probably after ten.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "The clothes of my childs are always dirty.",
+  "b": "The clothes of my children are always dirty.",
+  "c": "plurales",
+  "n": "A2"
+ },
+ {
+  "m": "Last week I drived from Valencia to Germany with a truck full of oranges.",
+  "b": "Last week I drove from Valencia to Germany with a truck full of oranges.",
+  "c": "pasado",
+  "n": "A2"
+ },
+ {
+  "m": "I sleep in the truck during the week and I only see my family in Sunday.",
+  "b": "I sleep in the truck during the week and I only see my family on Sunday.",
+  "c": "preposiciones",
+  "n": "A2"
+ },
+ {
+  "m": "I drive trucks since I was twenty-five and I know almost all the roads in France.",
+  "b": "I have driven trucks since I was twenty-five and I know almost all the roads in France.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "Every driver need to rest after some hours.",
+  "b": "Every driver needs to rest after some hours.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "In the frontier the police stopped me and they looked inside all the boxes.",
+  "b": "At the border the police stopped me and they looked inside all the boxes.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "I don't like driving in winter because is dangerous when there is snow on the road.",
+  "b": "I don't like driving in winter because it is dangerous when there is snow on the road.",
+  "c": "sujeto",
+  "n": "B1"
+ },
+ {
+  "m": "The roads in Germany are more better than in my country.",
+  "b": "The roads in Germany are better than in my country.",
+  "c": "comparar",
+  "n": "A2"
+ },
+ {
+  "m": "I stopped to smoke two years ago and now I eat sunflower seeds all the time.",
+  "b": "I stopped smoking two years ago and now I eat sunflower seeds all the time.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "I listen to the radio for not to fall asleep on a long journey.",
+  "b": "I listen to the radio so as not to fall asleep on a long journey.",
+  "c": "verbos",
+  "n": "A2"
+ },
+ {
+  "m": "Explain to me where is the warehouse, please, because my map doesn't show this street.",
+  "b": "Explain to me where the warehouse is, please, because my map doesn't show this street.",
+  "c": "orden",
+  "n": "B1"
+ },
+ {
+  "m": "My flatmate and his girlfriend is always in the kitchen.",
+  "b": "My flatmate and his girlfriend are always in the kitchen.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "I am looking forward to see you at Easter, so we can go to the beach together.",
+  "b": "I am looking forward to seeing you at Easter, so we can go to the beach together.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "When I was a child, I have broken my arm falling from a tree.",
+  "b": "When I was a child, I broke my arm falling from a tree.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "I wish I can speak English like the actors in the series that I watch every night.",
+  "b": "I wish I could speak English like the actors in the series that I watch every night.",
+  "c": "condicional",
+  "n": "B2"
+ },
+ {
+  "m": "The library is closed, so I will have to study for the exam in my house with my noisy brothers.",
+  "b": "The library is closed, so I will have to study for the exam at home with my noisy brothers.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "I am agree with my teacher about this.",
+  "b": "I agree with my teacher about this.",
+  "c": "verbos",
+  "n": "A2"
+ },
+ {
+  "m": "I have been studying English during three years, but I still feel shy when I speak.",
+  "b": "I have been studying English for three years, but I still feel shy when I speak.",
+  "c": "preposiciones",
+  "n": "B1"
+ },
+ {
+  "m": "I have a class very interesting on Tuesday.",
+  "b": "I have a very interesting class on Tuesday.",
+  "c": "orden",
+  "n": "A2"
+ },
+ {
+  "m": "Most of students at my university have a part-time job to pay the rent.",
+  "b": "Most of the students at my university have a part-time job to pay the rent.",
+  "c": "articulos",
+  "n": "B2"
+ },
+ {
+  "m": "My exam was yesterday and was much easier than I expected.",
+  "b": "My exam was yesterday and it was much easier than I expected.",
+  "c": "sujeto",
+  "n": "B1"
+ },
+ {
+  "m": "For make a good tortilla you need eggs, potatoes and patience.",
+  "b": "To make a good tortilla you need eggs, potatoes and patience.",
+  "c": "verbos",
+  "n": "A2"
+ },
+ {
+  "m": "My mother cook better than anyone I know.",
+  "b": "My mother cooks better than anyone I know.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "You have to cut the onion into small pieces and add two spoonfuls of oils.",
+  "b": "You have to cut the onion into small pieces and add two spoonfuls of oil.",
+  "c": "plurales",
+  "n": "A2"
+ },
+ {
+  "m": "After to fry the potatoes, you mix them with the eggs and wait a few minutes.",
+  "b": "After frying the potatoes, you mix them with the eggs and wait a few minutes.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "This recipe is very typical from my region, and we prepare it when we celebrate something.",
+  "b": "This recipe is very typical of my region, and we prepare it when we celebrate something.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "Yesterday I cooked lentils and everybody eated two plates.",
+  "b": "Yesterday I cooked lentils and everybody ate two plates.",
+  "c": "pasado",
+  "n": "A2"
+ },
+ {
+  "m": "It is the most good restaurant in the town, but you need to book a table a week in advance.",
+  "b": "It is the best restaurant in the town, but you need to book a table a week in advance.",
+  "c": "comparar",
+  "n": "B1"
+ },
+ {
+  "m": "If you leave the pan too long on the fire, will burn and the kitchen will smell horrible.",
+  "b": "If you leave the pan too long on the fire, it will burn and the kitchen will smell horrible.",
+  "c": "sujeto",
+  "n": "B1"
+ },
+ {
+  "m": "I put always a little garlic in the sauce.",
+  "b": "I always put a little garlic in the sauce.",
+  "c": "orden",
+  "n": "A2"
+ },
+ {
+  "m": "I have hungry because I didn't have lunch.",
+  "b": "I am hungry because I didn't have lunch.",
+  "c": "vocabulario",
+  "n": "A1"
+ },
+ {
+  "m": "I am writting to ask about the invoice that we received last Monday.",
+  "b": "I am writing to ask about the invoice that we received last Monday.",
+  "c": "ortografia",
+  "n": "B1"
+ },
+ {
+  "m": "Could you please send me the documents? I look forward to hear from you.",
+  "b": "Could you please send me the documents? I look forward to hearing from you.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "I will send you the report until Friday, unless the printer breaks again.",
+  "b": "I will send you the report by Friday, unless the printer breaks again.",
+  "c": "preposiciones",
+  "n": "B1"
+ },
+ {
+  "m": "The meeting was cancel because the director was ill and nobody could replace him.",
+  "b": "The meeting was cancelled because the director was ill and nobody could replace him.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "By the time I arrived at the office, my colleague already answered all the emails.",
+  "b": "By the time I arrived at the office, my colleague had already answered all the emails.",
+  "c": "tiempos",
+  "n": "B2"
+ },
+ {
+  "m": "There is many papers on my desk.",
+  "b": "There are many papers on my desk.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "My boss is very comprehensive and she lets me leave early when my son is sick.",
+  "b": "My boss is very understanding and she lets me leave early when my son is sick.",
+  "c": "vocabulario",
+  "n": "B2"
+ },
+ {
+  "m": "Could you tell me what time does the bank close? I have to go there before lunch.",
+  "b": "Could you tell me what time the bank closes? I have to go there before lunch.",
+  "c": "orden",
+  "n": "B2"
+ },
+ {
+  "m": "I work in a office near the station.",
+  "b": "I work in an office near the station.",
+  "c": "articulos",
+  "n": "A2"
+ },
+ {
+  "m": "We bought new furnitures for the reception and now it looks much more modern.",
+  "b": "We bought new furniture for the reception and now it looks much more modern.",
+  "c": "plurales",
+  "n": "B1"
+ },
+ {
+  "m": "Yesterday I go to a house where the lights didn't work.",
+  "b": "Yesterday I went to a house where the lights didn't work.",
+  "c": "pasado",
+  "n": "A2"
+ },
+ {
+  "m": "The customer said that was a problem with the fridge, but the cable was broken.",
+  "b": "The customer said that there was a problem with the fridge, but the cable was broken.",
+  "c": "sujeto",
+  "n": "B1"
+ },
+ {
+  "m": "This tools are very expensive, so I take care of them.",
+  "b": "These tools are very expensive, so I take care of them.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "I won less money last year because many people didn't want to do any work in their houses.",
+  "b": "I earned less money last year because many people didn't want to do any work in their houses.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "The old woman made me to drink a coffee before she let me look at the plug.",
+  "b": "The old woman made me drink a coffee before she let me look at the plug.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "I am interested for solar panels.",
+  "b": "I am interested in solar panels.",
+  "c": "preposiciones",
+  "n": "A2"
+ },
+ {
+  "m": "I know my partner since we were at school, and we opened the business together.",
+  "b": "I have known my partner since we were at school, and we opened the business together.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "I finish wich the kitchen and then I check the bathroom.",
+  "b": "I finish with the kitchen and then I check the bathroom.",
+  "c": "ortografia",
+  "n": "A2"
+ },
+ {
+  "m": "I think that the electricity is something that people only remember when it fails.",
+  "b": "I think that electricity is something that people only remember when it fails.",
+  "c": "articulos",
+  "n": "B1"
+ },
+ {
+  "m": "If I knew that the house was so old, I would have asked for more money.",
+  "b": "If I had known that the house was so old, I would have asked for more money.",
+  "c": "condicional",
+  "n": "B2"
+ },
+ {
+  "m": "Each child have a different way of learning.",
+  "b": "Each child has a different way of learning.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "I try that my pupils enjoy reading, although it is not easy with so many screens.",
+  "b": "I try to get my pupils to enjoy reading, although it is not easy with so many screens.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "I never give them too much homeworks at the weekend.",
+  "b": "I never give them too much homework at the weekend.",
+  "c": "plurales",
+  "n": "B1"
+ },
+ {
+  "m": "The parents are usually worried for the marks, but I am more worried about the behaviour.",
+  "b": "The parents are usually worried about the marks, but I am more worried about the behaviour.",
+  "c": "preposiciones",
+  "n": "B1"
+ },
+ {
+  "m": "The more you read with your children, better they will write when they are older.",
+  "b": "The more you read with your children, the better they will write when they are older.",
+  "c": "comparar",
+  "n": "B2"
+ },
+ {
+  "m": "Last year we have visited a farm and the children could touch the animals.",
+  "b": "Last year we visited a farm and the children could touch the animals.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "I teach to children how to count and read.",
+  "b": "I teach children how to count and read.",
+  "c": "vocabulario",
+  "n": "A2"
+ },
+ {
+  "m": "In my class there are a boy from Morocco who speaks three languages.",
+  "b": "In my class there is a boy from Morocco who speaks three languages.",
+  "c": "sujeto",
+  "n": "B1"
+ },
+ {
+  "m": "This is the first time I teach such a large group, and I feel exhausted every afternoon.",
+  "b": "This is the first time I have taught such a large group, and I feel exhausted every afternoon.",
+  "c": "tiempos",
+  "n": "B2"
+ },
+ {
+  "m": "The children like very much to paint.",
+  "b": "The children like to paint very much.",
+  "c": "orden",
+  "n": "A2"
+ },
+ {
+  "m": "We have many sheeps and some goats on the farm.",
+  "b": "We have many sheep and some goats on the farm.",
+  "c": "plurales",
+  "n": "A2"
+ },
+ {
+  "m": "My father get up at five to feed the animals.",
+  "b": "My father gets up at five to feed the animals.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "The olive oil from my area is very good, but the people from outside don't know it.",
+  "b": "The olive oil from my area is very good, but people from outside don't know it.",
+  "c": "articulos",
+  "n": "B1"
+ },
+ {
+  "m": "If it doesn't rain this spring, we would lose almost all the harvest.",
+  "b": "If it doesn't rain this spring, we will lose almost all the harvest.",
+  "c": "condicional",
+  "n": "B1"
+ },
+ {
+  "m": "Two years ago the frost destroyed the fruit and we loose a lot of money.",
+  "b": "Two years ago the frost destroyed the fruit and we lost a lot of money.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "In the countryside is very quiet and you can see the stars.",
+  "b": "In the countryside it is very quiet and you can see the stars.",
+  "c": "sujeto",
+  "n": "A2"
+ },
+ {
+  "m": "My son doesn't want to continue with the farm; he prefers to search a job in the city.",
+  "b": "My son doesn't want to continue with the farm; he prefers to look for a job in the city.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "In August we collect the almonds with the help of my cousins from the morning until the night.",
+  "b": "In August we collect the almonds with the help of my cousins from morning until night.",
+  "c": "preposiciones",
+  "n": "A2"
+ },
+ {
+  "m": "Life in a village is cheaper that in a big city.",
+  "b": "Life in a village is cheaper than in a big city.",
+  "c": "comparar",
+  "n": "B1"
+ },
+ {
+  "m": "Now I write to you from the tractor because it is the only moment that I have free.",
+  "b": "Now I am writing to you from the tractor because it is the only moment that I have free.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "I am hairdresser and I have my own salon.",
+  "b": "I am a hairdresser and I have my own salon.",
+  "c": "articulos",
+  "n": "A2"
+ },
+ {
+  "m": "She wanted to have her hairs cut very short, like a famous singer.",
+  "b": "She wanted to have her hair cut very short, like a famous singer.",
+  "c": "plurales",
+  "n": "A2"
+ },
+ {
+  "m": "My clients enjoy to tell me their problems while I am cutting their hair.",
+  "b": "My clients enjoy telling me their problems while I am cutting their hair.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "One of my clients come every Friday.",
+  "b": "One of my clients comes every Friday.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "A woman was very angry because her colour didn't looked like the photo she brought.",
+  "b": "A woman was very angry because her colour didn't look like the photo she brought.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "She asked me how much would it cost to repair the damage, and I did it for free.",
+  "b": "She asked me how much it would cost to repair the damage, and I did it for free.",
+  "c": "orden",
+  "n": "B2"
+ },
+ {
+  "m": "I have to remember each person's appointment, so I point everything in a notebook.",
+  "b": "I have to remember each person's appointment, so I write everything down in a notebook.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "Thank you for call me yesterday.",
+  "b": "Thank you for calling me yesterday.",
+  "c": "preposiciones",
+  "n": "A2"
+ },
+ {
+  "m": "If I would win the lottery, I would open another salon in the centre.",
+  "b": "If I won the lottery, I would open another salon in the centre.",
+  "c": "condicional",
+  "n": "B1"
+ },
+ {
+  "m": "My salon is very confortable and there is always music.",
+  "b": "My salon is very comfortable and there is always music.",
+  "c": "ortografia",
+  "n": "A2"
+ },
+ {
+  "m": "While I was patrolling last night, I was seeing a car without lights near the school.",
+  "b": "While I was patrolling last night, I saw a car without lights near the school.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "The driver didn't have his carnet, and he said that he forgot it in another jacket.",
+  "b": "The driver didn't have his driving licence, and he said that he forgot it in another jacket.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "The police has many things to do at night.",
+  "b": "The police have many things to do at night.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "We told to the neighbours to close their windows and stay inside until the fire was out.",
+  "b": "We told the neighbours to close their windows and stay inside until the fire was out.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "My job can be dangerous, but I like to help the other people.",
+  "b": "My job can be dangerous, but I like to help other people.",
+  "c": "articulos",
+  "n": "B1"
+ },
+ {
+  "m": "Since I started in this city, I saw many strange situations that nobody would believe.",
+  "b": "Since I started in this city, I have seen many strange situations that nobody would believe.",
+  "c": "tiempos",
+  "n": "B2"
+ },
+ {
+  "m": "When there is a football match, is necessary to close some streets.",
+  "b": "When there is a football match, it is necessary to close some streets.",
+  "c": "sujeto",
+  "n": "B1"
+ },
+ {
+  "m": "I work at nights and I sleep for the day.",
+  "b": "I work at night and I sleep during the day.",
+  "c": "preposiciones",
+  "n": "A2"
+ },
+ {
+  "m": "A man asked me where was the nearest petrol station, although he was standing in front of it.",
+  "b": "A man asked me where the nearest petrol station was, although he was standing in front of it.",
+  "c": "orden",
+  "n": "B1"
+ },
+ {
+  "m": "Night shifts are the more difficult for me.",
+  "b": "Night shifts are the most difficult for me.",
+  "c": "comparar",
+  "n": "A2"
+ },
+ {
+  "m": "The shop open at ten and close at nine.",
+  "b": "The shop opens at ten and closes at nine.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "A lot of customer come in only to look, especially when it is raining outside.",
+  "b": "A lot of customers come in only to look, especially when it is raining outside.",
+  "c": "plurales",
+  "n": "B1"
+ },
+ {
+  "m": "The shirt doesn't stay well to me.",
+  "b": "The shirt doesn't suit me.",
+  "c": "vocabulario",
+  "n": "A2"
+ },
+ {
+  "m": "A lady brought back a dress that she has bought in another shop, and she didn't believe me.",
+  "b": "A lady brought back a dress that she had bought in another shop, and she didn't believe me.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "I am waiting my break because my feet hurt.",
+  "b": "I am waiting for my break because my feet hurt.",
+  "c": "preposiciones",
+  "n": "A2"
+ },
+ {
+  "m": "My manager wants that I sell more, but I don't like to be pushy with the customers.",
+  "b": "My manager wants me to sell more, but I don't like to be pushy with the customers.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "In the Christmas we work more hours.",
+  "b": "At Christmas we work more hours.",
+  "c": "articulos",
+  "n": "A2"
+ },
+ {
+  "m": "The sales begin in january and there are always long queues in front of the door.",
+  "b": "The sales begin in January and there are always long queues in front of the door.",
+  "c": "ortografia",
+  "n": "B1"
+ },
+ {
+  "m": "We sell clothes very cheap for young people.",
+  "b": "We sell very cheap clothes for young people.",
+  "c": "orden",
+  "n": "A2"
+ },
+ {
+  "m": "Wait a moment, I check if we have your size in the warehouse.",
+  "b": "Wait a moment, I will check if we have your size in the warehouse.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "I recommend my patients to walk every day and do some exercises before going to bed.",
+  "b": "I recommend that my patients walk every day and do some exercises before going to bed.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "He has a pain in his back since he moved a wardrobe last week.",
+  "b": "He has had a pain in his back since he moved a wardrobe last week.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "This woman's knees are very bad and both foots hurt too.",
+  "b": "This woman's knees are very bad and both feet hurt too.",
+  "c": "plurales",
+  "n": "A2"
+ },
+ {
+  "m": "Many people suffer of back pain because they spend all day sitting in front of a screen.",
+  "b": "Many people suffer from back pain because they spend all day sitting in front of a screen.",
+  "c": "preposiciones",
+  "n": "B1"
+ },
+ {
+  "m": "The number of patients are higher every year.",
+  "b": "The number of patients is higher every year.",
+  "c": "concordancia",
+  "n": "B1"
+ },
+ {
+  "m": "If he had done the exercises, he would not need an operation last month.",
+  "b": "If he had done the exercises, he would not have needed an operation last month.",
+  "c": "condicional",
+  "n": "B2"
+ },
+ {
+  "m": "I studied in Granada and there I knew my best friend.",
+  "b": "I studied in Granada and there I met my best friend.",
+  "c": "pasado",
+  "n": "A2"
+ },
+ {
+  "m": "The health is the most important thing, although we forget it when we are young.",
+  "b": "Health is the most important thing, although we forget it when we are young.",
+  "c": "articulos",
+  "n": "B1"
+ },
+ {
+  "m": "Some patients think that with one session is enough to cure everything.",
+  "b": "Some patients think that one session is enough to cure everything.",
+  "c": "sujeto",
+  "n": "B1"
+ },
+ {
+  "m": "I speak with my patients English sometimes.",
+  "b": "I speak English with my patients sometimes.",
+  "c": "orden",
+  "n": "A2"
+ },
+ {
+  "m": "In summer there is many tourists and are very friendly.",
+  "b": "In summer there are many tourists and they are very friendly.",
+  "c": "sujeto",
+  "n": "A2"
+ },
+ {
+  "m": "Tourists always ask me how is the weather going to be, as if I were on television.",
+  "b": "Tourists always ask me how the weather is going to be, as if I were on television.",
+  "c": "orden",
+  "n": "B1"
+ },
+ {
+  "m": "I took a man to the airport and he paid with a fifty euros note.",
+  "b": "I took a man to the airport and he paid with a fifty-euro note.",
+  "c": "plurales",
+  "n": "A2"
+ },
+ {
+  "m": "A passenger forget his suitcase in my taxi and I had to drive back to the hotel.",
+  "b": "A passenger forgot his suitcase in my taxi and I had to drive back to the hotel.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "The traffic jam was horrible, so we lost the train by only two minutes.",
+  "b": "The traffic jam was horrible, so we missed the train by only two minutes.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "My car use a lot of petrol in the city.",
+  "b": "My car uses a lot of petrol in the city.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "I am driving a taxi from 2010 and I have never had a serious accident.",
+  "b": "I have been driving a taxi since 2010 and I have never had a serious accident.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "The bus is cheap than a taxi.",
+  "b": "The bus is cheaper than a taxi.",
+  "c": "comparar",
+  "n": "A2"
+ },
+ {
+  "m": "The girl was crying, so I asked her if she needed that I called somebody.",
+  "b": "The girl was crying, so I asked her if she needed me to call somebody.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "I would have arrived on time if they didn't close the main road for the race.",
+  "b": "I would have arrived on time if they hadn't closed the main road for the race.",
+  "c": "condicional",
+  "n": "B2"
+ },
+ {
+  "m": "All the rooms in our hotel have a wonderful sight of the sea.",
+  "b": "All the rooms in our hotel have a wonderful view of the sea.",
+  "c": "vocabulario",
+  "n": "A2"
+ },
+ {
+  "m": "Breakfast is served in the first floor until half past ten.",
+  "b": "Breakfast is served on the first floor until half past ten.",
+  "c": "preposiciones",
+  "n": "B1"
+ },
+ {
+  "m": "We can keep your luggages until the afternoon if your flight leaves late.",
+  "b": "We can keep your luggage until the afternoon if your flight leaves late.",
+  "c": "plurales",
+  "n": "B1"
+ },
+ {
+  "m": "You can to leave the key here when you go out.",
+  "b": "You can leave the key here when you go out.",
+  "c": "verbos",
+  "n": "A2"
+ },
+ {
+  "m": "The guests complained because the air conditioning wasn't work all night.",
+  "b": "The guests complained because the air conditioning wasn't working all night.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "I am sorry, but is not possible to change the room until tomorrow morning.",
+  "b": "I am sorry, but it is not possible to change the room until tomorrow morning.",
+  "c": "sujeto",
+  "n": "B1"
+ },
+ {
+  "m": "We are very sorry for the noise, and we would like to offer you a free diner.",
+  "b": "We are very sorry for the noise, and we would like to offer you a free dinner.",
+  "c": "ortografia",
+  "n": "B1"
+ },
+ {
+  "m": "The lift is at the left of the reception.",
+  "b": "The lift is on the left of the reception.",
+  "c": "preposiciones",
+  "n": "A2"
+ },
+ {
+  "m": "I apologise for the inconvenience and I promise that it will not happen again if you will give us another chance.",
+  "b": "I apologise for the inconvenience and I promise that it will not happen again if you give us another chance.",
+  "c": "verbos",
+  "n": "B2"
+ },
+ {
+  "m": "Do your wife want a single bed too?",
+  "b": "Does your wife want a single bed too?",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "I start to work when I was sixteen because my family needed money.",
+  "b": "I started to work when I was sixteen because my family needed money.",
+  "c": "pasado",
+  "n": "A2"
+ },
+ {
+  "m": "We was building a school next to the river.",
+  "b": "We were building a school next to the river.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "Yesterday I fell of the ladder, but fortunately I only hurt my hand a little.",
+  "b": "Yesterday I fell off the ladder, but fortunately I only hurt my hand a little.",
+  "c": "preposiciones",
+  "n": "B1"
+ },
+ {
+  "m": "My boss told me that I don't go up to the roof when it is windy.",
+  "b": "My boss told me not to go up to the roof when it is windy.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "I have much work this week.",
+  "b": "I have a lot of work this week.",
+  "c": "vocabulario",
+  "n": "A2"
+ },
+ {
+  "m": "After the work I go to the gym or I drink a beer with my workmates.",
+  "b": "After work I go to the gym or I drink a beer with my workmates.",
+  "c": "articulos",
+  "n": "B1"
+ },
+ {
+  "m": "I am with this company for six months and they haven't given me a contract yet.",
+  "b": "I have been with this company for six months and they haven't given me a contract yet.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "My job is hard but is good.",
+  "b": "My job is hard but it is good.",
+  "c": "sujeto",
+  "n": "A1"
+ },
+ {
+  "m": "If I would have the money, I would buy a small house near the sea and do the work myself.",
+  "b": "If I had the money, I would buy a small house near the sea and do the work myself.",
+  "c": "condicional",
+  "n": "B1"
+ },
+ {
+  "m": "I am very happy becouse on Friday we finish early.",
+  "b": "I am very happy because on Friday we finish early.",
+  "c": "ortografia",
+  "n": "A2"
+ },
+ {
+  "m": "Everybody in my department are very stressed at the end of the month.",
+  "b": "Everybody in my department is very stressed at the end of the month.",
+  "c": "concordancia",
+  "n": "B1"
+ },
+ {
+  "m": "We have to realise a lot of reports before the thirty-first, and the system is very slow.",
+  "b": "We have to produce a lot of reports before the thirty-first, and the system is very slow.",
+  "c": "vocabulario",
+  "n": "B2"
+ },
+ {
+  "m": "Not only I check the invoices, but I also prepare the salaries of forty people.",
+  "b": "Not only do I check the invoices, but I also prepare the salaries of forty people.",
+  "c": "orden",
+  "n": "B2"
+ },
+ {
+  "m": "Despite of the problems with the computer, we managed to finish everything in time.",
+  "b": "Despite the problems with the computer, we managed to finish everything in time.",
+  "c": "preposiciones",
+  "n": "B2"
+ },
+ {
+  "m": "I work here for ten years when the company decided to move to another building.",
+  "b": "I had worked here for ten years when the company decided to move to another building.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "I go to work by the car every day.",
+  "b": "I go to work by car every day.",
+  "c": "articulos",
+  "n": "A2"
+ },
+ {
+  "m": "Can you give me some advices about how to organise my files?",
+  "b": "Can you give me some advice about how to organise my files?",
+  "c": "plurales",
+  "n": "B1"
+ },
+ {
+  "m": "I am not used to get up so early, so the first week in the new office was terrible.",
+  "b": "I am not used to getting up so early, so the first week in the new office was terrible.",
+  "c": "verbos",
+  "n": "B2"
+ },
+ {
+  "m": "The computer was breaking yesterday, so I lost all the numbers that I had written.",
+  "b": "The computer broke yesterday, so I lost all the numbers that I had written.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "This year's results are not so good than last year's.",
+  "b": "This year's results are not as good as last year's.",
+  "c": "comparar",
+  "n": "B2"
+ },
+ {
+  "m": "Last summer we have been in Portugal and we stayed in a little apartment near the beach.",
+  "b": "Last summer we were in Portugal and we stayed in a little apartment near the beach.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "We visited the London two years ago.",
+  "b": "We visited London two years ago.",
+  "c": "articulos",
+  "n": "A2"
+ },
+ {
+  "m": "We made a lot of photos of the castle, but my camera ran out of battery before sunset.",
+  "b": "We took a lot of photos of the castle, but my camera ran out of battery before sunset.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "My husband don't like to travel by plane.",
+  "b": "My husband doesn't like to travel by plane.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "When we arrived to the airport, our flight had already been delayed three hours.",
+  "b": "When we arrived at the airport, our flight had already been delayed three hours.",
+  "c": "preposiciones",
+  "n": "B1"
+ },
+ {
+  "m": "The persons there were very kind and helped us with the map.",
+  "b": "The people there were very kind and helped us with the map.",
+  "c": "plurales",
+  "n": "A2"
+ },
+ {
+  "m": "I would like that you recommend me a cheap place to eat near the cathedral.",
+  "b": "I would like you to recommend me a cheap place to eat near the cathedral.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "We wanted to swim, but was too cold and nobody was in the water.",
+  "b": "We wanted to swim, but it was too cold and nobody was in the water.",
+  "c": "sujeto",
+  "n": "B1"
+ },
+ {
+  "m": "Next month we go to visit my sister in Dublin, if we find cheap tickets.",
+  "b": "Next month we are going to visit my sister in Dublin, if we find cheap tickets.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "I have been never to America.",
+  "b": "I have never been to America.",
+  "c": "orden",
+  "n": "A2"
+ },
+ {
+  "m": "This car have a problem with the brakes.",
+  "b": "This car has a problem with the brakes.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "You should to change the tyres before winter, because these ones are very old.",
+  "b": "You should change the tyres before winter, because these ones are very old.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "The man payed me in cash and went away.",
+  "b": "The man paid me in cash and went away.",
+  "c": "pasado",
+  "n": "A2"
+ },
+ {
+  "m": "The piece that we need is not in the workshop, so I have asked it to the factory.",
+  "b": "The part that we need is not in the workshop, so I have ordered it from the factory.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "I explained him that the repair would take at least two more days.",
+  "b": "I explained to him that the repair would take at least two more days.",
+  "c": "preposiciones",
+  "n": "B1"
+ },
+ {
+  "m": "When a customer brings an old car, always is something else broken that he doesn't know about.",
+  "b": "When a customer brings an old car, there is always something else broken that he doesn't know about.",
+  "c": "sujeto",
+  "n": "B1"
+ },
+ {
+  "m": "My father was mechanic too.",
+  "b": "My father was a mechanic too.",
+  "c": "articulos",
+  "n": "A2"
+ },
+ {
+  "m": "Electric cars are every time more popular, but I don't know how to repair them yet.",
+  "b": "Electric cars are more and more popular, but I don't know how to repair them yet.",
+  "c": "comparar",
+  "n": "B1"
+ },
+ {
+  "m": "I can fix very quickly a motorbike.",
+  "b": "I can fix a motorbike very quickly.",
+  "c": "orden",
+  "n": "A2"
+ },
+ {
+  "m": "If you will bring the car on Monday, I can have it ready for the weekend.",
+  "b": "If you bring the car on Monday, I can have it ready for the weekend.",
+  "c": "condicional",
+  "n": "B1"
+ },
+ {
+  "m": "I am preparing for my exam since last September and I study about eight hours a day.",
+  "b": "I have been preparing for my exam since last September and I study about eight hours a day.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "If I approve the exam, I will have a job for life near my family.",
+  "b": "If I pass the exam, I will have a job for life near my family.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "It is important that you don't give up and continue to study, even if you are boring.",
+  "b": "It is important that you don't give up and continue to study, even if you are bored.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "My friends thinks that I never go out.",
+  "b": "My friends think that I never go out.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "Hardly I had sat down to study when my neighbour started to play the drums.",
+  "b": "Hardly had I sat down to study when my neighbour started to play the drums.",
+  "c": "orden",
+  "n": "B2"
+ },
+ {
+  "m": "I believe that the television is a waste of time for a student like me.",
+  "b": "I believe that television is a waste of time for a student like me.",
+  "c": "articulos",
+  "n": "B1"
+ },
+ {
+  "m": "I am thinking to take a few days off after the exam.",
+  "b": "I am thinking of taking a few days off after the exam.",
+  "c": "preposiciones",
+  "n": "B1"
+ },
+ {
+  "m": "Unless I don't study more, I will have to repeat the exam next year.",
+  "b": "Unless I study more, I will have to repeat the exam next year.",
+  "c": "condicional",
+  "n": "B2"
+ },
+ {
+  "m": "Last time I was so nervous that I couldn't to remember anything.",
+  "b": "Last time I was so nervous that I couldn't remember anything.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "There are days that is impossible to concentrate.",
+  "b": "There are days when it is impossible to concentrate.",
+  "c": "sujeto",
+  "n": "A2"
+ },
+ {
+  "m": "I cut the leafs that fall on the path.",
+  "b": "I cut the leaves that fall on the path.",
+  "c": "plurales",
+  "n": "A2"
+ },
+ {
+  "m": "The roses needs a lot of sun and not too much water.",
+  "b": "The roses need a lot of sun and not too much water.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "The owner of the house choosed some plants that can't survive the cold here.",
+  "b": "The owner of the house chose some plants that can't survive the cold here.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "I spend most of the morning to water the flowers and to clean the pool.",
+  "b": "I spend most of the morning watering the flowers and cleaning the pool.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "She has a very big garden with a lot of fruit trees that give me a lot of job.",
+  "b": "She has a very big garden with a lot of fruit trees that give me a lot of work.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "I have a dog and I take him with me to the work.",
+  "b": "I have a dog and I take him with me to work.",
+  "c": "preposiciones",
+  "n": "A2"
+ },
+ {
+  "m": "I love my job because allows me to be outside all day.",
+  "b": "I love my job because it allows me to be outside all day.",
+  "c": "sujeto",
+  "n": "B1"
+ },
+ {
+  "m": "When I will retire, I am going to plant a lemon tree in my own garden.",
+  "b": "When I retire, I am going to plant a lemon tree in my own garden.",
+  "c": "tiempos",
+  "n": "B2"
+ },
+ {
+  "m": "The garden is in summer very beautiful.",
+  "b": "The garden is very beautiful in summer.",
+  "c": "orden",
+  "n": "A2"
+ },
+ {
+  "m": "In autum there is much more to do than in any other season.",
+  "b": "In autumn there is much more to do than in any other season.",
+  "c": "ortografia",
+  "n": "B1"
+ },
+ {
+  "m": "Some medicines is only sold with a prescription from the doctor.",
+  "b": "Some medicines are only sold with a prescription from the doctor.",
+  "c": "concordancia",
+  "n": "B1"
+ },
+ {
+  "m": "He was very constipated and couldn't stop sneezing, so I gave him something for his cold.",
+  "b": "He was very bunged up and couldn't stop sneezing, so I gave him something for his cold.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "People ask me for all kind of products, from creams to baby food.",
+  "b": "People ask me for all kinds of products, from creams to baby food.",
+  "c": "plurales",
+  "n": "B1"
+ },
+ {
+  "m": "I advised her see a doctor if the fever didn't go down in two days.",
+  "b": "I advised her to see a doctor if the fever didn't go down in two days.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "Rarely a day passes without somebody asking for antibiotics without a prescription.",
+  "b": "Rarely does a day pass without somebody asking for antibiotics without a prescription.",
+  "c": "orden",
+  "n": "B2"
+ },
+ {
+  "m": "The old man told me that he didn't took his pills for a week.",
+  "b": "The old man told me that he hadn't taken his pills for a week.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "Take one pill three times for day after meals.",
+  "b": "Take one pill three times a day after meals.",
+  "c": "articulos",
+  "n": "A2"
+ },
+ {
+  "m": "This cream is good to the skin if you have been too long in the sun.",
+  "b": "This cream is good for the skin if you have been too long in the sun.",
+  "c": "preposiciones",
+  "n": "B1"
+ },
+ {
+  "m": "This syrup is the same that the other one.",
+  "b": "This syrup is the same as the other one.",
+  "c": "comparar",
+  "n": "A2"
+ },
+ {
+  "m": "Today is raining, so there are not many customers.",
+  "b": "Today it is raining, so there are not many customers.",
+  "c": "sujeto",
+  "n": "A2"
+ },
+ {
+  "m": "We were having dinner at the station when the alarm was sounding.",
+  "b": "We were having dinner at the station when the alarm sounded.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "The most of fires in houses start in the kitchen, usually because somebody forgets a pan.",
+  "b": "Most fires in houses start in the kitchen, usually because somebody forgets a pan.",
+  "c": "articulos",
+  "n": "B1"
+ },
+ {
+  "m": "Nobody know when the next emergency will happen.",
+  "b": "Nobody knows when the next emergency will happen.",
+  "c": "concordancia",
+  "n": "B1"
+ },
+ {
+  "m": "If the neighbour hadn't called us, the whole building would burn that night.",
+  "b": "If the neighbour hadn't called us, the whole building would have burnt that night.",
+  "c": "condicional",
+  "n": "B2"
+ },
+ {
+  "m": "We managed rescue the two cats before the smoke reached the bedroom.",
+  "b": "We managed to rescue the two cats before the smoke reached the bedroom.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "The children were very grateful with us and they made some drawings.",
+  "b": "The children were very grateful to us and they made some drawings.",
+  "c": "preposiciones",
+  "n": "B1"
+ },
+ {
+  "m": "I do sport every day for be healthy.",
+  "b": "I do sport every day to be healthy.",
+  "c": "verbos",
+  "n": "A2"
+ },
+ {
+  "m": "I still don't understand why did he go back into the house to look for his wallet.",
+  "b": "I still don't understand why he went back into the house to look for his wallet.",
+  "c": "orden",
+  "n": "B1"
+ },
+ {
+  "m": "We had been working all night, so at eight in the morning we are completely exhausted.",
+  "b": "We had been working all night, so at eight in the morning we were completely exhausted.",
+  "c": "tiempos",
+  "n": "B2"
+ },
+ {
+  "m": "Two mans were still inside the garage.",
+  "b": "Two men were still inside the garage.",
+  "c": "plurales",
+  "n": "A2"
+ },
+ {
+  "m": "I play the guitar since I was eight and now I give lessons to children.",
+  "b": "I have played the guitar since I was eight and now I give lessons to children.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "I like to listen music while I am cooking.",
+  "b": "I like to listen to music while I am cooking.",
+  "c": "preposiciones",
+  "n": "A2"
+ },
+ {
+  "m": "Our first concert was a disaster because the singer didn't came and I had to sing.",
+  "b": "Our first concert was a disaster because the singer didn't come and I had to sing.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "We rehearse in a friend's garage, and the neighbours are quite molested with us.",
+  "b": "We rehearse in a friend's garage, and the neighbours are quite annoyed with us.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "My brother plays drums in a band and earns very little money with the music.",
+  "b": "My brother plays drums in a band and earns very little money with music.",
+  "c": "articulos",
+  "n": "B1"
+ },
+ {
+  "m": "I wish I didn't leave the piano when I was a teenager.",
+  "b": "I wish I hadn't left the piano when I was a teenager.",
+  "c": "condicional",
+  "n": "B2"
+ },
+ {
+  "m": "This songs are very old but I still like them.",
+  "b": "These songs are very old but I still like them.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "It was one of the most happy moments of my life, seeing all those people singing our song.",
+  "b": "It was one of the happiest moments of my life, seeing all those people singing our song.",
+  "c": "comparar",
+  "n": "B1"
+ },
+ {
+  "m": "My parents didn't let me to study music because they thought it wasn't a real job.",
+  "b": "My parents didn't let me study music because they thought it wasn't a real job.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "I practise every day the violin.",
+  "b": "I practise the violin every day.",
+  "c": "orden",
+  "n": "A2"
+ },
+ {
+  "m": "I have to travel to Barcelona for to meet a new client next week.",
+  "b": "I have to travel to Barcelona to meet a new client next week.",
+  "c": "preposiciones",
+  "n": "B1"
+ },
+ {
+  "m": "I have visited that company last Tuesday and they were quite interested in our offer.",
+  "b": "I visited that company last Tuesday and they were quite interested in our offer.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "My new boss is very exigent, so we have to visit at least six clients every day.",
+  "b": "My new boss is very demanding, so we have to visit at least six clients every day.",
+  "c": "vocabulario",
+  "n": "B2"
+ },
+ {
+  "m": "My company gives me a car, what is very useful because I drive a lot.",
+  "b": "My company gives me a car, which is very useful because I drive a lot.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "The man which signs the contracts was on holiday, so we had to wait.",
+  "b": "The man who signs the contracts was on holiday, so we had to wait.",
+  "c": "sujeto",
+  "n": "B2"
+ },
+ {
+  "m": "The prices of this product has gone up a lot this year.",
+  "b": "The prices of this product have gone up a lot this year.",
+  "c": "concordancia",
+  "n": "B1"
+ },
+ {
+  "m": "I sell kitchen equipments to restaurants and hotels all over the south.",
+  "b": "I sell kitchen equipment to restaurants and hotels all over the south.",
+  "c": "plurales",
+  "n": "B1"
+ },
+ {
+  "m": "I have meeting at ten with my boss.",
+  "b": "I have a meeting at ten with my boss.",
+  "c": "articulos",
+  "n": "A2"
+ },
+ {
+  "m": "Sorry for the delay, I have been stuck in a traffic jam and I arrived one hour late.",
+  "b": "Sorry for the delay, I was stuck in a traffic jam and I arrived one hour late.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "I don't have enough time to do all the calls that my boss wants.",
+  "b": "I don't have enough time to make all the calls that my boss wants.",
+  "c": "vocabulario",
+  "n": "B2"
+ },
+ {
+  "m": "She clean four houses every week.",
+  "b": "She cleans four houses every week.",
+  "c": "concordancia",
+  "n": "A2"
+ },
+ {
+  "m": "Yesterday I was very tired and I go to bed early.",
+  "b": "Yesterday I was very tired and I went to bed early.",
+  "c": "pasado",
+  "n": "A2"
+ },
+ {
+  "m": "The woman of the house is very nice and always remembers me to take the keys.",
+  "b": "The woman of the house is very nice and always reminds me to take the keys.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "Has a big house with a lot of windows.",
+  "b": "It is a big house with a lot of windows.",
+  "c": "sujeto",
+  "n": "A2"
+ },
+ {
+  "m": "I don't mind to iron, but I hate cleaning the oven.",
+  "b": "I don't mind ironing, but I hate cleaning the oven.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "I go to home by bus and then I cook for my son.",
+  "b": "I go home by bus and then I cook for my son.",
+  "c": "preposiciones",
+  "n": "A2"
+ },
+ {
+  "m": "My son wants to study at the university, so I am saving all the money that I can.",
+  "b": "My son wants to study at university, so I am saving all the money that I can.",
+  "c": "articulos",
+  "n": "B1"
+ },
+ {
+  "m": "I wash the dishs and then I clean the floor.",
+  "b": "I wash the dishes and then I clean the floor.",
+  "c": "plurales",
+  "n": "A2"
+ },
+ {
+  "m": "I am living in Spain for twelve years, but I am originally from a small town in Peru.",
+  "b": "I have been living in Spain for twelve years, but I am originally from a small town in Peru.",
+  "c": "tiempos",
+  "n": "B1"
+ },
+ {
+  "m": "I clean the windows of the livingroom every two weeks.",
+  "b": "I clean the windows of the living room every two weeks.",
+  "c": "ortografia",
+  "n": "A2"
+ },
+ {
+  "m": "Each of my players have to run for twenty minutes before training.",
+  "b": "Each of my players has to run for twenty minutes before training.",
+  "c": "concordancia",
+  "n": "B1"
+ },
+ {
+  "m": "We won to the best team in the league, and the parents were shouting with happiness.",
+  "b": "We beat the best team in the league, and the parents were shouting with happiness.",
+  "c": "vocabulario",
+  "n": "B1"
+ },
+ {
+  "m": "You must practise more if you want improving your shot.",
+  "b": "You must practise more if you want to improve your shot.",
+  "c": "verbos",
+  "n": "B1"
+ },
+ {
+  "m": "The referee didn't saw the foul, so we lost the match in the last minute.",
+  "b": "The referee didn't see the foul, so we lost the match in the last minute.",
+  "c": "pasado",
+  "n": "B1"
+ },
+ {
+  "m": "The boys are very excited for the tournament, especially because it is in another city.",
+  "b": "The boys are very excited about the tournament, especially because it is in another city.",
+  "c": "preposiciones",
+  "n": "B1"
+ },
+ {
+  "m": "My team is more young than the others.",
+  "b": "My team is younger than the others.",
+  "c": "comparar",
+  "n": "A2"
+ },
+ {
+  "m": "If our goalkeeper wouldn't have been injured, we would have reached the final.",
+  "b": "If our goalkeeper hadn't been injured, we would have reached the final.",
+  "c": "condicional",
+  "n": "B2"
+ },
+ {
+  "m": "I like the sport because it teaches the children to work together.",
+  "b": "I like sport because it teaches children to work together.",
+  "c": "articulos",
+  "n": "A2"
+ },
+ {
+  "m": "The father of one boy asked me why was his son not playing, and he was very rude.",
+  "b": "The father of one boy asked me why his son was not playing, and he was very rude.",
+  "c": "orden",
+  "n": "B1"
+ },
+ {
+  "m": "When rains, we train inside the gym.",
+  "b": "When it rains, we train inside the gym.",
+  "c": "sujeto",
+  "n": "A2"
+ }
+]
