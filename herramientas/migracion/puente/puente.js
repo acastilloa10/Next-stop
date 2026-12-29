@@ -1,7 +1,7 @@
 // Puente: ofrece en el navegador las mismas funciones que Scriptable daba a las páginas (nsSave, nsOpen, nsVoz…).
 // Así las páginas de inglés y matemáticas funcionan sin tocarlas mientras se migran por partes.
 (() => {
-  const VOCES = "ns-voces-1", MAX = 14, fallos = window.nsErr = [];
+  const VOCES = "ns-voces-1", MAX = 14, ANTES = 6, fallos = window.nsErr = [];
   const pide = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) });
 
   // ---- Partidas: IndexedDB. «partida» tiene la de ahora; «copia», una por día y asignatura
@@ -11,21 +11,29 @@
   const vale = t => { try { const o = JSON.parse(t); return o && typeof o === "object" && !Array.isArray(o) } catch { return false } };
   const dia = () => new Date().toLocaleDateString("sv");
   // La partida anterior pasa a la copia en la misma transacción: o se guardan las dos cosas o ninguna
-  async function guarda(k, texto, motivo) {
-    if (!vale(texto)) throw Error("La partida no es válida");
+  // `nuevas` es { en: texto, ma: texto }: las dos asignaturas entran en la misma transacción. Un texto vacío quita la partida.
+  // Con `motivo` guarda siempre copia de lo que había, también si no había nada (""), y devuelve cómo se llama cada copia
+  async function guarda(nuevas, motivo) {
+    const K = Object.keys(nuevas), copias = {};
+    for (const k of K) if (!(motivo && nuevas[k] === "") && !vale(nuevas[k])) throw Error("La partida no es válida");
     const t = (await base()).transaction(["partida", "copia"], "readwrite"), P = t.objectStore("partida"), C = t.objectStore("copia");
     const fin = new Promise((ok, no) => { t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error || Error("No se ha podido guardar")) });
-    const antes = await pide(P.get(k)), id = `${k}|${motivo || dia()}`;
-    if (antes && antes !== texto && (motivo || !(await pide(C.getKey(id))))) C.put(antes, id);
-    const viejas = (await pide(C.getAllKeys())).filter(x => x.startsWith(k + "|") && /^..\|\d{4}-/.test(x)).sort().slice(0, -MAX);
-    viejas.forEach(x => C.delete(x));
-    P.put(texto, k); return fin;
+    try { for (const k of K) {
+      const antes = await pide(P.get(k)) || "", id = `${k}|${motivo || dia()}`;
+      if (antes !== nuevas[k] && (motivo || antes && !(await pide(C.getKey(id))))) { C.put(antes, id); if (motivo) copias[k] = id }
+      const todas = (await pide(C.getAllKeys())).filter(x => x.startsWith(k + "|")), hora = x => x.slice(-24);
+      todas.filter(x => /^..\|\d{4}-/.test(x)).sort().slice(0, -MAX).forEach(x => C.delete(x));
+      todas.filter(x => /^..\|antes de /.test(x)).sort((x, y) => hora(x) < hora(y) ? -1 : 1).slice(0, -ANTES).forEach(x => C.delete(x));
+      if (nuevas[k]) P.put(nuevas[k], k); else P.delete(k);
+    } } catch (e) { fin.catch(() => {}); try { t.abort() } catch {} throw e }   // sin esto quedaría guardada solo una asignatura
+    await fin; return copias;
   }
   const partida = { en: null, ma: null }, cola = {};
-  let ultimo = Promise.resolve();
-  const apunta = k => { if (cola[k]) return; cola[k] = 1; ultimo = ultimo.then(() => { cola[k] = 0; return guarda(k, partida[k]) }).catch(e => fallos.push("guardar " + k + ": " + e)) };
+  let ultimo = Promise.resolve(), quieta = 0;   // 1: tras traer una partida, la página que se acaba de cerrar ya no puede pisarla. 2: hay un cambio grande a medias
+  let tarde = {};                                   // lo que llega con un cambio a medias: se descarta si sale bien y se guarda si falla
+  const apunta = k => { if (cola[k]) return; cola[k] = 1; ultimo = ultimo.then(() => { cola[k] = 0; return partida[k] && guarda({ [k]: partida[k] }) }).catch(e => fallos.push("guardar " + k + ": " + e)) };
   window.nsSave = {};
-  for (const k of ["en", "ma"]) Object.defineProperty(window.nsSave, k, { enumerable: true, get: () => partida[k], set: v => { if (typeof v === "string" && v && v !== partida[k]) { partida[k] = v; apunta(k) } } });
+  for (const k of ["en", "ma"]) Object.defineProperty(window.nsSave, k, { enumerable: true, get: () => partida[k], set: v => { if (typeof v !== "string" || !v || v === partida[k]) return; if (quieta) { if (quieta === 2) tarde[k] = v; return } partida[k] = v; apunta(k) } });
   window.nsState = () => JSON.stringify(window.nsSave);
 
   // ---- Traer partidas: acepta los archivos de Scriptable y el código NS1. No sustituye: une con lo que haya
@@ -56,13 +64,56 @@
     } catch { throw Error("El archivo está dañado o incompleto") }
     const k = asignatura(o); if (!k) throw Error("No es una partida de Next Stop"); revisa(k, o); return { k, o };
   }
-  async function trae(texto) {
-    const { k, o } = lectura(texto), A = nsPartidas[k]; await ultimo;
-    const hay = partida[k] && JSON.parse(partida[k]), nueva = JSON.stringify(hay ? A.merge({ ...A.blank(), ...hay }, o) : { ...A.blank(), ...o });
-    await guarda(k, nueva, "antes de traer " + new Date().toISOString()); partida[k] = nueva;
-    try { localStorage.setItem(k === "en" ? "nextstop" : "nsmates", nueva) } catch {}
-    return k;
+  const clon = o => JSON.parse(JSON.stringify(o)), llena = o => !!o && !!(o.lvl || o.xp || Object.keys(o.g || {}).length);
+  const une = (k, a, b) => { const A = nsPartidas[k]; b = clon(b); return a ? A.merge({ ...A.blank(), ...clon(a) }, b) : { ...A.blank(), ...(A.up ? A.up(b) : b) } };
+  const resume = o => o && { lvl: o.lvl || "", xp: o.xp || 0, lecciones: Object.values(o.g || {}).filter(x => x.st >= 3).length, dias: Object.values(o.days || {}).filter(Boolean).length, ep: o.ep || 0 };
+  // Lee varios textos sin guardar nada. Devuelve, por asignatura, lo de aquí, lo que se trae y cómo quedará, y los que no valen con su motivo
+  function prepara(textos) {
+    const malos = [], L = { en: [], ma: [] }, planes = [];
+    for (const { nombre, texto, error } of textos) try { if (error) throw Error(error); const { k, o } = lectura(texto); L[k].push(o) } catch (e) { malos.push({ nombre, motivo: e.message }) }
+    for (const k of ["en", "ma"]) if (L[k].length) {
+      const trae = L[k].reduce((a, b) => une(k, a, b), null), hay = partida[k] ? JSON.parse(partida[k]) : null, queda = une(k, hay, trae), eps = L[k].map(o => o.ep || 0);
+      planes.push({ k, trae, aqui: resume(hay), viene: resume(trae), queda: resume(queda), ep: llena(hay) ? Math.sign((trae.ep || 0) - (hay.ep || 0)) : 0, epArchivos: new Set(eps).size > 1, antes: partida[k] });
+    }
+    return { planes, malos };
   }
+  // Mismos datos, sin mirar el orden de las claves ni las listas vacías que añade la unión
+  const limpia = v => { if (!v || typeof v !== "object") return v; if (Array.isArray(v)) return v.length ? v.map(x => limpia(x) ?? null) : undefined; const o = {}; for (const k of Object.keys(v).sort()) { const x = limpia(v[k]); if (x !== undefined) o[k] = x } return Object.keys(o).length ? o : undefined };
+  const igual = (a, b) => JSON.stringify(limpia(a)) === JSON.stringify(limpia(b));
+  const LOCAL = { en: "nextstop", ma: "nsmates" };
+  // Un cambio grande va solo: espera a que acaben los guardados pendientes, congela la partida y comprueba que sigue siendo
+  // la que se enseñó en el resumen (`antes`). Si no lo es, no guarda nada y lo dice (`cambio`) para volver a preguntar
+  let fila = Promise.resolve();
+  const aparte = (...a) => { const p = fila.then(() => aSolas(...a)); fila = p.catch(() => {}); return p };
+  async function aSolas(antes, motivo, calcula) {
+    for (let u; u !== ultimo;) { u = ultimo; await u }
+    const estaba = quieta; quieta = estaba || 2; tarde = {};
+    try {
+      for (const k in antes) if (antes[k] !== partida[k]) throw Object.assign(Error("Tu progreso ha cambiado mientras mirabas el resumen"), { cambio: true });
+      const nuevas = await calcula(); if (!Object.keys(nuevas).length) { suelta(estaba); return {} }
+      const copias = await guarda(nuevas, `${motivo} ${new Date().toISOString()}`);
+      for (const k in nuevas) partida[k] = nuevas[k] || null;
+      for (const k in nuevas) local(k);
+      for (const k in nuevas) delete tarde[k];                        // la otra asignatura no ha cambiado: lo suyo sí se guarda
+      for (const k in tarde) { partida[k] = tarde[k]; apunta(k) } tarde = {}; quieta = 1;
+      return copias;
+    } catch (e) { suelta(estaba); throw e }
+  }
+  const suelta = estaba => { quieta = estaba; const T = tarde; tarde = {}; for (const k in T) window.nsSave[k] = T[k] };
+  const local = k => { try { partida[k] ? localStorage.setItem(LOCAL[k], partida[k]) : localStorage.removeItem(LOCAL[k]) } catch { try { localStorage.removeItem(LOCAL[k]) } catch {} } };
+  const acepta = planes => aparte(Object.fromEntries(planes.map(p => [p.k, p.antes])), "antes de traer", () => { const nuevas = {};
+    for (const { k, trae } of planes) { const hay = partida[k] ? JSON.parse(partida[k]) : null, o = une(k, hay, trae); if (!hay || !igual(hay, o)) nuevas[k] = JSON.stringify(o) }
+    return nuevas });
+  // Sin pantalla no hay a quien preguntar: si la partida cambia a mitad, se vuelve a unir con la nueva
+  async function trae(texto) { for (let i = 0; ; i++) { const { planes, malos } = prepara([{ texto }]); if (malos.length) throw Error(malos[0].motivo); try { await acepta(planes); return planes[0].k } catch (e) { if (!e.cambio || i > 4) throw e } } }
+  // Copias que se pueden recuperar, la más nueva primero
+  async function copias() {
+    const C = (await base()).transaction("copia").objectStore("copia"), [K, V] = await Promise.all([pide(C.getAllKeys()), pide(C.getAll())]);
+    return K.map((id, i) => { const m = /^(en|ma)\|(antes de \w+ )?(.+)$/.exec(id); try { return m && { id, k: m[1], motivo: (m[2] || "").trim(), cuando: m[3], hay: V[i] ? resume(JSON.parse(V[i])) : null } } catch { return null } }).filter(Boolean).sort((a, b) => a.cuando < b.cuando ? 1 : -1);
+  }
+  const vuelve = (ids, antes = {}) => aparte(antes, "antes de volver", async () => { const nuevas = {};
+    for (const id of ids) { const t = await lee("copia", id); if (typeof t !== "string") throw Error("Esa copia ya no está"); nuevas[id.slice(0, 2)] = t }
+    return nuevas });
 
   // ---- Voces: archivos binarios en caché. Se lee solo el trozo de cada frase
   let indice, bajando; const trozos = {};
@@ -105,14 +156,16 @@
   let letras = [];
   window.nsOpen = async id => {
     const h = await pagina(id);
+    if (id !== "hub") quieta = 0;
     window.nsStopEnglish?.(); window.nsStopEnglish = null; window.nsPinta = null;
     oyentes.forEach(([t, n, f, o]) => t.removeEventListener(n, f, o)); oyentes = [];
     try { history.replaceState(null, "", location.pathname) } catch {}
     document.open(); document.write(h); document.close();
     letras.forEach(f => document.fonts.add(f)); scrollTo(0, 0);
+    if (id === "hub") window.nsProgreso?.();
   };
 
-  window.nsPuente = { trae, baja, espera: () => ultimo, lee, exporta: k => partida[k], voces };
+  window.nsPuente = { trae, prepara, acepta, copias, vuelve, resumen: k => resume(partida[k] ? JSON.parse(partida[k]) : null), baja, espera: () => ultimo, lee, exporta: k => partida[k], voces };
   (async () => {
     if (!(window.CSS && CSS.supports("color", "light-dark(#000,#fff)"))) throw Error("Hace falta iOS 17.5 o posterior");
     for (const k of ["en", "ma"]) partida[k] = (await lee("partida", k)) || null;
