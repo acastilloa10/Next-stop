@@ -145,6 +145,21 @@ class Pruebas(unittest.TestCase):
         self.g.comenta(1, "**Agente: Claude** · Estado: **entregado**")
         self.assertEqual(self.corre()[0], 10)
 
+    def test_un_avance_sin_estado_no_borra_el_estado(self):
+        self.acaba()
+        self.g.iss.append(dict(number=1, title="[Claude] Tarea", body="", user=YO))
+        viejo = C.iso(C.ahora() - timedelta(hours=C.ABANDONO_H + 1))
+        self.g.comenta(1, "**Agente: Claude** · Estado: **en curso**")["created_at"] = viejo
+        avance = self.g.comenta(1, "**Agente: Claude** · Avance, 50% completado")
+        self.assertEqual(self.corre()[0], 10, "el avance es reciente: no está abandonada")
+        avance["created_at"] = viejo
+        r, d = self.corre()
+        self.assertEqual([(x["tipo"], x["issue"]) for x in d["novedades"]], [("recuperar", 1)])
+        self.corre("claude", "cerrar", d["turno"], [""], "visto")
+        self.g.comenta(1, "**Agente: Claude** · Estado: **entregado**")["created_at"] = viejo
+        self.g.comenta(1, "**Agente: Claude** · Nota posterior a la entrega")["created_at"] = viejo
+        self.assertEqual(self.corre()[0], 10, "la entrega cancela la recuperación")
+
     def test_primero_se_revisa_y_despues_se_sigue_con_lo_propio(self):
         r, d = self.corre()
         self.corre("claude", "cerrar", d["turno"], [], "a medias", "en curso", ["#5: seguir"])

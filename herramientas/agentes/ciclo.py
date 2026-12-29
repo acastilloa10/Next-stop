@@ -109,19 +109,21 @@ class Ciclo:
             if n == self.n:
                 continue
             coms = self.gh.lista(f"issues/{n}/comments") if i["comments"] else []
-            mios, ultimo = False, None
+            mios, ultimo, estado = False, None, ""
             for c in coms:
                 if c["user"]["login"] not in CUENTAS:
                     ajenos += 1
                     continue
                 if autor(c["body"]) == self.a:
-                    mios, ultimo = True, c
+                    mios, ultimo = True, c          # la inactividad cuenta desde el último avance…
+                    m = re.search(r"estado:\W*(en curso|entregad[oa])", c["body"], re.I)
+                    estado = m.group(1).lower() if m else estado      # …y vale el último estado escrito
                 elif f"c:{c['id']}" not in hechas:
                     nuevo.append({"tipo": "comentario", "clave": f"c:{c['id']}", "en": n, "de": autor(c["body"]) or "propietario o sin firmar",
                                   "fecha": c["created_at"], "texto": c["body"][:1500]})
             if "pull_request" not in i and i["title"].lower().startswith(f"[{self.a}]") and not mios and i["user"]["login"] in CUENTAS:
                 nuevo.append({"tipo": "tarea", "clave": f"tarea:{n}", "issue": n, "titulo": i["title"], "texto": (i["body"] or "")[:1500]})
-            elif ultimo and "pull_request" not in i and re.search(r"estado:\W*en curso", ultimo["body"], re.I) \
+            elif estado == "en curso" and "pull_request" not in i \
                     and ultimo["created_at"] < iso(ahora() - timedelta(hours=ABANDONO_H)) and not any(f"#{n}:" in x for x in e.get("sigue", [])):
                 nuevo.append({"tipo": "recuperar", "clave": "", "issue": n, "titulo": i["title"], "desde": ultimo["created_at"], "texto": ultimo["body"][:1500]})
         for rama in ("main", INTEGRACION):

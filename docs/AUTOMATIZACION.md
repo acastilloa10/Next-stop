@@ -23,7 +23,7 @@ Estado a 29-12-2026. Responde a la petición del propietario: que Claude y ChatG
 2. Sigue con su propio trabajo pendiente, **aunque no haya novedades**: lo anotado en `--sigue`, lo que quedó «en curso» sin noticias durante 2 horas (`recuperar`) y las tareas sin reclamar.
 3. Sube lo avanzado a su rama y anota qué falta. Las esperas y los bloqueos no se anotan en `--sigue`, porque lo despertarían sin nada que hacer: se escriben en el resumen o en el issue.
 
-Una tarea reclamada lleva «Estado: **en curso**» en el último comentario del agente, y «Estado: **entregado**» al abrir su pull request.
+Una tarea reclamada lleva «Estado: **en curso**» en un comentario del agente, y «Estado: **entregado**» al abrir su pull request. Vale el último estado escrito, y las 2 horas cuentan desde el último comentario del agente.
 
 ## Cómo cumple las condiciones
 
@@ -67,4 +67,4 @@ Para que Claude reconozca su trabajo, las ramas deben llamarse `chatgpt/…`, y 
 
 ## Pruebas
 
-`python3 -m unittest herramientas/agentes/test_ciclo.py`: 14 pruebas con un GitHub simulado, sin red.
+`python3 -m unittest herramientas/agentes/test_ciclo.py`: 15 pruebas con un GitHub simulado, sin red.
