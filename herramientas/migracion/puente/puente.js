@@ -37,7 +37,7 @@
   let ultimo = Promise.resolve(), quieta = 0;   // 1: tras traer una partida, la página que se acaba de cerrar ya no puede pisarla. 2: hay un cambio grande a medias
   let tarde = {};                                   // lo que llega con un cambio a medias: se descarta si sale bien y se guarda si falla
   // Lo que no se puede guardar queda también en sessionStorage, que tiene su propio espacio y aguanta una recarga. Al abrir se suma a la partida
-  const SIN = "ns-sin-", aparta = k => { sin.add(k); try { sessionStorage.setItem(SIN + k, partida[k]) } catch {} }, hecho = k => { sin.delete(k); try { sessionStorage.removeItem(SIN + k) } catch {} };
+  const SIN = "ns-sin-", aparta = k => { sin.add(k); try { sessionStorage.setItem(SIN + k, partida[k]) } catch {} }, hecho = k => { sin.delete(k); try { sessionStorage.removeItem(SIN + k) } catch {} acusa() };
   const deOtra = () => Object.assign(Error("Next Stop está abierto en otra ventana"), { ajena: true });
   const apunta = k => { if (cola[k]) return; cola[k] = 1; ultimo = ultimo.then(() => { cola[k] = 0; if (ajena) throw deOtra(); return partida[k] && guarda({ [k]: partida[k] }) }).then(() => { hecho(k); avisaSin() }, e => { aparta(k); if (e?.ajena) return cede(); fallos.push("guardar " + k + ": " + e); avisaSin() }) };
   window.nsSave = {};
@@ -48,25 +48,31 @@
   // Manda la última que se abre. Su nombre queda en la base y `guarda` lo mira en la misma transacción: la anterior ya no puede escribir
   // aunque no se haya enterado. Por el canal, la anterior se entera, pasa lo que tuviera sin guardar y pone el cartel
   const YO = Date.now().toString(36) + Math.random().toString(36).slice(2), canal = window.BroadcastChannel ? new BroadcastChannel("nextstop") : null;
-  let ajena = false, mando = false, leida = null, llega = null;
+  let ajena = false, mando = false, leida = null, llega = null, debe = [];
   if (canal) canal.onmessage = async ({ data: m }) => {
     if (m?.lista === YO) { if (llega) llega(m);
-      // Ya se había abierto con la partida antigua: se vuelve a abrir, y al hacerlo la otra le pasa lo pendiente otra vez
-      else if (Object.keys(m.sin).length) { await fila; for (let u; u !== ultimo;) { u = ultimo; await u } location.reload() } }
+      // Ya se había abierto con la partida antigua: se queda con lo recibido, sin contar con que la otra siga ahí, y se vuelve a abrir
+      else { await fila; await calma(); if (ajena) return; if (suma(m.sin, m.de)) { quieta = 1; await calma(); location.reload() } else acusa() } }
     if (m?.tengo?.includes(YO)) { for (const k of [...sin]) hecho(k); cede() }                       // lo pendiente ya está en la otra
-    if (m?.manda && m.manda !== YO) { await fila; for (let u; u !== ultimo;) { u = ultimo; await u } ajena = true; canal.postMessage({ lista: m.manda, de: YO, sin: Object.fromEntries([...sin].map(k => [k, partida[k]])) }); cede() }
+    if (m?.manda && m.manda !== YO) { await fila; await calma(); ajena = true; canal.postMessage({ lista: m.manda, de: YO, sin: Object.fromEntries([...sin].map(k => [k, partida[k]])) }); cede() }
   };
+  const calma = async () => { for (let u; u !== ultimo;) { u = ultimo; await u } };
+  // Suma lo que otra ventana no pudo guardar y dice si ha cambiado algo. `debe` son las ventanas que esperan la confirmación:
+  // borran su respaldo al recibirla, así que solo se manda cuando ya no queda nada por guardar
+  const suma = (s, de) => { let cambia = false, bien = true;
+    for (const k in s) try { const hay = partida[k] ? JSON.parse(partida[k]) : null, o = une(k, hay, JSON.parse(s[k])); if (hay && igual(hay, o)) { if (!sin.has(k) && !cola[k]) hecho(k); continue } partida[k] = JSON.stringify(o); aparta(k); apunta(k); cambia = true } catch (e) { bien = false; fallos.push("sumar lo pendiente: " + e) }
+    if (de && bien) debe.push(de); return cambia };
+  const acusa = () => { if (debe.length && !sin.size) { canal.postMessage({ tengo: debe }); debe = [] } };
   // Toma el mando y lee la partida. Si no se puede escribir, la app se abre igual, avisa y lo vuelve a intentar con cada guardado;
   // la otra ventana, si la hay, no se entera y sigue mandando
   async function empieza() {
-    let otras = 0; const suman = [], de = []; try { otras = (await navigator.locks.query()).held.filter(l => l.name === "ns-ventana").length; navigator.locks.request("ns-ventana", { mode: "shared" }, () => new Promise(() => {})) } catch {}
-    const fin = new Promise(ok => { llega = m => { suman.push(m.sin); de.push(m.de); if (de.length >= otras) ok() } });
+    let otras = 0; const suman = []; try { otras = (await navigator.locks.query()).held.filter(l => l.name === "ns-ventana").length; navigator.locks.request("ns-ventana", { mode: "shared" }, () => new Promise(() => {})) } catch {}
+    const fin = new Promise(ok => { llega = m => { suman.push(m); if (suman.length >= otras) ok() } });
     try { await guarda({}); if (canal && otras) await Promise.race([fin, new Promise(ok => setTimeout(ok, 700))]) } catch (e) { fallos.push("tomar el mando: " + e) }   // una ventana dormida no contesta: no se la espera más
     llega = null; const P = (await base()).transaction("partida").objectStore("partida"), [v, en, ma] = await Promise.all(["ventana", "en", "ma"].map(k => pide(P.get(k))));
     if (!mando) leida = { ventana: v, en, ma }; partida.en = en || null; partida.ma = ma || null;
     const mio = {}; for (const k of ["en", "ma"]) try { const t = sessionStorage.getItem(SIN + k); if (t) mio[k] = t } catch {}
-    for (const s of [mio, ...suman]) for (const k in s) try { const hay = partida[k] ? JSON.parse(partida[k]) : null, o = une(k, hay, JSON.parse(s[k])); if (hay && igual(hay, o)) { if (!sin.has(k) && !cola[k]) hecho(k); continue } partida[k] = JSON.stringify(o); aparta(k); apunta(k) } catch (e) { fallos.push("sumar lo pendiente: " + e) }
-    if (de.length) canal.postMessage({ tengo: de });
+    suma(mio); for (const m of suman) suma(m.sin, m.de); acusa();
   }
   const BOTON = "font:700 18px/1.2 Gabarito,system-ui,sans-serif;min-height:54px;padding:13px 22px;border:0;border-radius:18px;background:#ffb81c;color:#17202e;box-shadow:0 5px 0 #b98500;cursor:pointer;touch-action:manipulation";
   function cede() {
@@ -229,6 +235,8 @@
   const busca = async () => { let e = 0; try { const r = await navigator.serviceWorker?.getRegistration(); if (r) { await r.update(); if (r.installing || r.waiting) e = window.nsV + 1 } } catch { e = -1 } window.nsEst = e; window.nsPinta?.() };
 
   // Una versión nueva se instala entera al lado de la que se usa y solo entra al abrir la app, antes de cargar nada: nunca se mezclan archivos de dos versiones
+  // Si otra ventana estrena versión, esta sigue con su código antiguo: al cambiar de página se vuelve a abrir, para no mezclar las dos
+  let vieja = false; if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { vieja = true });
   async function estrena() {
     const r = await navigator.serviceWorker?.getRegistration().catch(() => null); if (!r?.waiting || !navigator.serviceWorker.controller) return false;
     const cambia = new Promise(ok => { navigator.serviceWorker.oncontrollerchange = () => ok(true); setTimeout(() => ok(false), 4000) }); r.waiting.postMessage("entra"); return cambia;
@@ -242,6 +250,7 @@
   const cabecera = [...document.head.querySelectorAll("link,meta[name^=apple-]")].map(x => x.outerHTML).join("");
   let letras = [];
   window.nsOpen = async id => {
+    if (vieja && !ajena) { await calma(); return location.reload() }
     const h = await pagina(id); if (ajena) return;
     if (id !== "hub") quieta = 0;
     window.nsStopEnglish?.(); window.nsStopEnglish = null; window.nsPinta = null;
