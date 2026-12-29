@@ -1,13 +1,22 @@
-# Auditoría pedagógica V29 — evidencia inicial
-Fuente: main, NextStop.js, blob 7db89e28eaf386323bbd24e3fd3c62123673c828. 10.253 líneas, 1.680.143 caracteres.
-Se extrajo DATA mediante JSON del array, base64 y decodificador LZMA equivalente al incluido en el script. Cabecera: 1.106.409 bytes comprimidos, 3.682.144 bytes descomprimidos. JSON resultante: en y ma. Se inspeccionaron declaraciones del HTML inglés; no se ejecutó la aplicación. La visualización inicial de bytes no interpretó UTF-8 correctamente, por lo que no se evalúa ortografía del corpus en esta pasada.
-## Hallazgos comprobados
-- Línea 343 del HTML extraído: const LV = ["A1","A2","B1","B2","C1"], UNITS = [], UNIT = {}; C2 no figura en esta lista de niveles. No implica ausencia absoluta de contenido avanzado, pero sí una brecha explícita de estructura.
-- course (347), TEST (385), DECKS (413), VERBS (1035), TEXTS (1037), HIST (1051), PISTAS_T (1649), PAGINAS (2058), PAGINAS1 (2645), TEMAS (3322), CONECT (3844), LIBRES (4052), TEORIA (4714), NOVELA (5844), DICC (7066): componentes de contenido identificados, sin recuento ni validación todavía.
-- norm, forms, same, near (368–382): normalización, variantes y comparación; GRAM (7074+) contiene reglas lingüísticas, léxico y heurísticas. No se puede inferir precisión semántica a partir de su existencia.
-- Persistencia de progreso en NextStop-partida.json y copia; debe conservarse durante migración.
+# Auditoría pedagógica V29 — inventario parcial revisado
+Fuente: NextStop.js, blob 7db89e28eaf386323bbd24e3fd3c62123673c828. 10.253 líneas, 1.680.143 caracteres.
+Extracción: unir DATA, Base64, leer z,n como <II, lzma.decompress(d[8:8+z]), verificar n, JSON UTF-8, campo en. Cabecera 1.106.409 / 3.682.144 bytes. Contar cabeceras @ y filas de ejercicios tras # entre const LIB=[] y const DX. Excluye dictados y bloques externos.
+## Inventario
+| Nivel | Unidades LIB | Ejercicios LIB | Dictados generados | Total motor |
+|---|---:|---:|---:|---:|
+| A1 |20|303|35|338|
+| A2 |17|255|30|285|
+| B1 |14|210|23|233|
+| B2 |15|225|24|249|
+| C1 |8|120|16|136|
+| Total |74|1113|128|1241|
+
+A0 (etiqueta interna, no certificación MCER): ZERO, 12 unidades, 81 palabras y 27 frases, fuera de LIB. C2: sin curso ni examen C2; deck27 contiene 5 frases de muestra en juegos, juego de palabras reutiliza C1. No contar claves como a1-6:C2 como nivel. course es función sin uso; el bucle de línea 13831 construye UNITS.
+## Evidencia y revisión independiente
+Recuento ChatGPT: [issue #2](https://github.com/acastilloa10/Next-stop/issues/2#issuecomment-8176819921). [Revisión Claude](https://github.com/acastilloa10/Next-stop/issues/2#issuecomment-8176871553) sobre 42f498cf92241da49b4796830cbd777f14427466: informa ejecución Python y Chromium sin red, mismo recuento, 1241 claves distintas, 74 IDs distintos, sin enunciados/respuestas/explicaciones vacíos, opciones repetidas ni duplicados exactos, huecos concordantes y portada sin errores JS. Son resultados reportados por Claude, no reejecutados por ChatGPT en esta revisión.
+## Pendientes
+TEST, EXAMS, DECKS, VERBS, TEXTS, HIST, PISTAS_T, PAGINAS, PAGINAS1, TEMAS, CONECT, LIBRES, TEORIA, NOVELA, DICC: inventariar sin sumar duplicados. norm, forms, same, near y GRAM son heurísticas, no evidencia de precisión semántica. Conservar progreso NextStop-partida.json y copia.
 ## Criterios de aceptación propuestos
-Cada actividad debe declarar ID estable, nivel, descriptor MCER, competencia, objetivo, estímulo, respuesta/rúbrica, explicación, fuente/licencia y versión. Separar práctica de evaluación inédita. Medir recepción, producción, interacción y mediación por separado. C2 exige diseño y validación específica, no solo etiqueta.
-Corrector: corpus independiente con variantes válidas, errores de significado, gramática, registro y ambigüedad; medir falsos rechazos y falsas aceptaciones por nivel. Permitir resultado incierto. Evaluación oral requiere evidencia real y rúbricas, no solo transcripción.
-## Próximos pasos
-Extraer HTML con UTF-8 correcto de forma reproducible, inventariar unidades y actividades por nivel, revisar muestras estratificadas y probar corrector con banco independiente. Pendientes: recuentos, ejecución, revisión experta y validación iPhone. No se declara auditoría completa ni nivel acreditado.
+Cada actividad: ID estable, nivel, descriptor MCER, competencia, objetivo, estímulo, respuesta/rúbrica, explicación, fuente/licencia y versión. Separar práctica de evaluación inédita. Medir recepción, producción, interacción y mediación por separado. C2 exige diseño y validación específica.
+Corrector: corpus independiente con variantes válidas, errores de significado, gramática, registro y ambigüedad; medir falsos rechazos y falsas aceptaciones por nivel; permitir incertidumbre. Evaluación oral requiere evidencia real y rúbricas, no solo transcripción.
+No se declara auditoría completa: faltan revisión lingüística, mapeo de descriptores, bloques complementarios, paquete ma, corrector, Scriptable y iPhone real.
