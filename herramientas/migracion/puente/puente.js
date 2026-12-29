@@ -73,8 +73,8 @@
     for (const [id, b] of L) { let a = document.getElementById(id);
       if (!a) { a = document.createElement("div"); a.id = id; a.setAttribute("role", b.urge ? "alert" : "status"); z.append(a) }
       if (a.b === b) continue; a.b = b; a.style.cssText = `padding:12px 20px 14px;font:400 17px/1.35 Gabarito,system-ui,sans-serif;${b.urge ? "background:#ffb81c;color:#17202e" : "background:#2a3052;color:#fff"}`;
-      a.innerHTML = `<b style="display:block;font-size:18px"></b><span></span>${b.parte === undefined ? "" : `<div aria-hidden="true" style="height:8px;margin-top:10px;border-radius:4px;background:#12162e;overflow:hidden"><div style="height:100%;width:${Math.round(b.parte * 100)}%;background:#ffb81c"></div></div>`}${b.boton ? `<button type="button" style="${BOTON};display:block;margin-top:10px;min-height:44px;padding:9px 18px;box-shadow:none;${b.urge ? "background:#12162e;color:#fff" : ""}"></button>` : ""}`;
-      a.querySelector("b").textContent = b.titulo; a.querySelector("span").textContent = b.texto || ""; const t = a.querySelector("button"); if (t) { t.textContent = b.boton; t.onclick = b.toca } }
+      a.innerHTML = `<b style="display:block;font-size:18px"></b><span></span>${b.parte === undefined ? "" : `<div aria-hidden="true" style="height:8px;margin-top:10px;border-radius:4px;background:#12162e;overflow:hidden"><div style="height:100%;width:${Math.round(b.parte * 100)}%;background:#ffb81c"></div></div>`}<div style="display:flex;gap:10px;margin-top:10px">${[b.boton, b.boton !== "Cerrar" && "Ocultar"].filter(Boolean).map((t, i) => `<button type="button" ${t === "Ocultar" ? "data-oculta" : "data-toca"} style="${BOTON};min-height:44px;padding:9px 18px;box-shadow:none;${t === "Ocultar" ? "background:none;color:inherit;border:2px solid" : b.urge ? "background:#12162e;color:#fff" : ""}">${t}</button>`).join("")}</div>`;
+      a.querySelector("b").textContent = b.titulo; a.querySelector("span").textContent = b.texto || ""; const t = a.querySelector("[data-toca]"), o = a.querySelector("[data-oculta]"); if (t) t.onclick = b.toca; if (o) o.onclick = () => { barra(id); b.oculta?.() } }
   }
 
   // ---- Traer partidas: acepta los archivos de Scriptable y el código NS1. No sustituye: une con lo que haya
@@ -182,11 +182,11 @@
   // Lo mismo, contando en pantalla cómo va
   const mega = b => Math.ceil(b / 1e6) + " MB";
   async function ponVoces() {
-    if (bajando) return; const di = (titulo, texto, m) => barra("nsvoces", { titulo, texto, ...m }), cierra = { boton: "Cerrar", toca: () => barra("nsvoces") }, otra = { boton: "Reintentar", toca: ponVoces };
-    di("Bajando las voces", "Puedes seguir practicando. No cierres la app.", { parte: 0 });
+    if (bajando) return; let calla = false; const oculta = () => { calla = true }, di = (titulo, texto, m) => calla && m.parte !== undefined || barra("nsvoces", { titulo, texto, ...m }), cierra = { boton: "Cerrar", toca: () => barra("nsvoces") }, otra = { boton: "Reintentar", toca: ponVoces };
+    di("Bajando las voces", "Puedes seguir practicando. No cierres la app.", { parte: 0, oculta });
     setTimeout(() => document.getElementById("toast")?.setAttribute("hidden", ""));   // la página da aquí las instrucciones de Scriptable, que no valen
     try {
-      await baja((n, de) => di("Bajando las voces", `${n} de ${de}. Puedes seguir practicando. No cierres la app.`, { parte: n / de }));
+      await baja((n, de) => di("Bajando las voces", `${n} de ${de}. Puedes seguir practicando. No cierres la app.`, { parte: n / de, oculta }));
       const b = document.querySelector("[data-act=voz]"); if (b) { b.disabled = true; b.className = "alt"; b.textContent = "Voz natural: puesta" }
       di("Voces puestas", "Ya suenan también sin conexión.", cierra);
     } catch (e) {
