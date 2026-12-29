@@ -20,7 +20,7 @@ test('estilo sin penalización', async () =>
   assert.equal((await probar('X', {}, {...trabajo, mejoras:[['X','Y']]})).estado,'mejorable'))
 test('asesor simulado no cambia la nota', async () => {
   const r = await probar('X',{asesorLocal: async () => 'Correcto'})
-  assert.equal(r.sugerencia,'Correcto')
+  assert.equal(r.sugerencia,undefined)
   assert.equal(r.puntua,false)
 })
 test('fallo de ambos motores', async () => {
@@ -30,5 +30,24 @@ test('fallo de ambos motores', async () => {
 test('timeout conserva indicios', async () => {
   const r = await probar('X',{reglas:()=>({fallos:[{}],corregido:'Y'}), asesorLocal:()=>new Promise(()=>{}),plazo:5})
   assert.equal(r.indicios.corregido,'Y')
+  assert.equal(r.puntua,false)
+})
+
+test('no recomendar traducción conocida como incorrecta', async () => {
+  const r = await probar('I worked here since three years.', {reglas:()=>({fallos:[{}],corregido:'I worked here for three years.'})})
+  assert.equal(r.indicios,undefined)
+  assert.equal(r.puntua,false)
+})
+test('fichas inválidas y motores nulos se abstienen', async () => {
+  for (const f of [{original:trabajo.original}, {...trabajo,validas:[null]}, {...trabajo,errores:[['x']]}, {...trabajo,mejoras:null}])
+    assert.equal((await probar('X',{},f)).estado,'incierto')
+  assert.equal((await probar('X',null)).estado,'incierto')
+})
+test('rechazo asíncrono de reglas se captura', async () => {
+  assert.equal((await probar('X',{reglas:async()=>{throw Error()}})).estado,'incierto')
+})
+test('asesor libre solo sin original', async () => {
+  const r=await evaluar({texto:'X'},{asesorLocal:async()=> 'Consejo'})
+  assert.equal(r.sugerencia,'Consejo')
   assert.equal(r.puntua,false)
 })
