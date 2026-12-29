@@ -18,12 +18,12 @@ La comparación da **idénticas**, byte por byte, las tres páginas, las letras 
 
 | Carpeta | Contenido |
 |---|---|
+| `licencias/` | Avisos de las piezas de terceros |
 | `ingles/` | `index.html` (estilos y orden de carga), `app.js` (pantallas, sesión, audio), `nucleo/` (lo que funciona sin pantalla), `data/` (contenido y corrector) |
 | `mates/` | `math.js`, `kit.js` y `pasos.js` (motor), `app.js` (pantallas y sesión), `nucleo/` (lo que funciona sin pantalla), `data/` (contenido) |
 | `portada/` | Elegir asignatura |
 | `scriptable/plantilla.js` | Guardado, avisos, voces y actualización en el iPhone |
 | `letras/` | Tipografías |
-| `licencias/` | Avisos de las piezas de terceros |
 | `generadores/` | Programas con los que se hicieron las voces y los datos del corrector. Se guardan como constancia: usan rutas de otro equipo y no se han vuelto a ejecutar aquí |
 
 En `ingles/data/`: lecciones en `l1`, `l2` y `g1` a `g4`; historias en `extra`; novela en `novela`; teoría en `teoria`; corrector en `lexico`, `gramatica`, `tablas` y `corrector`; diccionario en `dict`, `dict2`, `dict3` y `diccionario`; páginas de libro en `paginas1` (A1) y `paginas` (A2).
