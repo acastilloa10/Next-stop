@@ -77,6 +77,16 @@ const PRUEBAS = {
     igual(merge(J(a), { ...J(b), ep: 1 }).g, b.g, 'empezar de cero (ep) manda');
   },
   recorrido({ NODES, NODE, PLACE, SCH, num1 }, { LV }) { igual([NODES.length, num1('L0'), Object.keys(PLACE), Object.keys(SCH)], [102, 1, LV, LV]); si(NODES.every((n, i) => n.ix === i && NODE[n.id] === n)); igual(LV.map(l => NODES.filter(n => n.l === l).at(-1).id), LV.map(l => 'boss-' + l)) },
+  avance({ viaG, viaHecha, viaActual, viaAbierta, viaNivel, viaPon, viaElige, viaCuenta, viaRacha, viaRango }) {
+    const { NODES, dayStr } = nucleo('recorrido', 'util'), S = { g: {}, days: {} }, dia = n => { const d = new Date(); d.setDate(d.getDate() - n); return dayStr(d) }, N = NODES.filter(n => n.l === 'L3');
+    igual([viaActual(S).id, viaNivel(S), viaG(S, 'nada')], [NODES[0].id, 'L0', { st: 0, s: 0 }]); viaElige(S, 'L3'); igual([viaActual(S).id, viaNivel(S), S.pick === S.lt || S.pick - S.lt < 50], [N[0].id, 'L3', true]);
+    si(viaAbierta(S, NODES[0]) && viaAbierta(S, N[0]) && !viaAbierta(S, N[1]), 'abiertas: hasta la que toca');
+    viaPon(S, N[0].id, 2, 1); si(!viaHecha(S, N[0])); viaPon(S, N[0].id, 3, 3); viaPon(S, N[0].id, 1); igual(viaG(S, N[0].id), { st: 3, s: 3 }, 'no se pierden fases ni estrellas'); igual(viaActual(S).id, N[1].id);
+    viaPon(S, N[3].id, 3); si(viaAbierta(S, N[3]) && !viaAbierta(S, N[2]), 'una completa sigue abierta'); NODES.forEach(n => viaPon(S, n.id, 3, 1)); igual(viaActual(S).id, NODES.at(-1).id, 'todo hecho: se queda en la última');
+    igual([viaRacha(S), S.best], [0, undefined]); S.days = { [dia(1)]: 4, [dia(2)]: 1, [dia(4)]: 9 }; igual([viaRacha(S), S.best], [2, 2], 'hoy sin hacer nada no rompe la racha');
+    viaCuenta(S); viaCuenta(S, 4); igual([S.days[dia(0)], viaRacha(S), viaRacha(S, { [dia(3)]: 1 }), viaRacha(S), S.best], [5, 3, 5, 3, 5], 'suma los días de la otra asignatura y guarda la mejor');
+    igual([0, 119, 120, 480, 1e6].map(xp => viaRango({ xp }).n), [1, 1, 2, 3, 92]); igual([viaRango({}).t, viaRango({ xp: 1e6 }).t, viaRango({ xp: 480 }).to], ['Turista', 'Leyenda', 1080]);
+  },
   repaso({ repToca, repApunta, repElige, repReparte }, { UNITS }) {
     const hoy = Math.round(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5), S = { g: {}, srs: {} }, ve = u => [S.srs[u].b, S.srs[u].d - hoy], A = '0-1';
     igual(Array.from({ length: 7 }, () => { repApunta(S, A, 70); return ve(A) }), [[0, 1], [1, 3], [2, 7], [3, 21], [4, 60], [5, 120], [5, 120]]);

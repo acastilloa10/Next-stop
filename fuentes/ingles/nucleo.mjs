@@ -13,6 +13,7 @@ export const MODULOS = {
   glosario: { datos: d('easy'), da: 'gl' },
   contenido: { datos: d('paginas paginas1 temas conectores libres teoria novela'), usa: ['curso'], da: 'DK PAG TEM CON TEO TEG TVOZ NOV NVT LBR WORD senses twin apart' },
   recorrido: { usa: ['curso'], da: 'LN NODES NODE' },
+  avance: { usa: ['util', 'recorrido'], da: 'viaG viaHecha viaActual viaAbierta viaNivel viaPon viaElige viaCuenta viaRacha viaRango viaEstrellas' },
   partida: { usa: ['curso'], da: 'blank up' },
   unir: { usa: ['partida'], da: 'merge' },
   ejercicios: { usa: ['curso', 'util', 'limpiar', 'iconos'], da: 'EXK exByKey bk cut pair variant trapped mix mixReto' },

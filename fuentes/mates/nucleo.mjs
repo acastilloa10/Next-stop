@@ -14,6 +14,7 @@ export const MODULOS = {
   partida: { da: 'blank' },
   unir: { usa: ['partida'], da: 'merge' },
   recorrido: { usa: ['temario'], da: 'PLACE SCH num1 NODES NODE' },
+  avance: { usa: ['util', 'recorrido'], da: 'viaG viaHecha viaActual viaAbierta viaNivel viaPon viaElige viaCuenta viaRacha viaRango' },
   repaso: { usa: ['temario', 'util'], da: 'repToca repApunta repElige repReparte' },
   solucion: { usa: ['formulas', 'temario'], da: 'stepsH ansH' },
   avisos: { usa: ['util'], da: 'avisos' },
