@@ -18,7 +18,8 @@
     for (const k of K) if (!(motivo && nuevas[k] === "") && !vale(nuevas[k])) throw Error("La partida no es válida");
     const t = (await base()).transaction(["partida", "copia"], "readwrite"), P = t.objectStore("partida"), C = t.objectStore("copia");
     const fin = new Promise((ok, no) => { t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error || Error("No se ha podido guardar")) });
-    try { for (const k of K) {
+    try { if (await pide(P.get("ventana")) !== YO) throw Object.assign(Error("Next Stop está abierto en otra ventana"), { ajena: true });
+      for (const k of K) {
       const antes = await pide(P.get(k)) || "", id = `${k}|${motivo || dia()}`;
       if (antes !== nuevas[k] && (motivo || antes && !(await pide(C.getKey(id))))) { C.put(antes, id); if (motivo) copias[k] = id }
       const todas = (await pide(C.getAllKeys())).filter(x => x.startsWith(k + "|")), hora = x => x.slice(-24);
@@ -28,13 +29,45 @@
     } } catch (e) { fin.catch(() => {}); try { t.abort() } catch {} throw e }   // sin esto quedaría guardada solo una asignatura
     await fin; return copias;
   }
-  const partida = { en: null, ma: null }, cola = {};
+  const partida = { en: null, ma: null }, cola = {}, sin = new Set();   // sin: asignaturas cuyo último cambio no se ha podido guardar
   let ultimo = Promise.resolve(), quieta = 0;   // 1: tras traer una partida, la página que se acaba de cerrar ya no puede pisarla. 2: hay un cambio grande a medias
   let tarde = {};                                   // lo que llega con un cambio a medias: se descarta si sale bien y se guarda si falla
-  const apunta = k => { if (cola[k]) return; cola[k] = 1; ultimo = ultimo.then(() => { cola[k] = 0; return partida[k] && guarda({ [k]: partida[k] }) }).catch(e => fallos.push("guardar " + k + ": " + e)) };
+  const apunta = k => { if (cola[k]) return; cola[k] = 1; ultimo = ultimo.then(() => { cola[k] = 0; return partida[k] && !ajena && guarda({ [k]: partida[k] }) }).then(() => { if (sin.delete(k)) avisaSin() }, e => { if (e?.ajena) return cede(true); fallos.push("guardar " + k + ": " + e); sin.add(k); avisaSin() }) };
   window.nsSave = {};
-  for (const k of ["en", "ma"]) Object.defineProperty(window.nsSave, k, { enumerable: true, get: () => partida[k], set: v => { if (typeof v !== "string" || !v || v === partida[k]) return; if (quieta) { if (quieta === 2) tarde[k] = v; return } partida[k] = v; apunta(k) } });
+  for (const k of ["en", "ma"]) Object.defineProperty(window.nsSave, k, { enumerable: true, get: () => partida[k], set: v => { if (typeof v !== "string" || !v || v === partida[k] || ajena) return; if (quieta) { if (quieta === 2) tarde[k] = v; return } partida[k] = v; apunta(k) } });
   window.nsState = () => JSON.stringify(window.nsSave);
+
+  // ---- Dos ventanas: cada una tiene la partida entera en memoria, así que la que guardara la última borraría lo de la otra.
+  // Manda la última que se abre. Su nombre queda en la base y `guarda` lo mira en la misma transacción: la anterior ya no puede escribir
+  // aunque no se haya enterado. El canal sirve para que guarde antes lo pendiente y ponga el cartel enseguida
+  const YO = Date.now().toString(36) + Math.random().toString(36).slice(2), canal = window.BroadcastChannel ? new BroadcastChannel("nextstop") : null;
+  let ajena = false, listas = null;
+  if (canal) canal.onmessage = async ({ data: m }) => {
+    if (m?.lista === YO) listas?.();
+    if (m?.abre && m.abre !== YO) { for (let u; u !== ultimo;) { u = ultimo; await u } canal.postMessage({ lista: m.abre }); cede() }
+  };
+  async function manda() {
+    let otras = 0; try { otras = (await navigator.locks.query()).held.filter(l => l.name === "ns-ventana").length; navigator.locks.request("ns-ventana", { mode: "shared" }, () => new Promise(() => {})) } catch {}
+    if (canal) { const fin = new Promise(ok => { let n = 0; listas = () => ++n >= otras && ok() }); canal.postMessage({ abre: YO }); if (otras) await Promise.race([fin, new Promise(ok => setTimeout(ok, 700))]) }   // una ventana dormida no contesta: no se la espera más
+    const t = (await base()).transaction("partida", "readwrite"); t.objectStore("partida").put(YO, "ventana"); await new Promise((ok, no) => { t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error) });
+  }
+  const BOTON = "font:700 18px/1.2 Gabarito,system-ui,sans-serif;min-height:54px;padding:13px 22px;border:0;border-radius:18px;background:#ffb81c;color:#17202e;box-shadow:0 5px 0 #b98500;cursor:pointer;touch-action:manipulation";
+  function cede(perdido) {
+    ajena = true; if (document.getElementById("nsotra")) return; const d = document.createElement("dialog"); d.id = "nsotra"; d.setAttribute("aria-labelledby", "nsotrat");
+    d.style.cssText = "position:fixed;inset:0;box-sizing:border-box;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border:0;padding:calc(env(safe-area-inset-top,0px) + 70px) 24px 32px;background:#12162e;color:#fff;font:400 18px/1.4 Gabarito,system-ui,sans-serif;text-align:center";
+    d.innerHTML = `<h2 id="nsotrat" style="font-size:31px;font-weight:900;line-height:1.05;margin:0 0 12px">Next Stop está abierto en otra ventana</h2><p style="max-width:34em;margin:0 auto 24px;color:#c9cee6">Aquí está en pausa para que una ventana no borre lo de la otra. ${perdido ? "Lo último que has hecho aquí no se ha guardado." : "Lo que llevabas está guardado."}</p><button type="button" style="${BOTON}">Seguir en esta</button>`;
+    d.oncancel = e => e.preventDefault(); d.querySelector("button").onclick = () => location.reload(); (document.body || document.documentElement).append(d); d.showModal();
+  }
+  // Al volver a una ventana dormida puede que ya mande otra
+  const mira = async () => { if (document.visibilityState === "visible" && !ajena) { const v = await lee("partida", "ventana").catch(() => YO); if (v !== YO) return cede(); for (const k of sin) apunta(k) } };
+
+  // Si no se puede guardar (casi siempre, por falta de espacio) se dice y se puede reintentar. La respuesta sigue en memoria
+  function avisaSin() {
+    let a = document.getElementById("nssin"); if (!sin.size) return a?.remove(); if (a || !document.body) return;
+    a = document.createElement("div"); a.id = "nssin"; a.setAttribute("role", "alert"); a.style.cssText = "position:fixed;z-index:60;top:0;left:0;right:0;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 12px) 20px 14px;background:#ffb81c;color:#17202e;font:400 17px/1.35 Gabarito,system-ui,sans-serif;box-shadow:0 5px 0 #b98500";
+    a.innerHTML = `<b style="display:block;font-size:18px">No se ha podido guardar</b><span>Puede que falte espacio en el dispositivo. Libera un poco y reintenta antes de cerrar la app.</span><button type="button" style="${BOTON};display:block;margin-top:10px;min-height:44px;padding:9px 18px;background:#12162e;color:#fff;box-shadow:none">Reintentar</button>`;
+    a.querySelector("button").onclick = () => { for (const k of sin) apunta(k) }; document.body.append(a);
+  }
 
   // ---- Traer partidas: acepta los archivos de Scriptable y el código NS1. No sustituye: une con lo que haya
   const asignatura = o => o && typeof o === "object" && !Array.isArray(o) ? (o.sec && !o.u ? "ma" : o.u && o.srs ? "en" : null) : null;
@@ -86,6 +119,7 @@
   let fila = Promise.resolve();
   const aparte = (...a) => { const p = fila.then(() => aSolas(...a)); fila = p.catch(() => {}); return p };
   async function aSolas(antes, motivo, calcula) {
+    if (ajena) throw Error("Next Stop está abierto en otra ventana");
     for (let u; u !== ultimo;) { u = ultimo; await u }
     const estaba = quieta; quieta = estaba || 2; tarde = {};
     try {
@@ -97,7 +131,7 @@
       for (const k in nuevas) delete tarde[k];                        // la otra asignatura no ha cambiado: lo suyo sí se guarda
       for (const k in tarde) { partida[k] = tarde[k]; apunta(k) } tarde = {}; quieta = 1;
       return copias;
-    } catch (e) { suelta(estaba); throw e }
+    } catch (e) { suelta(estaba); if (e?.ajena) cede(); throw e }
   }
   const suelta = estaba => { quieta = estaba; const T = tarde; tarde = {}; for (const k in T) window.nsSave[k] = T[k] };
   const local = k => { try { partida[k] ? localStorage.setItem(LOCAL[k], partida[k]) : localStorage.removeItem(LOCAL[k]) } catch { try { localStorage.removeItem(LOCAL[k]) } catch {} } };
@@ -157,7 +191,7 @@
   const cabecera = [...document.head.querySelectorAll("link,meta[name^=apple-]")].map(x => x.outerHTML).join("");
   let letras = [];
   window.nsOpen = async id => {
-    const h = await pagina(id);
+    const h = await pagina(id); if (ajena) return;
     if (id !== "hub") quieta = 0;
     window.nsStopEnglish?.(); window.nsStopEnglish = null; window.nsPinta = null;
     oyentes.forEach(([t, n, f, o]) => t.removeEventListener(n, f, o)); oyentes = [];
@@ -165,12 +199,13 @@
     document.open(); document.write(h.replace("<head>", () => "<head>" + cabecera)); document.close();
     letras.forEach(f => document.fonts.add(f)); scrollTo(0, 0);
     if (id === "hub") window.nsProgreso?.();
+    document.addEventListener("visibilitychange", mira); if (sin.size) avisaSin();   // document.open quita los oyentes y vacía la página
   };
 
   window.nsPuente = { trae, prepara, acepta, copias, vuelve, resumen: k => resume(partida[k] ? JSON.parse(partida[k]) : null), baja, espera: () => ultimo, lee, exporta: k => partida[k], voces };
   (async () => {
     if (!(window.CSS && CSS.supports("color", "light-dark(#000,#fff)"))) throw Error("Hace falta iOS 17.5 o posterior");
-    for (const k of ["en", "ma"]) partida[k] = (await lee("partida", k)) || null;
+    await manda(); for (const k of ["en", "ma"]) partida[k] = (await lee("partida", k)) || null;
     window.nsVN = await voces();
     letras = await Promise.all([["Gabarito", "400 900"], ["KM", "400"], ["KI", "400"], ["K2", "400"]].map(async ([n, w]) => new FontFace(n, await (await fetch(`letras/${n}.woff2`)).arrayBuffer(), { weight: w }).load()));
     navigator.serviceWorker?.register("sw.js"); navigator.storage?.persist?.();

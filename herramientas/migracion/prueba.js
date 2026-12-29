@@ -83,7 +83,7 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
   await caso("Queda copia de la partida anterior a cada traída", async () => assert((await p.evaluate(async () => { const d = await new Promise(r => { const q = indexedDB.open("nextstop"); q.onsuccess = () => r(q.result) }); return new Promise(r => { const q = d.transaction("copia").objectStore("copia").getAllKeys(); q.onsuccess = () => r(q.result) }) })).some(x => x.startsWith("en|antes de traer"))));
 
   // ---- Pantalla «Mi progreso»: se maneja como lo haría el alumno, con archivos y botones
-  const nueva = async (op = {}) => { const n = await b.newContext({ ...OP, ...op }), v = await n.newPage(); v.on("pageerror", e => err.push(e.message)); await v.goto(URL0); await v.waitForSelector(".sj"); return v };
+  const nueva = async (op = {}, antes) => { const n = await b.newContext({ ...OP, ...op }); if (antes) await n.addInitScript(antes); const v = await n.newPage(); v.on("pageerror", e => err.push(e.message)); await v.goto(URL0); await v.waitForSelector(".sj"); return v };
   const pantalla = v => v.click(".trg,.trg2"), fich = (name, o) => ({ name, mimeType: "application/json", buffer: Buffer.from(typeof o === "string" ? o : JSON.stringify(o)) });
   const elige = async (v, ...F) => { await v.setInputFiles("#pgf", F); await v.waitForFunction(() => /Sumamos/.test(pgt.textContent) || document.querySelector("#pga")?.textContent) };
   const acepta = async v => { await v.click("#pgs"); await v.waitForSelector("#pgx") }, titulo = v => v.locator("#pgt").innerText(), celdas = (v, k) => v.locator(`[data-as=${k}] tbody tr`).evaluateAll(T => T.map(t => [...t.children].slice(1).map(x => x.textContent)));
@@ -160,6 +160,29 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
   await caso("Pantalla: cabe en 320 px, botones de 44 px, foco en el título y Escape cierra", async () => {
     const v = await nueva({ viewport: { width: 320, height: 568 } }); const mide = async () => assert.deepStrictEqual(await v.evaluate(() => { const d = document.querySelector("dialog"), m = [...d.querySelectorAll("button,label.bt")].filter(x => { const r = x.getBoundingClientRect(); return r.height < 44 || r.right > innerWidth + 1 || r.left < 0 }).map(x => x.textContent); return [d.scrollWidth <= d.clientWidth && [...d.querySelectorAll("table")].every(t => t.getBoundingClientRect().right <= t.parentNode.getBoundingClientRect().right - 10), document.activeElement.id, m] }), [true, "pgt", []]);
     await pantalla(v); await mide(); await elige(v, fich("un-nombre-larguisimo-sin-espacios-que-podria-no-caber-en-pantalla.json", "x"), fich("a.json", { ...EN, xp: 1234567 }), fich("b.json", MA)); await mide(); await foto(v, "progreso-9-320"); await acepta(v); await mide(); await v.keyboard.press("Escape"); await v.waitForFunction(() => !document.querySelector("dialog[open]") && /Nivel A1/.test(document.querySelector(".sj")?.textContent)); await v.context().close();
+  });
+
+  // ---- Dos ventanas y falta de espacio
+  const otra = async v => { const w = await v.context().newPage(); w.on("pageerror", e => err.push(e.message)); await w.goto(URL0); await w.waitForSelector(".sj"); return w }, cartel = v => v.waitForSelector("#nsotra[open]"), sube = (v, xp) => v.evaluate(xp => { nsSave.en = JSON.stringify({ ...JSON.parse(nsSave.en), xp }) }, xp);
+  await caso("Dos ventanas: la primera se para, no pisa a la segunda y puede volver a mandar", async () => {
+    const v = await nueva(); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button");
+    await sube(v, 430); const w = await otra(v); assert.equal(await w.evaluate(() => JSON.parse(nsSave.en).xp), 430, "la segunda no ha leído lo último"); await cartel(v); await foto(v, "dos-ventanas");
+    await w.click(".sj[data-id=en]"); await w.waitForSelector("#app h1, #app button"); await sube(w, 500); await sube(v, 440); await v.evaluate(() => nsPuente.espera()); assert.equal((await ahora(w, "en")).xp, 500);
+    await v.keyboard.press("Escape"); await cartel(v); await v.evaluate(() => nsOpen("hub")); await cartel(v); assert(/otra ventana/.test(await v.evaluate(t => nsPuente.trae(t).catch(e => e.message), JSON.stringify(EN))));
+    await v.click("#nsotra button"); await v.waitForSelector(".sj"); assert.equal(await v.evaluate(() => JSON.parse(nsSave.en).xp), 500); await cartel(w); await v.context().close();
+  });
+  await caso("Dos ventanas: aunque la primera no se entere, su guardado no entra", async () => {
+    const v = await nueva({}, () => { delete window.BroadcastChannel }); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button"); const w = await otra(v); await sube(w, 500); await w.evaluate(() => nsPuente.espera());
+    assert.equal(await v.locator("#nsotra").count(), 0); await sube(v, 440); await cartel(v); assert(/no se ha guardado/.test(await v.locator("#nsotra").innerText())); assert.equal((await ahora(w, "en")).xp, 500); assert.deepStrictEqual(await v.evaluate(() => nsErr), []);
+    await w.reload(); await w.waitForSelector(".sj"); assert.equal((await ahora(w, "en")).xp, 500); await v.context().close();
+  });
+  await caso("Dos ventanas: al volver a una que dormía, sale el cartel sin tocar nada", async () => {
+    const v = await nueva({}, () => { delete window.BroadcastChannel }); await v.click(".sj[data-id=ma]"); await v.waitForSelector("#app h1, #app button"); await otra(v); await v.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await cartel(v); await v.context().close();
+  });
+  await caso("Sin espacio: avisa, no pierde la respuesta y al reintentar la guarda", async () => {
+    const v = await nueva(); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button"); await v.evaluate(() => { const P = IDBObjectStore.prototype, o = P.put; window.__lleno = 1; P.put = function (...a) { if (window.__lleno && this.name === "partida") throw new DOMException("lleno", "QuotaExceededError"); return o.apply(this, a) } });
+    await sube(v, 450); await v.waitForSelector("#nssin"); await foto(v, "sin-espacio"); assert.equal((await ahora(v, "en")).xp, 420); await v.evaluate(() => nsOpen("en")); await v.waitForSelector("#nssin");
+    await v.click("#nssin button"); await v.evaluate(() => nsPuente.espera()); assert.equal(await v.locator("#nssin").count(), 1); await v.evaluate(() => { window.__lleno = 0 }); await v.click("#nssin button"); await v.waitForSelector("#nssin", { state: "detached" }); assert.equal((await ahora(v, "en")).xp, 450); await v.context().close();
   });
 
   await caso("Si se corta la descarga de voces, no se dan por puestas y luego sigue donde iba", async () => { omite(!HAYVOZ, "construida sin voces");
