@@ -31,7 +31,7 @@
       todas.filter(x => /^..\|antes de /.test(x)).sort((x, y) => hora(x) < hora(y) ? -1 : 1).slice(0, -ANTES).forEach(x => C.delete(x));
       if (nuevas[k]) P.put(nuevas[k], k); else P.delete(k);
     } } catch (e) { fin.catch(() => {}); try { t.abort() } catch {} throw e }   // sin esto quedaría guardada solo una asignatura
-    await fin; if (pido && !mando) { mando = true; canal?.postMessage({ manda: YO }) } return copias;
+    await fin; firma(); if (pido && !mando) { mando = true; canal?.postMessage({ manda: YO }) } return copias;
   }
   const partida = { en: null, ma: null }, cola = {}, sin = new Set();   // sin: asignaturas cuyo último cambio no se ha podido guardar
   let ultimo = Promise.resolve(), quieta = 0;   // 1: tras traer una partida, la página que se acaba de cerrar ya no puede pisarla. 2: hay un cambio grande a medias
@@ -48,13 +48,23 @@
   // Manda la última que se abre. Su nombre queda en la base y `guarda` lo mira en la misma transacción: la anterior ya no puede escribir
   // aunque no se haya enterado. Por el canal, la anterior se entera, pasa lo que tuviera sin guardar y pone el cartel
   const YO = Date.now().toString(36) + Math.random().toString(36).slice(2), canal = window.BroadcastChannel ? new BroadcastChannel("nextstop") : null;
-  let ajena = false, mando = false, leida = null, llega = null, debe = [];
+  let ajena = false, mando = false, leida = null, llega = null, debe = [], abre1; const abierta = new Promise(ok => { abre1 = ok });
+  // Las páginas escriben además en localStorage por su cuenta, y al abrirse suman lo que haya ahí. La que manda deja su firma al lado:
+  // si la firma es de otra, esa escritura se descarta, aunque esta ventana aún no se haya enterado. Sin el mando (no hay espacio)
+  // se puede escribir mientras la firma siga siendo la que había al abrir
+  const LOCAL = { en: "nextstop", ma: "nsmates" }, FIRMA = "ns-ventana", pon = Storage.prototype.setItem, firmada = () => { try { return localStorage.getItem(FIRMA) } catch { return null } };
+  const firma = () => { if (firmada() !== YO) try { pon.call(localStorage, FIRMA, YO) } catch { try { localStorage.removeItem(FIRMA) } catch {} } };
+  let deAntes = firmada();
+  const mia = () => { const f = firmada(); return !ajena && (!f || f === YO || !mando && f === deAntes) };
+  Storage.prototype.setItem = function (k, v) { if (this === localStorage && Object.values(LOCAL).includes(k) && !mia()) return; return pon.call(this, k, v) };
   if (canal) canal.onmessage = async ({ data: m }) => {
     if (m?.lista === YO) { if (llega) llega(m);
       // Ya se había abierto con la partida antigua: se queda con lo recibido, sin contar con que la otra siga ahí, y se vuelve a abrir
       else { await fila; await calma(); if (ajena) return; if (suma(m.sin, m.de)) { quieta = 1; await calma(); location.reload() } else acusa() } }
     if (m?.tengo?.includes(YO)) { for (const k of [...sin]) hecho(k); cede() }                       // lo pendiente ya está en la otra
-    if (m?.manda && m.manda !== YO) { await fila; await calma(); ajena = true; canal.postMessage({ lista: m.manda, de: YO, sin: Object.fromEntries([...sin].map(k => [k, partida[k]])) }); cede() }
+    // Dos ventanas que se abren a la vez se cruzan los avisos: solo se para la que ya no figura en la base,
+    // y se mira cuando esta ha terminado de pedir el mando: antes, las dos podrían darse por relevadas
+    if (m?.manda && m.manda !== YO) { await abierta; await fila; await calma(); if (ajena || await lee("partida", "ventana").catch(() => "") === YO) return; ajena = true; canal.postMessage({ lista: m.manda, de: YO, sin: Object.fromEntries([...sin].map(k => [k, partida[k]])) }); cede() }
   };
   const calma = async () => { for (let u; u !== ultimo;) { u = ultimo; await u } };
   // Suma lo que otra ventana no pudo guardar y dice si ha cambiado algo. `debe` son las ventanas que esperan la confirmación:
@@ -68,7 +78,7 @@
   async function empieza() {
     let otras = 0; const suman = []; try { otras = (await navigator.locks.query()).held.filter(l => l.name === "ns-ventana").length; navigator.locks.request("ns-ventana", { mode: "shared" }, () => new Promise(() => {})) } catch {}
     const fin = new Promise(ok => { llega = m => { suman.push(m); if (suman.length >= otras) ok() } });
-    try { await guarda({}); if (canal && otras) await Promise.race([fin, new Promise(ok => setTimeout(ok, 700))]) } catch (e) { fallos.push("tomar el mando: " + e) }   // una ventana dormida no contesta: no se la espera más
+    try { await guarda({}).finally(abre1); if (canal && otras) await Promise.race([fin, new Promise(ok => setTimeout(ok, 700))]) } catch (e) { fallos.push("tomar el mando: " + e) }   // una ventana dormida no contesta: no se la espera más
     llega = null; const P = (await base()).transaction("partida").objectStore("partida"), [v, en, ma] = await Promise.all(["ventana", "en", "ma"].map(k => pide(P.get(k))));
     if (!mando) leida = { ventana: v, en, ma }; partida.en = en || null; partida.ma = ma || null;
     const mio = {}; for (const k of ["en", "ma"]) try { const t = sessionStorage.getItem(SIN + k); if (t) mio[k] = t } catch {}
@@ -146,7 +156,6 @@
   // Mismos datos, sin mirar el orden de las claves ni las listas vacías que añade la unión
   const limpia = v => { if (!v || typeof v !== "object") return v; if (Array.isArray(v)) return v.length ? v.map(x => limpia(x) ?? null) : undefined; const o = {}; for (const k of Object.keys(v).sort()) { const x = limpia(v[k]); if (x !== undefined) o[k] = x } return Object.keys(o).length ? o : undefined };
   const igual = (a, b) => JSON.stringify(limpia(a)) === JSON.stringify(limpia(b));
-  const LOCAL = { en: "nextstop", ma: "nsmates" };
   // Un cambio grande va solo: espera a que acaben los guardados pendientes, congela la partida y comprueba que sigue siendo
   // la que se enseñó en el resumen (`antes`). Si no lo es, no guarda nada y lo dice (`cambio`) para volver a preguntar
   let fila = Promise.resolve();
