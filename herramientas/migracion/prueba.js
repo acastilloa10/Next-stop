@@ -170,7 +170,9 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
   });
 
   // ---- Dos ventanas y falta de espacio
-  const otra = async v => { const w = await v.context().newPage(); w.on("pageerror", e => err.push(e.message)); await w.goto(URL0); await w.waitForSelector(".sj"); return w }, cartel = v => v.waitForSelector("#nsotra[open]"), sube = (v, xp) => v.evaluate(xp => { nsSave.en = JSON.stringify({ ...JSON.parse(nsSave.en), xp }) }, xp);
+  const otra = async v => { const w = await v.context().newPage(); w.on("pageerror", e => err.push(e.message)); await w.goto(URL0); await w.waitForSelector(".sj"); return w }, cartel = v => v.waitForSelector("#nsotra[open]"), sube = async (v, xp) => { await asienta(v); await v.evaluate(xp => { nsSave.en = JSON.stringify({ ...JSON.parse(nsSave.en), xp }) }, xp) },
+    // La página repite su último guardado a los 1,2 s: si la prueba cambia la partida antes, ese guardado la pisa con lo antiguo
+    asienta = async v => { if (await v.locator("#app").count()) await v.waitForTimeout(1300) };
   await caso("Dos ventanas: la primera se para, no pisa a la segunda y puede volver a mandar", async () => {
     const v = await nueva(); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button");
     await sube(v, 430); const w = await otra(v); assert.equal(await w.evaluate(() => JSON.parse(nsSave.en).xp), 430, "la segunda no ha leído lo último"); await cartel(v); await foto(v, "dos-ventanas");
@@ -211,7 +213,7 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     const w = await otra(v); await cartel(v); assert.equal(await xpDe(w), 450); assert.equal((await ahora(w, "en")).xp, 450); await v.waitForFunction(() => /está guardado/.test(document.querySelector("#nsotra").textContent)); assert.equal(await v.evaluate(() => sessionStorage.getItem("ns-sin-en")), null); await v.context().close();
   });
   await caso("Sin espacio y una ventana que no se entera: lo pendiente se suma al seguir en ella, sin borrar lo de la otra", async () => {
-    const v = await nueva({}, `delete window.BroadcastChannel;(${PONLLENO})()`); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await enIngles(v); await LLENO(v); await v.evaluate(() => { const o = JSON.parse(nsSave.en); o.days["2026-01-05"] = 4; nsSave.en = JSON.stringify(o) }); await v.waitForSelector("#nssin"); await CABE(v);
+    const v = await nueva({}, `delete window.BroadcastChannel;(${PONLLENO})()`); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await enIngles(v); await LLENO(v); await asienta(v); await v.evaluate(() => { const o = JSON.parse(nsSave.en); o.days["2026-01-05"] = 4; nsSave.en = JSON.stringify(o) }); await v.waitForSelector("#nssin"); await CABE(v);
     const w = await otra(v); await sube(w, 500); await w.evaluate(() => nsPuente.espera()); await v.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await cartel(v); assert(/está sin guardar/.test(await v.locator("#nsotra").innerText()));
     await v.click("#nsotra button"); await v.waitForSelector(".sj"); const z = await ahora(v, "en"); assert.equal(z.xp, 500); assert.equal(z.days["2026-01-05"], 4); await v.context().close();
   });
