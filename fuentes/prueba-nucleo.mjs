@@ -64,6 +64,19 @@ const PRUEBAS = {
     let n = 0; for (const e of Object.values(EXK)) { sano(e, same); si(e.ask, `${e.key} sin enunciado`); for (const t of 'stz') { const v = variant(e, t); if (!v) continue; n++; igual([bk(v.key), exByKey(v.key).key], [e.key, v.key]); if (v.trap) si(trapped(v, v.trap) && !trapped(v, v.a[0]), `${v.key}: la trampa está en la solución`) } }
     si(n > 500, `solo ${n} variantes`); igual(cut('«Hello,»'), 'Hello'); igual(pair(EXK['a1-1:A0']), ['I am Spanish.', 'Soy español.']);
   },
+  repaso({ repToca, repApunta, repGrupo, repLeccion, repNuevas, repElige, repReparte }, { UNITS, WORD }) {
+    const hoy = Math.round(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5), S = { g: {}, srs: {} }, ve = k => S.srs[k] && [S.srs[k].b, S.srs[k].d - hoy], W = Object.keys(WORD), id = UNITS[0].id, x = [0, 1, 2].map(i => `x:${id}:A${i}`);
+    igual(Array.from({ length: 7 }, () => { repApunta(S, W[0], true); return ve(W[0]) }), [[1, 1], [2, 3], [3, 7], [4, 21], [5, 60], [6, 120], [6, 120]]); repApunta(S, W[0], false); igual(ve(W[0]), [0, 1]);
+    repApunta(S, x[0], true); si(!S.srs[x[0]], 'acertar lo que nunca se falló no entra en el repaso');
+    x.forEach(k => { repApunta(S, k, false); S.srs[k].d = hoy }); igual(repToca(S), [x[0]], 'los fallos del mismo apartado salen una vez');
+    repGrupo(S, x[1], true); igual(x.map(ve), [[1, 1], [1, 1], [1, 1]]); repApunta(S, x[0], true); repApunta(S, x[0], true); igual(S.srs[x[0]].d, 99999, 'un fallo superado tres veces no vuelve');
+    const u = 'u:' + id; S.srs[u] = { b: 4, d: hoy }; repLeccion(S, u, .5); igual(ve(u), [3, 7]); repLeccion(S, u, 1); igual(ve(u), [4, 21]); repLeccion(S, u, 0); igual(ve(u), [0, 1]);
+    const N = { srs: { [W[1]]: { b: 5, d: 9 } } }; repNuevas(N, W.slice(0, 4), 2); igual(W.slice(0, 4).map(k => [N.srs[k].b, N.srs[k].d]), [[1, hoy + 1], [5, 9], [1, hoy + 2], [1, hoy + 2]], 'una palabra ya empezada no se toca');
+    // Una sesión: 4 lecciones como mucho y al menos sitio para 5 fallos y 4 palabras. Lo que ya no existe no sale
+    const T = { srs: { 'u:nada': { d: 1 }, 'x:nada:A1': { d: 1 }, 'w:nada': { d: 1 } } }; UNITS.slice(0, 6).forEach((v, i) => T.srs['u:' + v.id] = { b: 1, d: hoy - i }); W.slice(0, 30).forEach(k => T.srs[k] = { b: 1, d: hoy });
+    UNITS.slice(0, 9).forEach(v => T.srs['x:' + v.ex[0].key] = { b: 0, d: hoy }); const E = repElige(T); igual([E.U, E.X.length, E.W.length], [UNITS.slice(2, 6).reverse().map(v => 'u:' + v.id), 5, 4]); igual(repElige({ srs: {} }), { U: [], X: [], W: [] });
+    const R = { g: Object.fromEntries(UNITS.slice(0, 5).map((v, i) => [v.id, { st: i ? 2 : 1, s: 0 }])), srs: {} }; igual([repReparte(R), UNITS.slice(0, 5).map(v => R.srs['u:' + v.id] && R.srs['u:' + v.id].d - hoy), repReparte(R)], [true, [null, 1, 1, 1, 2], false]);
+  },
   familias({ stems, akin, FAMS }) { si(akin('Presente continuo', 'El presente simple') && !akin('Artículos', 'Pasado')); igual(FAMS['a1-1'], ['be', 'place']); si(stems('Presente').has('prese')) },
   glosas({ ns27text }) { const x = ns27text('I get home <b>'); si(x.includes('data-w="get home">get home<') && x.endsWith('&lt;b&gt;')); igual(ns27text('a<b', false), 'a&lt;b') },
   voces({ vSex, vk }) {

@@ -77,6 +77,15 @@ const PRUEBAS = {
     igual(merge(J(a), { ...J(b), ep: 1 }).g, b.g, 'empezar de cero (ep) manda');
   },
   recorrido({ NODES, NODE, PLACE, SCH, num1 }, { LV }) { igual([NODES.length, num1('L0'), Object.keys(PLACE), Object.keys(SCH)], [102, 1, LV, LV]); si(NODES.every((n, i) => n.ix === i && NODE[n.id] === n)); igual(LV.map(l => NODES.filter(n => n.l === l).at(-1).id), LV.map(l => 'boss-' + l)) },
+  repaso({ repToca, repApunta, repElige, repReparte }, { UNITS }) {
+    const hoy = Math.round(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5), S = { g: {}, srs: {} }, ve = u => [S.srs[u].b, S.srs[u].d - hoy], A = '0-1';
+    igual(Array.from({ length: 7 }, () => { repApunta(S, A, 70); return ve(A) }), [[0, 1], [1, 3], [2, 7], [3, 21], [4, 60], [5, 120], [5, 120]]);
+    repApunta(S, A, 50, 1); igual(ve(A), [4, 60], 'a medias en un repaso baja un escalón'); repApunta(S, A, 49, 1); igual(ve(A), [0, 1]); repApunta(S, A, 80); repApunta(S, A, 60); igual(ve(A), [0, 1], 'a medias fuera de un repaso vuelve al principio');
+    const U = UNITS.map(u => u.id), P = { g: {}, srs: { '9-99': { b: 0, d: 1 }, [U[9]]: { b: 0, d: hoy + 1 } } }; U.slice(0, 8).forEach((u, i) => P.srs[u] = { b: 0, d: hoy - i });
+    igual([repToca(P).sort(), repElige(P)], [U.slice(0, 8).sort(), U.slice(2, 8).reverse()], 'toca lo de hoy y antes, y entran las 6 que más esperan');
+    const R = { g: Object.fromEntries(U.slice(0, 6).map((u, i) => [u, { st: i ? 2 : 1, s: 0 }])), srs: { [U[1]]: { b: 3, d: 5 } } };
+    igual([repReparte(R), U.slice(0, 6).map(u => R.srs[u] && R.srs[u].d - hoy), repReparte(R)], [true, [null, 5 - hoy, 1, 1, 1, 2], false]);
+  },
   solucion({ stepsH, ansH }, T) { for (const k of todas(T, 2)) { const e = T.ex(k); sin(stepsH(e) + ansH(e, e.a), k) } const e = T.ex('0-1:A#0-abc'); igual(stepsH({ ...e, s: [['', 'a'], ['', 'b']] }, 1).match(/<li>/g).length, 1); si(/…/.test(ansH({ ...e, a: [1, 2] }, ['', '2']))) },
   avisos({ avisos }) {
     const vistos = new Set(); for (let i = 0; i < 300; i++) { const L = avisos(); igual(L.length, 7); for (const [t, x] of L) { sin(t + x, t); vistos.add(x.replace(/\d+/g, '#'));
