@@ -5,6 +5,7 @@ self.addEventListener("activate", e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith("ns-base-") && k !== BASE) await caches.delete(k);
   await self.clients.claim();
 })()));
+self.addEventListener("message", e => { if (e.data === "entra") self.skipWaiting() });   // lo pide puente.js al abrir la app
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith((async () => (await (await caches.open(BASE)).match(e.request, { ignoreSearch: true })) || fetch(e.request))());

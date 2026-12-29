@@ -3,12 +3,12 @@
 const fs = require("fs"), http = require("http"), path = require("path"), assert = require("assert"), { chromium } = require("playwright");
 const [, , JS, DIST, FOTOS] = process.argv, SUB = "/Next-stop/", js = fs.readFileSync(JS, "utf8");
 const TIPO = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };
-let corta = 0, pedidos = [];
+let corta = 0, pedidos = [], raiz = DIST, rota = "";
 const srv = http.createServer((q, r) => {
   const p = decodeURIComponent(q.url.split("?")[0]); pedidos.push(p);
   if (!p.startsWith(SUB)) { r.writeHead(404); return r.end() }
-  const f = path.join(DIST, p.slice(SUB.length) || "index.html");
-  if (!f.startsWith(path.resolve(DIST)) && !path.resolve(f).startsWith(path.resolve(DIST)) || !fs.existsSync(f) || corta && f.endsWith(".bin") && pedidos.filter(x => x.endsWith(".bin")).length > corta) { r.writeHead(404); return r.end() }
+  const f = path.join(raiz, p.slice(SUB.length) || "index.html");
+  if (!path.resolve(f).startsWith(path.resolve(raiz)) || rota && f.endsWith(rota) || !fs.existsSync(f) || corta && f.endsWith(".bin") && pedidos.filter(x => x.endsWith(".bin")).length > corta) { r.writeHead(404); return r.end() }
   r.writeHead(200, { "content-type": TIPO[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
 });
 const hoy = Date.now(), DIA = 864e5, dia = n => new Date(hoy - n * DIA).toLocaleDateString("sv"), nDia = Math.floor(hoy / DIA);
@@ -185,6 +185,25 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     await v.click("#nssin button"); await v.evaluate(() => nsPuente.espera()); assert.equal(await v.locator("#nssin").count(), 1); await v.evaluate(() => { window.__lleno = 0 }); await v.click("#nssin button"); await v.waitForSelector("#nssin", { state: "detached" }); assert.equal((await ahora(v, "en")).xp, 450); await v.context().close();
   });
 
+  await caso("Versión nueva: no cambia nada a mitad, entra al volver a abrir y conserva la partida y las voces", async () => {
+    const D2 = fs.mkdtempSync(path.join(require("os").tmpdir(), "ns-v2-")); fs.cpSync(DIST, D2, { recursive: true }); const toca = (f, a, z) => { const t = fs.readFileSync(path.join(D2, f), "utf8"); assert(t.includes(a), f); fs.writeFileSync(path.join(D2, f), t.replace(a, z)) };
+    toca("sw.js", "ns-base-", "ns-base-v2-"); for (const id of ["hub", "en"]) toca(`paginas/${id}.html`, "</body>", "<i id=v2></i></body>");
+    const v = await nueva(), v2 = () => v.locator("#v2").count(), bases = () => v.evaluate(async () => (await caches.keys()).filter(k => k.startsWith("ns-base-")).map(k => k.startsWith("ns-base-v2-") ? 2 : 1).join()), pide = () => v.evaluate(() => new Promise(ok => { window.nsPinta = ok; nsAsk = { busca: 1 } }).then(() => nsEst));
+    try {
+      await v.evaluate(async () => { await navigator.serviceWorker.ready; await (await caches.open("ns-voces-1")).put("voces/prueba", new Response("x")) }); await v.reload(); await v.waitForSelector(".sj"); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN));
+      const espera = f => v.waitForFunction(async f => { const r = await navigator.serviceWorker.getRegistration(); return f ? !!r.waiting : !r.waiting && !r.installing }, f);
+      raiz = D2; rota = "en.html"; await pide(); await espera(false); await v.reload(); await v.waitForSelector(".sj"); assert.equal(await v2(), 0, "ha entrado una versión a medias"); assert.equal((await ahora(v, "en")).xp, 420);
+      rota = ""; assert((await pide()) > 0, "no dice que hay versión nueva"); await espera(true); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button"); assert.equal(await v2(), 0, "mezcla dos versiones");
+      await v.reload().catch(() => {}); await v.waitForSelector("#v2", { state: "attached" }); assert.equal(await bases(), "2"); assert.equal((await ahora(v, "en")).xp, 420); assert(await v.evaluate(async () => !!(await (await caches.open("ns-voces-1")).match("voces/prueba")))); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button"); assert.equal(await v2(), 1);
+    } finally { raiz = DIST; rota = ""; fs.rmSync(D2, { recursive: true, force: true }); await v.context().close() }
+  });
+  await caso("Voces: se ve cómo van, si se corta se puede reintentar y si no caben lo dice antes de bajar", async () => { omite(!HAYVOZ, "construida sin voces");
+    const v = await nueva(), dice = t => v.waitForFunction(t => document.querySelector("#nsvoces")?.textContent.includes(t), t); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button");
+    await v.evaluate(() => { window.__e = navigator.storage.estimate; navigator.storage.estimate = async () => ({ quota: 5e7, usage: 4e7 }); nsAsk = { voz: 1 } }); pedidos = []; await dice("Hacen falta unos 42 MB"); assert.equal(pedidos.filter(x => x.endsWith(".bin")).length, 0); await foto(v, "voces-no-caben");
+    await v.evaluate(() => { navigator.storage.estimate = async () => ({ quota: 1e9, usage: 0 }) }); await v.evaluate(() => { location.hash = "#ajustes" }); pedidos = []; corta = 4; await v.click("#nsvoces button"); await dice("Se ha cortado"); await v.evaluate(() => nsOpen("en")); await dice("Se ha cortado"); assert.equal(await v.evaluate(() => nsVN), 0);
+    await v.evaluate(() => { window.__p = []; new MutationObserver(() => window.__p.push(document.querySelector("#nsvoces span")?.textContent)).observe(document.querySelector("#nsvoces"), { childList: true, subtree: true }) }); corta = 0; await v.click("#nsvoces button"); await dice("Voces puestas"); assert(await v.evaluate(() => __p.some(x => /^(\d+) de 15/.test(x)))); assert.equal(await v.evaluate(() => nsVN), HAYVOZ);
+    await v.click("#nsvoces button"); assert.equal(await v.locator("#nsbarras").count(), 0); await v.evaluate(() => { nsErr.length = 0 }); await v.context().close();
+  });
   await caso("Si se corta la descarga de voces, no se dan por puestas y luego sigue donde iba", async () => { omite(!HAYVOZ, "construida sin voces");
     await portada(); pedidos = []; corta = 4; assert.equal(await p.evaluate(() => nsPuente.baja().then(() => "bien", () => "cortada")), "cortada"); assert.equal(await p.evaluate(() => nsPuente.voces()), 0);
     corta = 0; pedidos = []; const n = await p.evaluate(() => nsPuente.baja()); assert.equal(n, HAYVOZ); return `${n} frases; en el segundo intento pidió ${pedidos.filter(x => x.endsWith(".bin")).length} de 15 archivos`;

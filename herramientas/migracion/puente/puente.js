@@ -62,11 +62,19 @@
   const mira = async () => { if (document.visibilityState === "visible" && !ajena) { const v = await lee("partida", "ventana").catch(() => YO); if (v !== YO) return cede(); for (const k of sin) apunta(k) } };
 
   // Si no se puede guardar (casi siempre, por falta de espacio) se dice y se puede reintentar. La respuesta sigue en memoria
-  function avisaSin() {
-    let a = document.getElementById("nssin"); if (!sin.size) return a?.remove(); if (a || !document.body) return;
-    a = document.createElement("div"); a.id = "nssin"; a.setAttribute("role", "alert"); a.style.cssText = "position:fixed;z-index:60;top:0;left:0;right:0;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 12px) 20px 14px;background:#ffb81c;color:#17202e;font:400 17px/1.35 Gabarito,system-ui,sans-serif;box-shadow:0 5px 0 #b98500";
-    a.innerHTML = `<b style="display:block;font-size:18px">No se ha podido guardar</b><span>Puede que falte espacio en el dispositivo. Libera un poco y reintenta antes de cerrar la app.</span><button type="button" style="${BOTON};display:block;margin-top:10px;min-height:44px;padding:9px 18px;background:#12162e;color:#fff;box-shadow:none">Reintentar</button>`;
-    a.querySelector("button").onclick = () => { for (const k of sin) apunta(k) }; document.body.append(a);
+  const avisaSin = () => barra("nssin", sin.size && { titulo: "No se ha podido guardar", texto: "Puede que falte espacio en el dispositivo. Libera un poco y reintenta antes de cerrar la app.", boton: "Reintentar", toca: () => { for (const k of sin) apunta(k) }, urge: true });
+  // Avisos fijos arriba, uno debajo de otro. Se guardan para volver a ponerlos al cambiar de página
+  const barras = {};
+  function barra(id, b) {
+    if (b) barras[id] = b; else delete barras[id];
+    if (!document.body) return; let z = document.getElementById("nsbarras"); const L = Object.entries(barras); if (!L.length) return z?.remove();
+    if (!z) { z = document.createElement("div"); z.id = "nsbarras"; z.style.cssText = "position:fixed;z-index:60;top:0;left:0;right:0;padding-top:env(safe-area-inset-top,0px);background:#12162e"; document.body.append(z) }
+    for (const x of [...z.children]) if (!barras[x.id]) x.remove();
+    for (const [id, b] of L) { let a = document.getElementById(id);
+      if (!a) { a = document.createElement("div"); a.id = id; a.setAttribute("role", b.urge ? "alert" : "status"); z.append(a) }
+      if (a.b === b) continue; a.b = b; a.style.cssText = `padding:12px 20px 14px;font:400 17px/1.35 Gabarito,system-ui,sans-serif;${b.urge ? "background:#ffb81c;color:#17202e" : "background:#2a3052;color:#fff"}`;
+      a.innerHTML = `<b style="display:block;font-size:18px"></b><span></span>${b.parte === undefined ? "" : `<div aria-hidden="true" style="height:8px;margin-top:10px;border-radius:4px;background:#12162e;overflow:hidden"><div style="height:100%;width:${Math.round(b.parte * 100)}%;background:#ffb81c"></div></div>`}${b.boton ? `<button type="button" style="${BOTON};display:block;margin-top:10px;min-height:44px;padding:9px 18px;box-shadow:none;${b.urge ? "background:#12162e;color:#fff" : ""}"></button>` : ""}`;
+      a.querySelector("b").textContent = b.titulo; a.querySelector("span").textContent = b.texto || ""; const t = a.querySelector("button"); if (t) { t.textContent = b.boton; t.onclick = b.toca } }
   }
 
   // ---- Traer partidas: acepta los archivos de Scriptable y el código NS1. No sustituye: une con lo que haya
@@ -159,7 +167,9 @@
   }
   const baja = avisa => bajando ??= (async () => {
     const c = await caja(), r = await fetch("voces/indice.json", { cache: "no-cache" }); if (!r.ok) throw Error("voces " + r.status);
-    const I = await r.clone().json(); let n = 0;
+    const I = await r.clone().json(); let n = 0, falta = 0; for (const a of I.archivos) if (!(await c.match("voces/" + a.f))) falta += a.bytes;
+    const E = await navigator.storage?.estimate?.().catch(() => null); if (E?.quota && E.quota - E.usage < falta) throw Object.assign(Error("no caben las voces"), { lleno: falta });
+    avisa?.(n, I.archivos.length);
     for (const a of I.archivos) {                              // lo ya descargado no se repite si se corta
       const u = "voces/" + a.f;
       if (!(await c.match(u))) { const x = await fetch(u); if (!x.ok) throw Error(a.f + " " + x.status); const b = await x.blob(); if (b.size !== a.bytes) throw Error(a.f + " incompleto"); await c.put(u, new Response(b)) }
@@ -169,6 +179,22 @@
     for (const q of await c.keys()) { const f = new URL(q.url).pathname.split("/").pop(); if (f.endsWith(".bin") && !I.archivos.some(a => a.f === f)) await c.delete(q) }
     return window.nsVN = await voces();
   })().finally(() => bajando = null);
+  // Lo mismo, contando en pantalla cómo va
+  const mega = b => Math.ceil(b / 1e6) + " MB";
+  async function ponVoces() {
+    if (bajando) return; const di = (titulo, texto, m) => barra("nsvoces", { titulo, texto, ...m }), cierra = { boton: "Cerrar", toca: () => barra("nsvoces") }, otra = { boton: "Reintentar", toca: ponVoces };
+    di("Bajando las voces", "Puedes seguir practicando. No cierres la app.", { parte: 0 });
+    setTimeout(() => document.getElementById("toast")?.setAttribute("hidden", ""));   // la página da aquí las instrucciones de Scriptable, que no valen
+    try {
+      await baja((n, de) => di("Bajando las voces", `${n} de ${de}. Puedes seguir practicando. No cierres la app.`, { parte: n / de }));
+      const b = document.querySelector("[data-act=voz]"); if (b) { b.disabled = true; b.className = "alt"; b.textContent = "Voz natural: puesta" }
+      di("Voces puestas", "Ya suenan también sin conexión.", cierra);
+    } catch (e) {
+      const lleno = e?.lleno || e?.name === "QuotaExceededError"; if (!lleno && navigator.onLine) fallos.push("voces: " + e);
+      if (lleno) di("No caben las voces", `${e.lleno ? `Hacen falta unos ${mega(e.lleno)} libres. ` : ""}Libera espacio en el dispositivo y reintenta. Mientras, se usa la voz del sistema.`, otra);
+      else di("Se ha cortado la descarga", "Lo que ya ha bajado se conserva. Comprueba la conexión y reintenta.", otra);
+    }
+  }
   const b64 = u => { let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s) };
   window.nsVoz = async K => {
     if (!window.nsVN || !indice) return null;
@@ -179,9 +205,15 @@
 
   // ---- Lo que las páginas piden con nsAsk: poner las voces o buscar versión. El dictado no se ofrece: la página pasa sola a escribir
   let ask = null;
-  Object.defineProperty(window, "nsAsk", { get: () => ask, set: a => { ask = null; if (a?.voz) baja().catch(e => fallos.push(String(e))); else if (a?.busca) busca() } });
+  Object.defineProperty(window, "nsAsk", { get: () => ask, set: a => { ask = null; if (a?.voz) ponVoces(); else if (a?.busca) busca() } });
   window.nsCancel = window.nsPlanB = () => {};
   const busca = async () => { let e = 0; try { const r = await navigator.serviceWorker?.getRegistration(); if (r) { await r.update(); if (r.installing || r.waiting) e = window.nsV + 1 } } catch { e = -1 } window.nsEst = e; window.nsPinta?.() };
+
+  // Una versión nueva se instala entera al lado de la que se usa y solo entra al abrir la app, antes de cargar nada: nunca se mezclan archivos de dos versiones
+  async function estrena() {
+    const r = await navigator.serviceWorker?.getRegistration().catch(() => null); if (!r?.waiting || !navigator.serviceWorker.controller) return false;
+    const cambia = new Promise(ok => { navigator.serviceWorker.oncontrollerchange = () => ok(true); setTimeout(() => ok(false), 4000) }); r.waiting.postMessage("entra"); return cambia;
+  }
 
   // ---- Cambiar de página: igual que en Scriptable, se retiran los oyentes de la anterior
   let oyentes = []; const paginas = {};
@@ -199,13 +231,14 @@
     document.open(); document.write(h.replace("<head>", () => "<head>" + cabecera)); document.close();
     letras.forEach(f => document.fonts.add(f)); scrollTo(0, 0);
     if (id === "hub") window.nsProgreso?.();
-    document.addEventListener("visibilitychange", mira); if (sin.size) avisaSin();   // document.open quita los oyentes y vacía la página
+    document.addEventListener("visibilitychange", mira); for (const k in barras) barra(k, barras[k]);   // document.open quita los oyentes y vacía la página
   };
 
   window.nsPuente = { trae, prepara, acepta, copias, vuelve, resumen: k => resume(partida[k] ? JSON.parse(partida[k]) : null), baja, espera: () => ultimo, lee, exporta: k => partida[k], voces };
   (async () => {
     if (!(window.CSS && CSS.supports("color", "light-dark(#000,#fff)"))) throw Error("Hace falta iOS 17.5 o posterior");
-    await manda(); for (const k of ["en", "ma"]) partida[k] = (await lee("partida", k)) || null;
+    await manda(); if (await estrena()) return location.reload();
+    for (const k of ["en", "ma"]) partida[k] = (await lee("partida", k)) || null;
     window.nsVN = await voces();
     letras = await Promise.all([["Gabarito", "400 900"], ["KM", "400"], ["KI", "400"], ["K2", "400"]].map(async ([n, w]) => new FontFace(n, await (await fetch(`letras/${n}.woff2`)).arrayBuffer(), { weight: w }).load()));
     navigator.serviceWorker?.register("sw.js"); navigator.storage?.persist?.();
