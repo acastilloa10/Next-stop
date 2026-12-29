@@ -173,7 +173,7 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
   });
   await caso("Dos ventanas: aunque la primera no se entere, su guardado no entra", async () => {
     const v = await nueva({}, () => { delete window.BroadcastChannel }); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button"); const w = await otra(v); await sube(w, 500); await w.evaluate(() => nsPuente.espera());
-    assert.equal(await v.locator("#nsotra").count(), 0); await sube(v, 440); await cartel(v); assert(/no se ha guardado/.test(await v.locator("#nsotra").innerText())); assert.equal((await ahora(w, "en")).xp, 500); assert.deepStrictEqual(await v.evaluate(() => nsErr), []);
+    assert.equal(await v.locator("#nsotra").count(), 0); await sube(v, 440); await cartel(v); assert(/está sin guardar/.test(await v.locator("#nsotra").innerText())); assert.equal((await ahora(w, "en")).xp, 500); assert.deepStrictEqual(await v.evaluate(() => nsErr), []);
     await w.reload(); await w.waitForSelector(".sj"); assert.equal((await ahora(w, "en")).xp, 500); await v.context().close();
   });
   await caso("Dos ventanas: al volver a una que dormía, sale el cartel sin tocar nada", async () => {
@@ -185,6 +185,35 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     await v.click("#nssin [data-oculta]"); assert.equal(await v.locator("#nssin").count(), 0); await sube(v, 451); await v.waitForSelector("#nssin"); await v.click("#nssin [data-toca]"); await v.evaluate(() => nsPuente.espera()); assert.equal(await v.locator("#nssin").count(), 1); await v.evaluate(() => { window.__lleno = 0 }); await v.click("#nssin [data-toca]"); await v.waitForSelector("#nssin", { state: "detached" }); assert.equal((await ahora(v, "en")).xp, 451); await v.context().close();
   });
 
+  // Con `lleno` en "ventana" solo falla tomar el mando; con "todo", cualquier escritura de la partida
+  const LLENO = v => v.evaluate(() => localStorage.setItem("__lleno", "todo")), CABE = v => v.evaluate(() => localStorage.removeItem("__lleno")), PONLLENO = () => { const P = IDBObjectStore.prototype, o = P.put; P.put = function (...a) { if (this.name === "partida" && localStorage.getItem("__lleno")) throw new DOMException("lleno", "QuotaExceededError"); return o.apply(this, a) } };
+  const enIngles = async v => { await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button") }, xpDe = v => v.evaluate(() => JSON.parse(nsSave.en).xp);
+  await caso("Sin espacio y otra ventana: lo que no se pudo guardar pasa a la nueva", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await enIngles(v); await LLENO(v); await sube(v, 450); await v.waitForSelector("#nssin"); await CABE(v);
+    const w = await otra(v); await cartel(v); assert.equal(await xpDe(w), 450); assert.equal((await ahora(w, "en")).xp, 450); await v.waitForFunction(() => /está guardado/.test(document.querySelector("#nsotra").textContent)); assert.equal(await v.evaluate(() => sessionStorage.getItem("ns-sin-en")), null); await v.context().close();
+  });
+  await caso("Sin espacio y una ventana que no se entera: lo pendiente se suma al seguir en ella, sin borrar lo de la otra", async () => {
+    const v = await nueva({}, `delete window.BroadcastChannel;(${PONLLENO})()`); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await enIngles(v); await LLENO(v); await v.evaluate(() => { const o = JSON.parse(nsSave.en); o.days["2026-01-05"] = 4; nsSave.en = JSON.stringify(o) }); await v.waitForSelector("#nssin"); await CABE(v);
+    const w = await otra(v); await sube(w, 500); await w.evaluate(() => nsPuente.espera()); await v.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await cartel(v); assert(/está sin guardar/.test(await v.locator("#nsotra").innerText()));
+    await v.click("#nsotra button"); await v.waitForSelector(".sj"); const z = await ahora(v, "en"); assert.equal(z.xp, 500); assert.equal(z.days["2026-01-05"], 4); await v.context().close();
+  });
+  await caso("Sin espacio al abrir: se abre con el progreso, avisa y guarda en cuanto puede", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await LLENO(v); await v.reload(); await v.waitForSelector(".sj"); await v.waitForSelector("#nssin"); assert.equal(await xpDe(v), 420); await enIngles(v); await sube(v, 450); await v.evaluate(() => nsPuente.espera());
+    await v.reload(); await v.waitForSelector(".sj"); assert.equal(await xpDe(v), 450, "la recarga pierde lo pendiente"); await CABE(v); await v.click("#nssin [data-toca]"); await v.waitForSelector("#nssin", { state: "detached" }); assert.equal((await ahora(v, "en")).xp, 450); await v.context().close();
+  });
+  await caso("Sin espacio al abrir una segunda ventana: la primera sigue mandando y la segunda no la pisa", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await enIngles(v); await LLENO(v); const w = await otra(v); await w.waitForSelector("#nssin"); assert.equal(await v.locator("#nsotra").count(), 0); await CABE(v);
+    await sube(v, 430); await v.evaluate(() => nsPuente.espera()); await enIngles(w); await sube(w, 425); await cartel(w); assert.equal((await ahora(v, "en")).xp, 430); assert.equal(await v.locator("#nsotra").count(), 0); await v.context().close();
+  });
+  await caso("Sin espacio en las dos ventanas: al reintentar en la segunda, recibe lo pendiente de la primera", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await enIngles(v); await LLENO(v); await sube(v, 450); await v.waitForSelector("#nssin");
+    const w = await otra(v); await w.waitForSelector("#nssin"); assert.equal(await xpDe(w), 420); await CABE(v); await w.click("#nssin [data-toca]"); await cartel(v); await w.waitForFunction(() => { try { return JSON.parse(nsSave.en).xp === 450 } catch { return false } });
+    assert.equal((await ahora(w, "en")).xp, 450); await v.waitForFunction(() => /está guardado/.test(document.querySelector("#nsotra").textContent)); assert.equal(await w.locator("#nssin").count(), 0); await v.context().close();
+  });
+  await caso("Volver a una copia después de un guardado fallido: lo sustituido no vuelve al abrir de nuevo", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...EN, xp: 430 })); await enIngles(v); await LLENO(v); await sube(v, 550); await v.waitForSelector("#nssin"); await CABE(v);
+    await v.evaluate(async () => { const c = (await nsPuente.copias()).find(c => c.hay?.xp === 420); await nsPuente.vuelve([c.id]) }); assert.equal(await v.locator("#nssin").count(), 0); await v.reload(); await v.waitForSelector(".sj"); assert.equal(await xpDe(v), 420); assert.equal((await ahora(v, "en")).xp, 420); await v.context().close();
+  });
   await caso("Versión nueva: no cambia nada a mitad, entra al volver a abrir y conserva la partida y las voces", async () => {
     const D2 = fs.mkdtempSync(path.join(require("os").tmpdir(), "ns-v2-")); fs.cpSync(DIST, D2, { recursive: true }); const toca = (f, a, z) => { const t = fs.readFileSync(path.join(D2, f), "utf8"); assert(t.includes(a), f); fs.writeFileSync(path.join(D2, f), t.replace(a, z)) };
     toca("sw.js", "ns-base-", "ns-base-v2-"); for (const id of ["hub", "en"]) toca(`paginas/${id}.html`, "</body>", "<i id=v2></i></body>");
