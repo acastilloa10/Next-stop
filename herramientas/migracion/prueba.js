@@ -255,6 +255,17 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     const v = await pendiente(); await v.evaluate(() => { window.__calla = 1; const o = BroadcastChannel.prototype.postMessage; BroadcastChannel.prototype.postMessage = function (m) { if (!(window.__calla && m.lista)) o.call(this, m) } }); const w = await otra(v); await cartel(v); assert.equal(await xpDe(w), 430);
     await w.evaluate(async () => { const c = (await nsPuente.copias()).find(c => c.hay?.xp === 420); await nsPuente.vuelve([c.id]) }); await v.evaluate(() => { window.__calla = 0 }); const x = await otra(v); await x.waitForTimeout(500); assert.equal(await xpDe(x), 420); assert.equal((await ahora(x, "en")).xp, 420); await v.context().close();
   });
+  await caso("Volver a una copia: no la deshace lo que ya venía de camino de otra ventana", async () => {
+    const v = await pendiente(); await v.evaluate(() => { const o = BroadcastChannel.prototype.postMessage; BroadcastChannel.prototype.postMessage = function (m) { if (m.lista) { window.__suelta = () => o.call(this, m) } else o.call(this, m) } }); const w = await otra(v); await cartel(v);
+    // el mensaje llega con la vuelta a la copia a medias: se retrasa su final para que esté esperando
+    await w.evaluate(async () => { const c = (await nsPuente.copias()).find(c => c.hay?.xp === 420), P = IDBObjectStore.prototype, o = P.get; let n = 0; P.get = function (...a) { const r = o.apply(this, a); if (this.name === "copia" && !n++) window.__leida = 1; return r };
+      const g = IDBTransaction.prototype, com = Object.getOwnPropertyDescriptor(g, "oncomplete"); Object.defineProperty(g, "oncomplete", { configurable: true, set(f) { com.set.call(this, () => setTimeout(f, window.__leida ? 600 : 0)) } }); window.__v = nsPuente.vuelve([c.id]) }); await v.evaluate(() => __suelta());
+    await w.waitForTimeout(2500); await w.waitForSelector(".sj"); assert.equal(await xpDe(w), 420); assert.equal((await ahora(w, "en")).xp, 420); await v.context().close();
+  });
+  await caso("Volver a una copia: tampoco la deshace una ventana dormida que se abre de nuevo después", async () => {
+    const v = await pendiente(), w = await v.context().newPage(); await w.addInitScript(() => { delete window.BroadcastChannel }); await w.goto(URL0); await w.waitForSelector(".sj");
+    await w.evaluate(async () => { const c = (await nsPuente.copias()).find(c => c.hay?.xp === 420); await nsPuente.vuelve([c.id]) }); await v.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await cartel(v); await v.click("#nsotra button"); await v.waitForSelector(".sj"); assert.equal(await xpDe(v), 420); assert.equal((await ahora(v, "en")).xp, 420); await v.context().close();
+  });
   await caso("Volver a una copia después de un guardado fallido: lo sustituido no vuelve al abrir de nuevo", async () => {
     const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...EN, xp: 430 })); await enIngles(v); await LLENO(v); await sube(v, 550); await v.waitForSelector("#nssin"); await CABE(v);
     await v.evaluate(async () => { const c = (await nsPuente.copias()).find(c => c.hay?.xp === 420); await nsPuente.vuelve([c.id]) }); assert.equal(await v.locator("#nssin").count(), 0); await v.reload(); await v.waitForSelector(".sj"); assert.equal(await xpDe(v), 420); assert.equal((await ahora(v, "en")).xp, 420); await v.context().close();
