@@ -18,14 +18,14 @@
     for (const k of K) if (!(motivo && nuevas[k] === "") && !vale(nuevas[k])) throw Error("La partida no es válida");
     const t = (await base()).transaction(["partida", "copia"], "readwrite"), P = t.objectStore("partida"), C = t.objectStore("copia");
     const fin = new Promise((ok, no) => { t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error || Error("No se ha podido guardar")) });
-    for (const k of K) {
+    try { for (const k of K) {
       const antes = await pide(P.get(k)) || "", id = `${k}|${motivo || dia()}`;
       if (antes !== nuevas[k] && (motivo || antes && !(await pide(C.getKey(id))))) { C.put(antes, id); if (motivo) copias[k] = id }
       const todas = (await pide(C.getAllKeys())).filter(x => x.startsWith(k + "|")), hora = x => x.slice(-24);
       todas.filter(x => /^..\|\d{4}-/.test(x)).sort().slice(0, -MAX).forEach(x => C.delete(x));
       todas.filter(x => /^..\|antes de /.test(x)).sort((x, y) => hora(x) < hora(y) ? -1 : 1).slice(0, -ANTES).forEach(x => C.delete(x));
       if (nuevas[k]) P.put(nuevas[k], k); else P.delete(k);
-    }
+    } } catch (e) { fin.catch(() => {}); try { t.abort() } catch {} throw e }   // sin esto quedaría guardada solo una asignatura
     await fin; return copias;
   }
   const partida = { en: null, ma: null }, cola = {};
@@ -76,6 +76,9 @@
     }
     return { planes, malos };
   }
+  // Mismos datos, sin mirar el orden de las claves ni las listas vacías que añade la unión
+  const limpia = v => { if (!v || typeof v !== "object") return v; if (Array.isArray(v)) return v.length ? v.map(x => limpia(x) ?? null) : undefined; const o = {}; for (const k of Object.keys(v).sort()) { const x = limpia(v[k]); if (x !== undefined) o[k] = x } return Object.keys(o).length ? o : undefined };
+  const igual = (a, b) => JSON.stringify(limpia(a)) === JSON.stringify(limpia(b));
   const LOCAL = { en: "nextstop", ma: "nsmates" };
   async function pon(nuevas, motivo) {
     const copias = await guarda(nuevas, `${motivo} ${new Date().toISOString()}`); quieta = true;
@@ -83,7 +86,10 @@
     return copias;
   }
   // La unión se repite aquí con lo último guardado: entre el resumen y el sí puede haber cambiado
-  async function acepta(planes) { await ultimo; return pon(Object.fromEntries(planes.map(({ k, trae }) => [k, JSON.stringify(une(k, partida[k] && JSON.parse(partida[k]), trae))])), "antes de traer") }
+  async function acepta(planes) { await ultimo; const nuevas = {};
+    for (const { k, trae } of planes) { const hay = partida[k] ? JSON.parse(partida[k]) : null, o = une(k, hay, trae); if (!hay || !igual(hay, o)) nuevas[k] = JSON.stringify(o) }
+    return Object.keys(nuevas).length ? pon(nuevas, "antes de traer") : {};
+  }
   async function trae(texto) { const { planes, malos } = prepara([{ texto }]); if (malos.length) throw Error(malos[0].motivo); await acepta(planes); return planes[0].k }
   // Copias que se pueden recuperar, la más nueva primero
   async function copias() {

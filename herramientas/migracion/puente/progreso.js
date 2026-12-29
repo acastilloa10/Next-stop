@@ -3,7 +3,7 @@
 (() => {
   const NOMBRE = { en: "Inglés", ma: "Matemáticas" }, ARCHIVO = { en: "NextStop-partida.json", ma: "NextStop-mates.json" }, COLOR = { en: "#d6380f", ma: "#1d4ed8" }, TOPE = 2e7;
   const E = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const n = x => Number(x).toLocaleString("es-ES"), nivel = l => l ? String(l).replace(/^L(\d)$/, (_, d) => +d + 1) : "Sin elegir", pl = (x, a, b) => `${n(x)} ${x === 1 ? a : b}`;
+  const n = x => Number(x).toLocaleString("es-ES"), nivel = l => l ? String(l).replace(/^L(\d)$/, (_, d) => +d + 1) : "sin elegir", pl = (x, a, b) => `${n(x)} ${x === 1 ? a : b}`;
   const CSS = `
 .trg{font:700 17px/1.2 Gabarito,system-ui,sans-serif;display:block;margin:0 auto;width:calc(100% - 40px);max-width:720px;min-height:54px;padding:13px 22px;border:0;border-radius:18px;background:var(--amb);color:#17202e;box-shadow:0 5px 0 #b98500;cursor:pointer;margin-bottom:22px;touch-action:manipulation}
 .pgd{all:unset;position:fixed;inset:0;z-index:30;box-sizing:border-box;width:100%;height:100dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:#fff;font:400 18px/1.4 Gabarito,system-ui,sans-serif}.pgd:not([open]){display:none}
@@ -12,7 +12,7 @@
 .pgd .bt:focus-visible,.trg:focus-visible,.pgd input:focus-visible+.bt,.pgd textarea:focus-visible,.pgd .cp button:focus-visible{outline:4px solid var(--amb);outline-offset:3px}.pgd .bt.a:focus-visible,.trg:focus-visible,.pgd input:focus-visible+.bt.a{outline-color:#fff}
 .pgd input[type=file]{position:absolute;width:1px;height:1px;opacity:0}.pgd textarea{box-sizing:border-box;width:100%;margin-top:12px;padding:12px 14px;border:2px solid #4a5280;border-radius:14px;background:#1b2040;color:#fff;font:400 17px/1.4 Gabarito,system-ui,sans-serif;resize:vertical}.pgd textarea::placeholder{color:#a9b0d0}
 .pgd .dos{display:flex;flex-wrap:wrap;gap:0 12px}.pgd .dos .bt{flex:1 1 150px}
-.pgd .as{margin-top:18px;border-radius:20px;background:var(--c);padding:16px 18px 18px}.pgd .as h3{margin:0 0 8px;font-size:28px}.pgd table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.pgd th,.pgd td{text-align:right;padding:7px 0 7px 8px;font-weight:400;font-size:16px;overflow-wrap:anywhere}.pgd tr>:first-child{text-align:left;padding-left:0}.pgd thead th{font-size:15px;font-weight:700}.pgd tbody tr{border-top:1px solid #ffffff4d}.pgd td:last-child{font-weight:900;font-size:18px}
+.pgd .as{margin-top:18px;border-radius:20px;background:var(--c);padding:16px 18px 18px}.pgd .as h3{margin:0 0 8px;font-size:28px}.pgd table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.pgd th,.pgd td{text-align:right;padding:7px 0 7px 8px;font-weight:400;font-size:16px;white-space:nowrap}.pgd tr>:first-child{text-align:left;padding-left:0;white-space:normal}.pgd thead th{font-size:15px;font-weight:700}.pgd tbody tr{border-top:1px solid #ffffff4d}.pgd td:last-child{font-weight:900;font-size:18px}@media(max-width:360px){.pgd .as{padding-inline:14px}.pgd th,.pgd td,.pgd td:last-child{font-size:14px;padding-left:6px}.pgd thead th{font-size:13px}}
 .pgd .av{margin-top:14px;padding:12px 16px;border-radius:16px;background:var(--amb);color:#17202e;font-size:17px;line-height:1.35}.pgd .av b{display:block;color:inherit;font-size:18px}.pgd .as .av{margin-top:12px}.pgd .av span{overflow-wrap:anywhere}.pgd .av:empty{display:none}
 .pgd .cp{list-style:none;margin:10px 0 0;padding:0}.pgd .cp button{all:unset;box-sizing:border-box;display:block;width:100%;padding:12px 0;min-height:54px;border-top:1px solid #ffffff2e;cursor:pointer}.pgd .cp b{display:block}.pgd .cp span{color:#c9cee6;font-size:16px}`;
   let d, cambio, vez = 0;
@@ -20,7 +20,7 @@
   const q = s => d.querySelector(s);
   const pinta = (titulo, html) => { vez++; d.querySelector(".in").innerHTML = `<header><div><h2 id="pgt" tabindex="-1">${titulo}</h2></div></header>${html}`; d.scrollTop = 0; q("h2").focus({ preventScroll: true }) };
   const avisa = (sel, titulo, texto) => { const a = q(sel); if (a) a.innerHTML = `<b>${E(titulo)}</b><span>${E(texto)}</span>` };
-  const tabla = (cab, filas) => `<table><thead><tr><th><span hidden>Dato</span></th>${cab.map(x => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${[["Nivel", r => nivel(r?.lvl)], ["Puntos", r => n(r?.xp || 0)], ["Lecciones superadas", r => n(r?.lecciones || 0)], ["Días con ejercicios", r => n(r?.dias || 0)]].map(([t, f]) => `<tr><th scope="row">${t}</th>${filas.map(r => `<td>${E(f(r))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const tabla = (cab, filas) => `<table><thead><tr><th><span hidden>Dato</span></th>${cab.map(x => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${[["Nivel", r => r?.lvl ? nivel(r.lvl) : "–"], ["Puntos", r => n(r?.xp || 0)], ["Lecciones", r => n(r?.lecciones || 0)], ["Días de práctica", r => n(r?.dias || 0)]].map(([t, f]) => `<tr><th scope="row">${t}</th>${filas.map(r => `<td>${E(f(r))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   const fecha = c => { const x = /T/.test(c.cuando) ? new Date(c.cuando) : new Date(c.cuando + "T12:00"); return x.toLocaleDateString("es-ES", { day: "numeric", month: "long" }) + (/T/.test(c.cuando) ? ", " + x.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : "") };
   const PORQUE = { "antes de traer": "Antes de traer progreso", "antes de volver": "Antes de volver a una copia", "": "Copia del día" };
 
@@ -38,7 +38,7 @@
     q("#pgi").onclick = () => { const t = q("#pgc").value.trim(); t ? lee([{ nombre: "Código", texto: t }]) : avisa("#pga", "Falta el código", "Pégalo en el recuadro y vuelve a tocar «Cargar código».") };
     d.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => exporta(b.dataset.ex)); q("#pgx").onclick = cierra;
     const esta = vez, L = await nsPuente.copias().catch(() => []); if (esta !== vez || !L.length) return;
-    q("#pgl").innerHTML = `<h3>Volver a una copia</h3><p>La app guarda una copia al día y otra antes de cada cambio grande.</p><ul class="cp">${L.map((c, i) => `<li><button type="button" data-cp="${i}"><b>${NOMBRE[c.k]} · ${E(fecha(c))}</b><span>${PORQUE[c.motivo] ?? "Copia"}. ${c.hay ? `Nivel ${E(nivel(c.hay.lvl)).toLowerCase() === "sin elegir" ? "sin elegir" : E(nivel(c.hay.lvl))}, ${pl(c.hay.xp, "punto", "puntos")}` : "Sin progreso"}</span></button></li>`).join("")}</ul>`;
+    q("#pgl").innerHTML = `<h3>Volver a una copia</h3><p>La app guarda una copia al día y otra antes de cada cambio grande.</p><ul class="cp">${L.map((c, i) => `<li><button type="button" data-cp="${i}"><b>${NOMBRE[c.k]} · ${E(fecha(c))}</b><span>${PORQUE[c.motivo] ?? "Copia"}. ${c.hay ? `Nivel ${E(nivel(c.hay.lvl))}, ${pl(c.hay.xp, "punto", "puntos")}` : "Sin progreso"}</span></button></li>`).join("")}</ul>`;
     d.querySelectorAll("[data-cp]").forEach(b => b.onclick = () => confirma(L[+b.dataset.cp]));
   }
 

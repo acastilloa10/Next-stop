@@ -6,7 +6,7 @@ Orden pensado para tener pronto algo que probar en el iPhone. Una ronda es una e
 
 | Tarea | Quién | Depende de | Rondas | Se acepta cuando |
 |---|---|---|---:|---|
-| **T1 · Pantalla «Traer mi progreso»** y exportar, con el estilo de la app | Claude | — | 1–2 | Une las dos asignaturas desde archivos, enseña el resumen y permite volver atrás; pruebas con partidas dañadas |
+| **T1 · Pantalla «Traer mi progreso»** y exportar, con el estilo de la app. **Hecha, pendiente de revisión** (`puente/progreso.js`) | Claude | — | 1 | Une las dos asignaturas desde archivos, enseña el resumen y permite volver atrás; pruebas con partidas dañadas |
 | **T2 · Construir y publicar** con GitHub Actions; iconos PNG para iPhone | Claude | Pages activado para publicar | 1 | La construcción pasa las pruebas y no publica si fallan |
 | **T3 · Robustez:** cambio de versión, dos ventanas, falta de espacio, progreso de la descarga de voces | Claude | T1 | 1–2 | Cada caso tiene su prueba |
 | **T4 · Prueba en iPhone real** con la lista de abajo | Propietario, con guía | T1, T2 | — | Lista completa sin fallos graves |
