@@ -260,21 +260,21 @@ async function vPlay(k,rate,vale){ let y;try{y=await vPcm(k)}catch{if(!vale())re
 async function say(lines,rate=1,onLine,quiet){ lines=[].concat(lines).map(x=>typeof x==="string"?{text:x}:{...x}).filter(l=>l.text); if(!lines.length)return true; const id=++sayId; cut28();vStop(); sy?.cancel();
   // Si nadie dice quién habla, todas las líneas llevan la misma voz
   const v0=lines.every(l=>l.v===undefined)?vSex(lines.map(l=>l.text).join(" ")):0; lines.forEach(l=>{if(l.v===undefined)l.v=v0;l.v=l.v?1:0});
-  // Una escena utiliza el mismo motor de principio a fin.
-  const scene27=!!document.querySelector("#run.read27:not([hidden])");
-  if(window.nsVoz&&!scene27&&window.nsVN){
+  // Una lectura usa la misma voz de principio a fin: grabaciones si están todas; si falta alguna, la del sistema entera
+  if(window.nsVoz&&window.nsVN){
     const K=lines.map(l=>vk(l.k||l.text,l.v));
     if(K.some(k=>!VZ.has(k)))await vGet(K).catch(()=>{});
     if(id!==sayId)return true;
-    if(K.length&&VZ.has(K[0])){
-      for(let i=0;i<lines.length;i++){
+    if(K.length&&K.every(k=>VZ.has(k))){
+      let mal=0; for(let i=0;i<lines.length;i++){
         const pause=(lines[i].p||0)+(i?220:0);
         if(pause)await new Promise(r=>setTimeout(r,pause));
         if(id!==sayId)return true;
-        if(VZ.has(K[i]))onLine?.(i);
-        const ok=VZ.has(K[i])&&await vPlay(K[i],rate,()=>id===sayId).catch(()=>0);
+        onLine?.(i);
+        const ok=await vPlay(K[i],rate,()=>id===sayId).catch(()=>0);
         if(id!==sayId)return true;
-        if(!ok){const offset=i,cb=onLine;lines=lines.slice(i);lines[0].p=0;onLine=cb?(j=>cb(j<0?j:offset+j)):null;break}
+        if(ok)mal=0; else if(i===0)break; // si la primera no suena, la lee entera el sistema; si falla otra, se salta y sigue la misma voz
+        else if(++mal>1){onLine?.(-1);if(!quiet)toast("Se ha cortado el audio. Tócalo otra vez.");return false}
         if(i===K.length-1){onLine?.(-1);return true}
       }
     }
