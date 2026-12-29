@@ -29,10 +29,11 @@
     await fin; return copias;
   }
   const partida = { en: null, ma: null }, cola = {};
-  let ultimo = Promise.resolve(), quieta = false;   // quieta: tras traer una partida, la página que se acaba de cerrar ya no puede pisarla con un guardado tardío
+  let ultimo = Promise.resolve(), quieta = 0;   // 1: tras traer una partida, la página que se acaba de cerrar ya no puede pisarla. 2: hay un cambio grande a medias
+  let tarde = {};                                   // lo que llega con un cambio a medias: se descarta si sale bien y se guarda si falla
   const apunta = k => { if (cola[k]) return; cola[k] = 1; ultimo = ultimo.then(() => { cola[k] = 0; return partida[k] && guarda({ [k]: partida[k] }) }).catch(e => fallos.push("guardar " + k + ": " + e)) };
   window.nsSave = {};
-  for (const k of ["en", "ma"]) Object.defineProperty(window.nsSave, k, { enumerable: true, get: () => partida[k], set: v => { if (!quieta && typeof v === "string" && v && v !== partida[k]) { partida[k] = v; apunta(k) } } });
+  for (const k of ["en", "ma"]) Object.defineProperty(window.nsSave, k, { enumerable: true, get: () => partida[k], set: v => { if (typeof v !== "string" || !v || v === partida[k]) return; if (quieta) { if (quieta === 2) tarde[k] = v; return } partida[k] = v; apunta(k) } });
   window.nsState = () => JSON.stringify(window.nsSave);
 
   // ---- Traer partidas: acepta los archivos de Scriptable y el código NS1. No sustituye: une con lo que haya
@@ -72,7 +73,7 @@
     for (const { nombre, texto, error } of textos) try { if (error) throw Error(error); const { k, o } = lectura(texto); L[k].push(o) } catch (e) { malos.push({ nombre, motivo: e.message }) }
     for (const k of ["en", "ma"]) if (L[k].length) {
       const trae = L[k].reduce((a, b) => une(k, a, b), null), hay = partida[k] ? JSON.parse(partida[k]) : null, queda = une(k, hay, trae), eps = L[k].map(o => o.ep || 0);
-      planes.push({ k, trae, aqui: resume(hay), viene: resume(trae), queda: resume(queda), ep: llena(hay) ? Math.sign((trae.ep || 0) - (hay.ep || 0)) : 0, epArchivos: new Set(eps).size > 1 });
+      planes.push({ k, trae, aqui: resume(hay), viene: resume(trae), queda: resume(queda), ep: llena(hay) ? Math.sign((trae.ep || 0) - (hay.ep || 0)) : 0, epArchivos: new Set(eps).size > 1, antes: partida[k] });
     }
     return { planes, malos };
   }
@@ -80,27 +81,39 @@
   const limpia = v => { if (!v || typeof v !== "object") return v; if (Array.isArray(v)) return v.length ? v.map(x => limpia(x) ?? null) : undefined; const o = {}; for (const k of Object.keys(v).sort()) { const x = limpia(v[k]); if (x !== undefined) o[k] = x } return Object.keys(o).length ? o : undefined };
   const igual = (a, b) => JSON.stringify(limpia(a)) === JSON.stringify(limpia(b));
   const LOCAL = { en: "nextstop", ma: "nsmates" };
-  async function pon(nuevas, motivo) {
-    const copias = await guarda(nuevas, `${motivo} ${new Date().toISOString()}`); quieta = true;
-    for (const k in nuevas) { partida[k] = nuevas[k] || null; try { nuevas[k] ? localStorage.setItem(LOCAL[k], nuevas[k]) : localStorage.removeItem(LOCAL[k]) } catch { try { localStorage.removeItem(LOCAL[k]) } catch {} } }
-    return copias;
+  // Un cambio grande va solo: espera a que acaben los guardados pendientes, congela la partida y comprueba que sigue siendo
+  // la que se enseñó en el resumen (`antes`). Si no lo es, no guarda nada y lo dice (`cambio`) para volver a preguntar
+  let fila = Promise.resolve();
+  const aparte = (...a) => { const p = fila.then(() => aSolas(...a)); fila = p.catch(() => {}); return p };
+  async function aSolas(antes, motivo, calcula) {
+    for (let u; u !== ultimo;) { u = ultimo; await u }
+    const estaba = quieta; quieta = estaba || 2; tarde = {};
+    try {
+      for (const k in antes) if (antes[k] !== partida[k]) throw Object.assign(Error("Tu progreso ha cambiado mientras mirabas el resumen"), { cambio: true });
+      const nuevas = await calcula(); if (!Object.keys(nuevas).length) { suelta(estaba); return {} }
+      const copias = await guarda(nuevas, `${motivo} ${new Date().toISOString()}`);
+      for (const k in nuevas) partida[k] = nuevas[k] || null;
+      for (const k in nuevas) local(k);
+      for (const k in nuevas) delete tarde[k];                        // la otra asignatura no ha cambiado: lo suyo sí se guarda
+      for (const k in tarde) { partida[k] = tarde[k]; apunta(k) } tarde = {}; quieta = 1;
+      return copias;
+    } catch (e) { suelta(estaba); throw e }
   }
-  // La unión se repite aquí con lo último guardado: entre el resumen y el sí puede haber cambiado
-  async function acepta(planes) { await ultimo; const nuevas = {};
+  const suelta = estaba => { quieta = estaba; const T = tarde; tarde = {}; for (const k in T) window.nsSave[k] = T[k] };
+  const local = k => { try { partida[k] ? localStorage.setItem(LOCAL[k], partida[k]) : localStorage.removeItem(LOCAL[k]) } catch { try { localStorage.removeItem(LOCAL[k]) } catch {} } };
+  const acepta = planes => aparte(Object.fromEntries(planes.map(p => [p.k, p.antes])), "antes de traer", () => { const nuevas = {};
     for (const { k, trae } of planes) { const hay = partida[k] ? JSON.parse(partida[k]) : null, o = une(k, hay, trae); if (!hay || !igual(hay, o)) nuevas[k] = JSON.stringify(o) }
-    return Object.keys(nuevas).length ? pon(nuevas, "antes de traer") : {};
-  }
-  async function trae(texto) { const { planes, malos } = prepara([{ texto }]); if (malos.length) throw Error(malos[0].motivo); await acepta(planes); return planes[0].k }
+    return nuevas });
+  // Sin pantalla no hay a quien preguntar: si la partida cambia a mitad, se vuelve a unir con la nueva
+  async function trae(texto) { for (let i = 0; ; i++) { const { planes, malos } = prepara([{ texto }]); if (malos.length) throw Error(malos[0].motivo); try { await acepta(planes); return planes[0].k } catch (e) { if (!e.cambio || i > 4) throw e } } }
   // Copias que se pueden recuperar, la más nueva primero
   async function copias() {
     const C = (await base()).transaction("copia").objectStore("copia"), [K, V] = await Promise.all([pide(C.getAllKeys()), pide(C.getAll())]);
     return K.map((id, i) => { const m = /^(en|ma)\|(antes de \w+ )?(.+)$/.exec(id); try { return m && { id, k: m[1], motivo: (m[2] || "").trim(), cuando: m[3], hay: V[i] ? resume(JSON.parse(V[i])) : null } } catch { return null } }).filter(Boolean).sort((a, b) => a.cuando < b.cuando ? 1 : -1);
   }
-  async function vuelve(ids) {
-    await ultimo; const nuevas = {};
+  const vuelve = (ids, antes = {}) => aparte(antes, "antes de volver", async () => { const nuevas = {};
     for (const id of ids) { const t = await lee("copia", id); if (typeof t !== "string") throw Error("Esa copia ya no está"); nuevas[id.slice(0, 2)] = t }
-    return pon(nuevas, "antes de volver");
-  }
+    return nuevas });
 
   // ---- Voces: archivos binarios en caché. Se lee solo el trozo de cada frase
   let indice, bajando; const trozos = {};
@@ -143,7 +156,7 @@
   let letras = [];
   window.nsOpen = async id => {
     const h = await pagina(id);
-    if (id !== "hub") quieta = false;
+    if (id !== "hub") quieta = 0;
     window.nsStopEnglish?.(); window.nsStopEnglish = null; window.nsPinta = null;
     oyentes.forEach(([t, n, f, o]) => t.removeEventListener(n, f, o)); oyentes = [];
     try { history.replaceState(null, "", location.pathname) } catch {}

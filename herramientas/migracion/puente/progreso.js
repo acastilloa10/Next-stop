@@ -43,14 +43,14 @@
   }
 
   // Resumen antes de aceptar: hasta aquí no se ha guardado nada
-  function lee(textos) {
+  function lee(textos, otra) {
     const { planes, malos } = nsPuente.prepara(textos), mal = malos.map(m => `${m.nombre}: ${m.motivo}.`).join(" ");
     if (!planes.length) return inicio([malos.length === 1 ? "No se ha traído nada" : "No se ha traído ningún archivo", mal + " Tu progreso sigue igual."]);
-    pinta("¿Sumamos esto?", `<p>Todavía no se ha cambiado nada. Mira cómo quedará.</p>${malos.length ? `<div class="av" role="alert"><b>${malos.length === 1 ? "Un archivo no vale" : `${malos.length} archivos no valen`}</b><span>${E(mal)}</span></div>` : ""}
+    pinta("¿Sumamos esto?", `<p>Todavía no se ha cambiado nada. Mira cómo quedará.</p>${otra ? `<div class="av" role="alert" data-otra><b>Tu progreso ha cambiado</b><span>Hemos vuelto a hacer la cuenta y no se ha guardado nada. Revísala antes de seguir.</span></div>` : ""}${malos.length ? `<div class="av" role="alert"><b>${malos.length === 1 ? "Un archivo no vale" : `${malos.length} archivos no valen`}</b><span>${E(mal)}</span></div>` : ""}
 ${planes.map(p => `<section class="as" style="--c:${COLOR[p.k]}" data-as="${p.k}"><h3>${NOMBRE[p.k]}</h3>${tabla(["Aquí", "Se trae", "Quedará"], [p.aqui, p.viene, p.queda])}${epoca(p)}</section>`).join("")}
 <button type="button" class="bt a" id="pgs">Sumar a mi progreso</button><button type="button" class="bt o" id="pgn">Cancelar</button>`);
     q("#pgn").onclick = () => inicio();
-    q("#pgs").onclick = () => hace(() => nsPuente.acepta(planes), "Progreso traído", planes.map(p => p.k));
+    q("#pgs").onclick = () => hace(() => nsPuente.acepta(planes), "Progreso traído", planes.map(p => p.k), () => lee(textos, true));
   }
   // «Empezar de cero» sube un contador: las lecciones superadas las pone solo la partida con el contador más alto
   const epoca = p => { const T = [];
@@ -59,19 +59,20 @@ ${planes.map(p => `<section class="as" style="--c:${COLOR[p.k]}" data-as="${p.k}
     if (p.epArchivos) T.push("Entre los archivos elegidos hay uno de antes de «Empezar de cero». Sus lecciones superadas no se suman.");
     return T.length ? `<div class="av" data-ep><b>Hay un «Empezar de cero» por medio</b><span>${T.join(" ")}</span></div>` : "" };
 
-  async function hace(f, titulo, K) {
+  async function hace(f, titulo, K, otra) {
     d.querySelectorAll("button").forEach(b => b.disabled = true); d.dataset.ocupada = 1; let copias;
-    try { copias = await f() } catch (e) { delete d.dataset.ocupada; return inicio(["No se ha podido guardar", `${e?.message || e}. Tu progreso sigue igual.`]) }
+    try { copias = await f() } catch (e) { delete d.dataset.ocupada; if (e?.cambio && otra) return otra(); return inicio(["No se ha podido guardar", `${e?.message || e}. Tu progreso sigue igual.`]) }
     delete d.dataset.ocupada; const ids = Object.values(copias); if (ids.length) cambio = true;
     pinta(ids.length ? titulo : "Ya lo tenías todo", `<p>${ids.length ? "Ya está guardado en este dispositivo." : "No había nada nuevo que sumar."}</p>${K.map(k => { const r = nsPuente.resumen(k); return `<section class="as" style="--c:${COLOR[k]}"><h3>${NOMBRE[k]}</h3><p style="color:#fff">${r ? `Nivel ${E(nivel(r.lvl))}, ${pl(r.xp, "punto", "puntos")} y ${pl(r.lecciones, "lección superada", "lecciones superadas")}.` : "Sin progreso."}</p></section>` }).join("")}
 <button type="button" class="bt a" id="pgx">Listo</button>${ids.length ? `<button type="button" class="bt o" id="pgu">Deshacer</button>` : ""}`);
-    q("#pgx").onclick = cierra; if (ids.length) q("#pgu").onclick = () => hace(() => nsPuente.vuelve(ids), "Cambio deshecho", K);
+    q("#pgx").onclick = cierra; if (ids.length) { const antes = foto(K); q("#pgu").onclick = () => hace(() => nsPuente.vuelve(ids, antes), "Cambio deshecho", K) }
   }
 
-  function confirma(c) {
-    pinta("¿Volver a esta copia?", `<p>${NOMBRE[c.k]}, ${E(fecha(c))}. Sustituye a lo que tienes ahora. Antes se guarda otra copia, por si cambias de idea.</p><section class="as" style="--c:${COLOR[c.k]}"><h3>${NOMBRE[c.k]}</h3>${tabla(["Ahora", "Quedará"], [nsPuente.resumen(c.k), c.hay])}</section>
+  const foto = K => Object.fromEntries(K.map(k => [k, nsPuente.exporta(k)]));
+  function confirma(c, otra) { const antes = foto([c.k]);
+    pinta("¿Volver a esta copia?", `<p>${NOMBRE[c.k]}, ${E(fecha(c))}. Sustituye a lo que tienes ahora. Antes se guarda otra copia, por si cambias de idea.</p>${otra ? `<div class="av" role="alert" data-otra><b>Tu progreso ha cambiado</b><span>No se ha guardado nada. Mira cómo está ahora antes de seguir.</span></div>` : ""}<section class="as" style="--c:${COLOR[c.k]}"><h3>${NOMBRE[c.k]}</h3>${tabla(["Ahora", "Quedará"], [nsPuente.resumen(c.k), c.hay])}</section>
 <button type="button" class="bt a" id="pgs">Volver a esta copia</button><button type="button" class="bt o" id="pgn">Cancelar</button>`);
-    q("#pgn").onclick = () => inicio(); q("#pgs").onclick = () => hace(() => nsPuente.vuelve([c.id]), "Copia recuperada", [c.k]);
+    q("#pgn").onclick = () => inicio(); q("#pgs").onclick = () => hace(() => nsPuente.vuelve([c.id], antes), "Copia recuperada", [c.k], () => confirma(c, true));
   }
 
   // En el iPhone abre el menú de compartir («Guardar en Archivos»). Si no se puede compartir un archivo, lo descarga
