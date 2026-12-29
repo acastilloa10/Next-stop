@@ -3,12 +3,12 @@
 const fs = require("fs"), http = require("http"), path = require("path"), assert = require("assert"), { chromium } = require("playwright");
 const [, , JS, DIST, FOTOS] = process.argv, SUB = "/Next-stop/", js = fs.readFileSync(JS, "utf8");
 const TIPO = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };
-let corta = 0, pedidos = [];
+let corta = 0, pedidos = [], raiz = DIST, rota = "";
 const srv = http.createServer((q, r) => {
   const p = decodeURIComponent(q.url.split("?")[0]); pedidos.push(p);
   if (!p.startsWith(SUB)) { r.writeHead(404); return r.end() }
-  const f = path.join(DIST, p.slice(SUB.length) || "index.html");
-  if (!f.startsWith(path.resolve(DIST)) && !path.resolve(f).startsWith(path.resolve(DIST)) || !fs.existsSync(f) || corta && f.endsWith(".bin") && pedidos.filter(x => x.endsWith(".bin")).length > corta) { r.writeHead(404); return r.end() }
+  const f = path.join(raiz, p.slice(SUB.length) || "index.html");
+  if (!path.resolve(f).startsWith(path.resolve(raiz)) || rota && f.endsWith(rota) || !fs.existsSync(f) || corta && f.endsWith(".bin") && pedidos.filter(x => x.endsWith(".bin")).length > corta) { r.writeHead(404); return r.end() }
   r.writeHead(200, { "content-type": TIPO[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
 });
 const hoy = Date.now(), DIA = 864e5, dia = n => new Date(hoy - n * DIA).toLocaleDateString("sv"), nDia = Math.floor(hoy / DIA);
@@ -17,7 +17,7 @@ const EN = { v5: true, pick: hoy, ep: 0, mig: true, xp: 420, snd: true, lvl: "A1
   log: [{ t: hoy - 2 * DIA, k: "a1-1:A1", ok: 0, a: "are" }, { t: hoy - DIA, k: "a1-1:A0", ok: 1 }], days: { [dia(1)]: 12, [dia(2)]: 7 }, exam: { "L:a1-1": 80 }, campoFuturo: { x: 1 } };
 const MA = { pick: hoy, ep: 0, xp: 150, snd: true, lvl: "L0", lt: hoy - 9 * DIA, place: null, goal: 20, gt: 5, g: {}, sec: {}, srs: {}, log: [], days: { [dia(1)]: 9 }, exam: {}, rec: {}, vok: { "l0-1": 2 }, best: 4 };
 // Un caso que no se puede ejecutar se cuenta como omitido, nunca como correcto
-class Omite extends Error {} const VOCES = process.env.VOCES, HAYVOZ = Object.keys(JSON.parse(fs.readFileSync(path.join(DIST, "voces/indice.json"), "utf8")).claves).length, omite = (si, m) => { if (si) throw new Omite(m) };
+class Omite extends Error {} const VOCES = process.env.VOCES, INDICE = JSON.parse(fs.readFileSync(path.join(DIST, "voces/indice.json"), "utf8")), HAYVOZ = Object.keys(INDICE.claves).length, NVOZ = INDICE.archivos.length, MBVOZ = Math.ceil(INDICE.archivos.reduce((s, a) => s + a.bytes, 0) / 1e6), omite = (si, m) => { if (si) throw new Omite(m) };
 const casos = []; const caso = async (n, f) => { const t = Date.now(); try { const d = await f(); casos.push([1, n]); console.log("ok   ", n, d === undefined ? "" : "· " + d, `(${Date.now() - t} ms)`) } catch (e) { if (e instanceof Omite) { casos.push([2, n]); return console.log("OMITIDA", n, "·", e.message) } casos.push([0, n]); console.log("FALLA", n, "·", String(e.message).slice(0, 700)) } };
 
 (async () => {
@@ -83,7 +83,7 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
   await caso("Queda copia de la partida anterior a cada traída", async () => assert((await p.evaluate(async () => { const d = await new Promise(r => { const q = indexedDB.open("nextstop"); q.onsuccess = () => r(q.result) }); return new Promise(r => { const q = d.transaction("copia").objectStore("copia").getAllKeys(); q.onsuccess = () => r(q.result) }) })).some(x => x.startsWith("en|antes de traer"))));
 
   // ---- Pantalla «Mi progreso»: se maneja como lo haría el alumno, con archivos y botones
-  const nueva = async (op = {}) => { const n = await b.newContext({ ...OP, ...op }), v = await n.newPage(); v.on("pageerror", e => err.push(e.message)); await v.goto(URL0); await v.waitForSelector(".sj"); return v };
+  const nueva = async (op = {}, antes) => { const n = await b.newContext({ ...OP, ...op }); if (antes) await n.addInitScript(antes); const v = await n.newPage(); v.on("pageerror", e => err.push(e.message)); await v.goto(URL0); await v.waitForSelector(".sj"); return v };
   const pantalla = v => v.click(".trg,.trg2"), fich = (name, o) => ({ name, mimeType: "application/json", buffer: Buffer.from(typeof o === "string" ? o : JSON.stringify(o)) });
   const elige = async (v, ...F) => { await v.setInputFiles("#pgf", F); await v.waitForFunction(() => /Sumamos/.test(pgt.textContent) || document.querySelector("#pga")?.textContent) };
   const acepta = async v => { await v.click("#pgs"); await v.waitForSelector("#pgx") }, titulo = v => v.locator("#pgt").innerText(), celdas = (v, k) => v.locator(`[data-as=${k}] tbody tr`).evaluateAll(T => T.map(t => [...t.children].slice(1).map(x => x.textContent)));
@@ -162,9 +162,159 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     await pantalla(v); await mide(); await elige(v, fich("un-nombre-larguisimo-sin-espacios-que-podria-no-caber-en-pantalla.json", "x"), fich("a.json", { ...EN, xp: 1234567 }), fich("b.json", MA)); await mide(); await foto(v, "progreso-9-320"); await acepta(v); await mide(); await v.keyboard.press("Escape"); await v.waitForFunction(() => !document.querySelector("dialog[open]") && /Nivel A1/.test(document.querySelector(".sj")?.textContent)); await v.context().close();
   });
 
+  // ---- Dos ventanas y falta de espacio
+  const otra = async v => { const w = await v.context().newPage(); w.on("pageerror", e => err.push(e.message)); await w.goto(URL0); await w.waitForSelector(".sj"); return w }, cartel = v => v.waitForSelector("#nsotra[open]"), sube = async (v, xp) => { await asienta(v); await v.evaluate(xp => { nsSave.en = JSON.stringify({ ...JSON.parse(nsSave.en), xp }) }, xp) },
+    // La página repite su último guardado a los 1,2 s: si la prueba cambia la partida antes, ese guardado la pisa con lo antiguo
+    asienta = async v => { if (await v.locator("#app").count()) await v.waitForTimeout(1300) };
+  await caso("Dos ventanas: la primera se para, no pisa a la segunda y puede volver a mandar", async () => {
+    const v = await nueva(); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button");
+    await sube(v, 430); const w = await otra(v); assert.equal(await w.evaluate(() => JSON.parse(nsSave.en).xp), 430, "la segunda no ha leído lo último"); await cartel(v); await foto(v, "dos-ventanas");
+    await w.click(".sj[data-id=en]"); await w.waitForSelector("#app h1, #app button"); await sube(w, 500); await sube(v, 440); await v.evaluate(() => nsPuente.espera()); assert.equal((await ahora(w, "en")).xp, 500);
+    await v.keyboard.press("Escape"); await cartel(v); await v.evaluate(() => nsOpen("hub")); await cartel(v); assert(/otra ventana/.test(await v.evaluate(t => nsPuente.trae(t).catch(e => e.message), JSON.stringify(EN))));
+    await v.click("#nsotra button"); await v.waitForSelector(".sj"); assert.equal(await v.evaluate(() => JSON.parse(nsSave.en).xp), 500); await cartel(w); await v.context().close();
+  });
+  await caso("Dos ventanas: aunque la primera no se entere, su guardado no entra", async () => {
+    const v = await nueva({}, () => { delete window.BroadcastChannel }); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button"); const w = await otra(v); await sube(w, 500); await w.evaluate(() => nsPuente.espera());
+    assert.equal(await v.locator("#nsotra").count(), 0); await sube(v, 440); await cartel(v); assert(/está sin guardar/.test(await v.locator("#nsotra").innerText())); assert.equal((await ahora(w, "en")).xp, 500); assert.deepStrictEqual(await v.evaluate(() => nsErr), []);
+    await w.reload(); await w.waitForSelector(".sj"); assert.equal((await ahora(w, "en")).xp, 500); await v.context().close();
+  });
+  await caso("Dos ventanas: al volver a una que dormía, sale el cartel sin tocar nada", async () => {
+    const v = await nueva({}, () => { delete window.BroadcastChannel }); await v.click(".sj[data-id=ma]"); await v.waitForSelector("#app h1, #app button"); await otra(v); await v.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await cartel(v); await v.context().close();
+  });
+  await caso("Dos ventanas a la vez: un aviso atrasado no para a la que manda", async () => {
+    const v = await nueva(); await v.evaluate(() => new BroadcastChannel("nextstop").postMessage({ manda: "atrasada" })); await v.waitForTimeout(300); assert.equal(await v.locator("#nsotra").count(), 0, "se ha parado la que manda"); await v.context().close();
+    for (let i = 0; i < 8; i++) { const n = await b.newContext(OP), L = await Promise.all([n.newPage(), n.newPage()]); await Promise.all(L.map(x => x.goto(URL0))); await Promise.all(L.map(x => x.waitForSelector(".sj, #nsotra[open]"))); await L[0].waitForTimeout(500); const q = await Promise.all(L.map(x => x.locator("#nsotra").count())); assert.equal(q[0] + q[1], 1, `vuelta ${i}: carteles ${q}`); await n.close() }
+  });
+  for (const [k, O] of [["en", EN], ["ma", MA]]) for (const sabe of [true, false]) await caso(`Dos ventanas: la que ya no manda no resucita lo descartado al volver a una copia · ${k}${sabe ? "" : ", sin enterarse"}`, async () => {
+    const v = await nueva({}, sabe ? undefined : () => { delete window.BroadcastChannel }); await v.clock.install(); await v.reload(); await v.waitForSelector(".sj");
+    for (const xp of [O.xp, 900]) await v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...O, xp })); await v.click(`.sj[data-id=${k}]`); await v.waitForSelector("#app h1, #app button"); await v.evaluate(() => nsPuente.espera());
+    const w = await otra(v), local = () => w.evaluate(k => JSON.parse(localStorage.getItem({ en: "nextstop", ma: "nsmates" }[k])).xp, k); if (sabe) await cartel(v);
+    await w.evaluate(async ([k, xp]) => { const c = (await nsPuente.copias()).find(c => c.id.startsWith(k + "|") && c.hay?.xp === xp); await nsPuente.vuelve([c.id]) }, [k, O.xp]); assert.equal(await local(), O.xp);
+    await v.clock.runFor(62000); assert.equal(await local(), O.xp, "la otra ventana ha vuelto a escribir lo descartado"); await w.click(`.sj[data-id=${k}]`); await w.waitForSelector("#app h1, #app button"); await w.waitForTimeout(1500); assert.equal((await ahora(w, k)).xp, O.xp); await v.context().close();
+  });
+  await caso("Sin espacio: avisa, no pierde la respuesta y al reintentar la guarda", async () => {
+    const v = await nueva(); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button"); await v.evaluate(() => { const P = IDBObjectStore.prototype, o = P.put; window.__lleno = 1; P.put = function (...a) { if (window.__lleno && this.name === "partida") throw new DOMException("lleno", "QuotaExceededError"); return o.apply(this, a) } });
+    await sube(v, 450); await v.waitForSelector("#nssin"); await foto(v, "sin-espacio"); assert.equal((await ahora(v, "en")).xp, 420); await v.evaluate(() => nsOpen("en")); await v.waitForSelector("#nssin");
+    await v.click("#nssin [data-oculta]"); assert.equal(await v.locator("#nssin").count(), 0); await sube(v, 451); await v.waitForSelector("#nssin"); await v.click("#nssin [data-toca]"); await v.evaluate(() => nsPuente.espera()); assert.equal(await v.locator("#nssin").count(), 1); await v.evaluate(() => { window.__lleno = 0 }); await v.click("#nssin [data-toca]"); await v.waitForSelector("#nssin", { state: "detached" }); assert.equal((await ahora(v, "en")).xp, 451); await v.context().close();
+  });
+
+  // Con "todo" falla cualquier escritura de la partida; con "partida" cabe tomar el mando, pero no guardar
+  const LLENO = (v, que = "todo") => v.evaluate(q => localStorage.setItem("__lleno", q), que), CABE = v => v.evaluate(() => localStorage.removeItem("__lleno")), PONLLENO = () => { const P = IDBObjectStore.prototype, o = P.put; P.put = function (...a) { const q = localStorage.getItem("__lleno"); if (this.name === "partida" && q && (q === "todo" || a[1] !== "ventana")) throw new DOMException("lleno", "QuotaExceededError"); return o.apply(this, a) } };
+  const enIngles = async v => { await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button") }, xpDe = v => v.evaluate(() => JSON.parse(nsSave.en).xp);
+  await caso("Sin espacio y otra ventana: lo que no se pudo guardar pasa a la nueva", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await enIngles(v); await LLENO(v); await sube(v, 450); await v.waitForSelector("#nssin"); await CABE(v);
+    const w = await otra(v); await cartel(v); assert.equal(await xpDe(w), 450); assert.equal((await ahora(w, "en")).xp, 450); await v.waitForFunction(() => /está guardado/.test(document.querySelector("#nsotra").textContent)); assert.equal(await v.evaluate(() => sessionStorage.getItem("ns-sin-en")), null); await v.context().close();
+  });
+  await caso("Sin espacio y una ventana que no se entera: lo pendiente se suma al seguir en ella, sin borrar lo de la otra", async () => {
+    const v = await nueva({}, `delete window.BroadcastChannel;(${PONLLENO})()`); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await enIngles(v); await LLENO(v); await asienta(v); await v.evaluate(() => { const o = JSON.parse(nsSave.en); o.days["2026-01-05"] = 4; nsSave.en = JSON.stringify(o) }); await v.waitForSelector("#nssin"); await CABE(v);
+    const w = await otra(v); await sube(w, 500); await w.evaluate(() => nsPuente.espera()); await v.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await cartel(v); assert(/está sin guardar/.test(await v.locator("#nsotra").innerText()));
+    await v.click("#nsotra button"); await v.waitForSelector(".sj"); const z = await ahora(v, "en"); assert.equal(z.xp, 500); assert.equal(z.days["2026-01-05"], 4); await v.context().close();
+  });
+  await caso("Sin espacio al abrir: se abre con el progreso, avisa y guarda en cuanto puede", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await LLENO(v); await v.reload(); await v.waitForSelector(".sj"); await v.waitForSelector("#nssin"); assert.equal(await xpDe(v), 420); await enIngles(v); await sube(v, 450); await v.evaluate(() => nsPuente.espera());
+    await v.reload(); await v.waitForSelector(".sj"); assert.equal(await xpDe(v), 450, "la recarga pierde lo pendiente"); await CABE(v); await v.click("#nssin [data-toca]"); await v.waitForSelector("#nssin", { state: "detached" }); assert.equal((await ahora(v, "en")).xp, 450); await v.context().close();
+  });
+  await caso("Sin espacio al abrir una segunda ventana: la primera sigue mandando y la segunda no la pisa", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await enIngles(v); await LLENO(v); const w = await otra(v); await w.waitForSelector("#nssin"); assert.equal(await v.locator("#nsotra").count(), 0); await CABE(v);
+    await sube(v, 430); await v.evaluate(() => nsPuente.espera()); await enIngles(w); await sube(w, 425); await cartel(w); assert.equal((await ahora(v, "en")).xp, 430); assert.equal(await v.locator("#nsotra").count(), 0); await v.context().close();
+  });
+  await caso("Sin espacio en las dos ventanas: al reintentar en la segunda, recibe lo pendiente de la primera", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await enIngles(v); await LLENO(v); await sube(v, 450); await v.waitForSelector("#nssin");
+    const w = await otra(v); await w.waitForSelector("#nssin"); assert.equal(await xpDe(w), 420); await CABE(v); await w.evaluate(() => { window.__antes = 1 }); await w.click("#nssin [data-toca]"); await cartel(v); await w.waitForFunction(() => !window.__antes && document.querySelector(".sj")); assert.equal(await xpDe(w), 450);
+    assert.equal((await ahora(w, "en")).xp, 450); await v.waitForFunction(() => /está guardado/.test(document.querySelector("#nsotra").textContent)); assert.equal(await w.locator("#nssin").count(), 0); await v.context().close();
+  });
+  await caso("Sin espacio y otra ventana que tampoco puede guardar: la primera conserva su respaldo hasta que esté guardado", async () => {
+    const respaldo = v => v.evaluate(() => sessionStorage.getItem("ns-sin-en")), dice = (v, t) => v.waitForFunction(t => document.querySelector("#nsotra")?.textContent.includes(t), t);
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await enIngles(v); await LLENO(v, "partida"); await sube(v, 450); await v.waitForSelector("#nssin");
+    const w = await otra(v); await cartel(v); await w.waitForSelector("#nssin"); assert.equal(await xpDe(w), 450); assert.equal((await ahora(w, "en")).xp, 420); await v.waitForTimeout(300); await dice(v, "está sin guardar"); assert(await respaldo(v), "ha borrado el respaldo antes de tiempo");
+    await w.close(); await CABE(v); await v.click("#nsotra button"); await v.waitForSelector(".sj"); await v.evaluate(() => nsPuente.espera()); assert.equal((await ahora(v, "en")).xp, 450, "se ha perdido lo pendiente");
+    await enIngles(v); await LLENO(v, "partida"); await sube(v, 460); await v.waitForSelector("#nssin"); const z = await otra(v); await z.waitForSelector("#nssin"); await dice(v, "está sin guardar"); await CABE(z); await z.click("#nssin [data-toca]"); await dice(v, "está guardado"); assert.equal(await respaldo(v), null); assert.equal((await ahora(z, "en")).xp, 460); await v.context().close();
+  });
+  await caso("Lo pendiente que llega tarde se conserva aunque la primera ventana ya no conteste", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await enIngles(v); await LLENO(v); await sube(v, 450); await v.waitForSelector("#nssin"); const w = await otra(v); await w.waitForSelector("#nssin");
+    await v.evaluate(() => { const P = BroadcastChannel.prototype, o = P.postMessage; let n = 0; P.postMessage = function (m) { if (m.lista && n++) return; return o.call(this, m) } });
+    await LLENO(w, "partida"); await w.evaluate(() => { window.__antes = 1 }); await w.click("#nssin [data-toca]"); await w.waitForFunction(() => !window.__antes && document.querySelector(".sj") && document.querySelector("#nssin")); assert.equal(await xpDe(w), 450);
+    await v.close(); await CABE(w); await w.click("#nssin [data-toca]"); await w.waitForSelector("#nssin", { state: "detached" }); assert.equal((await ahora(w, "en")).xp, 450); await w.context().close();
+  });
+  const pendiente = async () => { const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...EN, xp: 430 })); await enIngles(v); await LLENO(v); await sube(v, 550); await v.waitForSelector("#nssin"); await CABE(v); return v }, da = (w, xp) => w.waitForFunction(xp => { try { return !window.__antes && JSON.parse(nsSave.en).xp === xp } catch { return false } }, xp);
+  await caso("Lo pendiente que llega mientras la ventana lee la partida no se descarta ni se confirma antes de tiempo", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...EN, xp: 430 })); await v.evaluate(async () => { const c = (await nsPuente.copias()).find(c => c.hay?.xp === 420); await nsPuente.vuelve([c.id]) });   // ya se ha vuelto a una copia una vez
+    await enIngles(v); await LLENO(v); await sube(v, 550); await v.waitForSelector("#nssin"); await CABE(v); await v.evaluate(() => { const o = BroadcastChannel.prototype.postMessage; BroadcastChannel.prototype.postMessage = function (m) { if (m.lista) window.__suelta = () => o.call(this, m); else o.call(this, m) } });
+    const w = await v.context().newPage(); w.on("pageerror", e => err.push(e.message)); await w.addInitScript(() => { const P = IDBObjectStore.prototype, o = P.get, d = Object.getOwnPropertyDescriptor(IDBRequest.prototype, "onsuccess");
+      P.get = function (k) { const r = o.call(this, k); if (k === "vueltas" && this.transaction.mode === "readonly") Object.defineProperty(r, "onsuccess", { set(f) { d.set.call(this, () => { window.__leyendo = 1; setTimeout(f, 800) }) } }); return r } });
+    await w.goto(URL0); await w.waitForFunction(() => window.__leyendo); await v.evaluate(() => __suelta()); await w.waitForSelector(".sj"); await w.evaluate(() => nsPuente.espera()); assert.equal(await xpDe(w), 550); assert.equal((await ahora(w, "en")).xp, 550);
+    await v.waitForFunction(() => /está guardado/.test(document.querySelector("#nsotra").textContent)); assert.equal(await v.evaluate(() => sessionStorage.getItem("ns-sin-en")), null); await v.context().close();
+  });
+  await caso("Tres ventanas: con un aviso atrasado, lo pendiente llega a la que manda y no a la del aviso", async () => {
+    const v = await pendiente(), w = await v.context().newPage(); await w.addInitScript(() => { const o = BroadcastChannel.prototype.postMessage; BroadcastChannel.prototype.postMessage = function (m) { if (!m.manda) o.call(this, m) } });   // el aviso de esta aún no ha llegado
+    await w.goto(URL0); await w.waitForSelector(".sj"); assert.equal(await xpDe(w), 430); await w.evaluate(() => { window.__antes = 1 }); const x = await v.context().newPage(); await x.goto(URL0 + "app.webmanifest"); await x.evaluate(() => new BroadcastChannel("nextstop").postMessage({ manda: "relevada" }));
+    await cartel(v); await da(w, 550); assert.equal((await ahora(w, "en")).xp, 550); await v.waitForFunction(() => /está guardado/.test(document.querySelector("#nsotra").textContent)); await v.context().close();
+  });
+  await caso("Tres ventanas: una en pausa con algo pendiente lo pasa a la siguiente que se abra", async () => {
+    const v = await pendiente(), w = await v.context().newPage(); await w.addInitScript(() => { delete window.BroadcastChannel }); await w.goto(URL0); await w.waitForSelector(".sj"); await v.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await cartel(v); await w.close();
+    const x = await otra(v); await da(x, 550); assert.equal((await ahora(x, "en")).xp, 550); await v.context().close();
+  });
+  await caso("Tres ventanas: si se vuelve a una copia, lo pendiente de otra en pausa no la deshace", async () => {
+    const v = await pendiente(); await v.evaluate(() => { window.__calla = 1; const o = BroadcastChannel.prototype.postMessage; BroadcastChannel.prototype.postMessage = function (m) { if (!(window.__calla && m.lista)) o.call(this, m) } }); const w = await otra(v); await cartel(v); assert.equal(await xpDe(w), 430);
+    await w.evaluate(async () => { const c = (await nsPuente.copias()).find(c => c.hay?.xp === 420); await nsPuente.vuelve([c.id]) }); await v.evaluate(() => { window.__calla = 0 }); const x = await otra(v); await x.waitForTimeout(500); assert.equal(await xpDe(x), 420); assert.equal((await ahora(x, "en")).xp, 420); await v.context().close();
+  });
+  await caso("Volver a una copia: no la deshace lo que ya venía de camino de otra ventana", async () => {
+    const v = await pendiente(); await v.evaluate(() => { const o = BroadcastChannel.prototype.postMessage; BroadcastChannel.prototype.postMessage = function (m) { if (m.lista) { window.__suelta = () => o.call(this, m) } else o.call(this, m) } }); const w = await otra(v); await cartel(v);
+    // el mensaje llega con la vuelta a la copia a medias: se retrasa su final para que esté esperando
+    await w.evaluate(async () => { const c = (await nsPuente.copias()).find(c => c.hay?.xp === 420), P = IDBObjectStore.prototype, o = P.get; let n = 0; P.get = function (...a) { const r = o.apply(this, a); if (this.name === "copia" && !n++) window.__leida = 1; return r };
+      const g = IDBTransaction.prototype, com = Object.getOwnPropertyDescriptor(g, "oncomplete"); Object.defineProperty(g, "oncomplete", { configurable: true, set(f) { com.set.call(this, () => setTimeout(f, window.__leida ? 600 : 0)) } }); window.__v = nsPuente.vuelve([c.id]) }); await v.evaluate(() => __suelta());
+    await w.waitForTimeout(2500); await w.waitForSelector(".sj"); assert.equal(await xpDe(w), 420); assert.equal((await ahora(w, "en")).xp, 420); await v.context().close();
+  });
+  await caso("Volver a una copia: tampoco la deshace una ventana dormida que se abre de nuevo después", async () => {
+    const v = await pendiente(), w = await v.context().newPage(); await w.addInitScript(() => { delete window.BroadcastChannel }); await w.goto(URL0); await w.waitForSelector(".sj");
+    await w.evaluate(async () => { const c = (await nsPuente.copias()).find(c => c.hay?.xp === 420); await nsPuente.vuelve([c.id]) }); await v.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await cartel(v); await v.click("#nsotra button"); await v.waitForSelector(".sj"); assert.equal(await xpDe(v), 420); assert.equal((await ahora(v, "en")).xp, 420); await v.context().close();
+  });
+  await caso("Volver a una copia: tampoco la deshace una ventana que no pudo tomar el mando y escribe por su cuenta", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...EN, xp: 900 })); await LLENO(v); const w = await otra(v); await w.waitForSelector("#nssin"); await enIngles(w); assert.equal(await xpDe(w), 900); await CABE(v);
+    const escribe = xp => w.evaluate(xp => localStorage.setItem("nextstop", JSON.stringify({ ...JSON.parse(nsSave.en), xp })), xp), local = () => v.evaluate(() => JSON.parse(localStorage.getItem("nextstop")).xp);
+    await escribe(901); assert.equal(await local(), 901, "sin el mando también debe poder escribir mientras nadie cambie nada"); await v.evaluate(async () => { const c = (await nsPuente.copias()).find(c => c.hay?.xp === 420); await nsPuente.vuelve([c.id]) }); await escribe(902); assert.equal(await local(), 420, "la otra ventana ha pisado la copia");
+    await enIngles(v); await v.evaluate(() => nsPuente.espera()); assert.equal(await xpDe(v), 420); assert.equal((await ahora(v, "en")).xp, 420); await sube(w, 903); await cartel(w); assert.equal((await ahora(v, "en")).xp, 420); await v.context().close();
+  });
+  await caso("Volver a una copia después de un guardado fallido: lo sustituido no vuelve al abrir de nuevo", async () => {
+    const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...EN, xp: 430 })); await enIngles(v); await LLENO(v); await sube(v, 550); await v.waitForSelector("#nssin"); await CABE(v);
+    await v.evaluate(async () => { const c = (await nsPuente.copias()).find(c => c.hay?.xp === 420); await nsPuente.vuelve([c.id]) }); assert.equal(await v.locator("#nssin").count(), 0); await v.reload(); await v.waitForSelector(".sj"); assert.equal(await xpDe(v), 420); assert.equal((await ahora(v, "en")).xp, 420); await v.context().close();
+  });
+  await caso("Versión nueva: no cambia nada a mitad, entra al volver a abrir y conserva la partida y las voces", async () => {
+    const D2 = fs.mkdtempSync(path.join(require("os").tmpdir(), "ns-v2-")); fs.cpSync(DIST, D2, { recursive: true }); const toca = (f, a, z) => { const t = fs.readFileSync(path.join(D2, f), "utf8"); assert(t.includes(a), f); fs.writeFileSync(path.join(D2, f), t.replace(a, z)) };
+    toca("sw.js", "ns-base-", "ns-base-v2-"); for (const id of ["hub", "en"]) toca(`paginas/${id}.html`, "</body>", "<i id=v2></i></body>");
+    const v = await nueva(), v2 = () => v.locator("#v2").count(), bases = () => v.evaluate(async () => (await caches.keys()).filter(k => k.startsWith("ns-base-")).map(k => k.startsWith("ns-base-v2-") ? 2 : 1).join()), pide = () => v.evaluate(() => new Promise(ok => { window.nsPinta = ok; nsAsk = { busca: 1 } }).then(() => nsEst));
+    try {
+      await v.evaluate(async () => { await navigator.serviceWorker.ready; await (await caches.open("ns-voces-1")).put("voces/prueba", new Response("x")) }); await v.reload(); await v.waitForSelector(".sj"); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN));
+      // waitForFunction no repite una condición asíncrona que da falso: se repite dentro de la página
+      const instalada = (g, f) => g.evaluate(async f => { for (let i = 0; i < 300; i++) { const r = await navigator.serviceWorker.getRegistration(); if (f ? r.waiting : !r.waiting && !r.installing) return; await new Promise(ok => setTimeout(ok, 50)) } throw Error("la versión nueva no termina de instalarse") }, f), espera = f => instalada(v, f);
+      raiz = D2; rota = "en.html"; await pide(); await espera(false); await v.reload(); await v.waitForSelector(".sj"); assert.equal(await v2(), 0, "ha entrado una versión a medias"); assert.equal((await ahora(v, "en")).xp, 420);
+      rota = ""; assert((await pide()) > 0, "no dice que hay versión nueva"); await espera(true); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button"); assert.equal(await v2(), 0, "mezcla dos versiones");
+      await v.reload().catch(() => {}); await v.waitForSelector("#v2", { state: "attached" }); assert.equal(await bases(), "2"); assert.equal((await ahora(v, "en")).xp, 420); assert(await v.evaluate(async () => !!(await (await caches.open("ns-voces-1")).match("voces/prueba")))); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button"); assert.equal(await v2(), 1);
+      // Una ventana que no se entera del relevo no puede enseñar páginas nuevas con su código antiguo
+      raiz = DIST; const a = await nueva({}, () => { delete window.BroadcastChannel }); await a.evaluate(() => navigator.serviceWorker.ready.then(() => {})); await a.reload(); await a.waitForSelector(".sj"); await a.evaluate(() => { window.__antigua = 1 });
+      raiz = D2; await a.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update())); await instalada(a, true); const w = await a.context().newPage(); await w.goto(URL0).catch(() => {}); await w.waitForSelector("#v2", { state: "attached" });
+      await a.click(".sj[data-id=en]").catch(() => {}); await a.waitForSelector("#v2", { state: "attached" }); assert.equal(await a.evaluate(() => window.__antigua), undefined, "la ventana antigua mezcla dos versiones"); await a.context().close();
+    } finally { raiz = DIST; rota = ""; fs.rmSync(D2, { recursive: true, force: true }); await v.context().close() }
+  });
+  await caso("Voces: se ve cómo van, si se corta se puede reintentar y si no caben lo dice antes de bajar", async () => { omite(!HAYVOZ, "construida sin voces");
+    const v = await nueva(), dice = t => v.waitForFunction(t => document.querySelector("#nsvoces")?.textContent.includes(t), t); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button");
+    await v.evaluate(() => { window.__e = navigator.storage.estimate; navigator.storage.estimate = async () => ({ quota: 5e7, usage: 4e7 }); nsAsk = { voz: 1 } }); pedidos = []; await dice(`Hacen falta unos ${MBVOZ} MB`); assert.equal(pedidos.filter(x => x.endsWith(".bin")).length, 0); await foto(v, "voces-no-caben");
+    await v.evaluate(() => { navigator.storage.estimate = async () => ({ quota: 1e9, usage: 0 }) }); await v.evaluate(() => { location.hash = "#ajustes" }); pedidos = []; corta = 4; await v.click("#nsvoces [data-toca]"); await dice("Se ha cortado"); await v.evaluate(() => nsOpen("en")); await dice("Se ha cortado"); assert.equal(await v.evaluate(() => nsVN), 0);
+    await v.evaluate(() => { window.__p = []; new MutationObserver(() => window.__p.push(document.querySelector("#nsvoces span")?.textContent)).observe(document.querySelector("#nsvoces"), { childList: true, subtree: true }) }); corta = 0; await v.click("#nsvoces [data-toca]"); await dice("Voces puestas"); assert(await v.evaluate(n => __p.some(x => x?.startsWith(`${n} de ${n}.`)), NVOZ)); assert.equal(await v.evaluate(() => nsVN), HAYVOZ);
+    await v.click("#nsvoces button"); assert.equal(await v.locator("#nsbarras").count(), 0); await v.evaluate(() => { nsErr.length = 0 }); await v.context().close();
+  });
+  await caso("Voces nuevas: a quien ya tenía las anteriores se le ofrecen y solo baja las que faltan", async () => { omite(!HAYVOZ, "construida sin voces");
+    const D2 = fs.mkdtempSync(path.join(require("os").tmpdir(), "ns-vz-")); fs.cpSync(DIST, D2, { recursive: true }); const f = path.join(D2, "voces/indice.json"), I = JSON.parse(fs.readFileSync(f, "utf8")), u = I.archivos.length - 1, falta = Object.keys(I.claves).find(k => I.claves[k][0] === u), otraV = Object.keys(I.claves).find(k => !I.claves[k][0]);
+    I.archivos.pop(); for (const k in I.claves) if (I.claves[k][0] === u) delete I.claves[k]; fs.writeFileSync(f, JSON.stringify(I)); const bins = () => pedidos.filter(x => x.endsWith(".bin")).length, suena = (v, k) => v.evaluate(async k => !!(await nsVoz([k]))[k], k);
+    try { raiz = D2; const v = await nueva(); await v.evaluate(() => nsPuente.baja()); await v.reload(); await v.waitForSelector(".sj"); await v.waitForTimeout(500); assert.equal(await v.locator("#nsvoces").count(), 0, "ofrece voces sin que haya nuevas");
+      raiz = DIST; await v.reload(); await v.waitForFunction(() => /Hay voces nuevas/.test(document.querySelector("#nsvoces")?.textContent)); await foto(v, "voces-nuevas"); assert.equal(await v.evaluate(() => nsVN), Object.keys(I.claves).length); assert(await suena(v, otraV)); assert(!await suena(v, falta));
+      pedidos = []; await v.click("#nsvoces [data-toca]"); await v.waitForFunction(() => /Voces puestas/.test(document.querySelector("#nsvoces").textContent)); assert.equal(bins(), 1); assert.equal(await v.evaluate(() => nsVN), HAYVOZ); assert(await suena(v, otraV) && await suena(v, falta));
+      await v.reload(); await v.waitForSelector(".sj"); await v.waitForTimeout(500); assert.equal(await v.locator("#nsvoces").count(), 0); await v.context().close();
+    } finally { raiz = DIST; fs.rmSync(D2, { recursive: true, force: true }) }
+  });
   await caso("Si se corta la descarga de voces, no se dan por puestas y luego sigue donde iba", async () => { omite(!HAYVOZ, "construida sin voces");
     await portada(); pedidos = []; corta = 4; assert.equal(await p.evaluate(() => nsPuente.baja().then(() => "bien", () => "cortada")), "cortada"); assert.equal(await p.evaluate(() => nsPuente.voces()), 0);
-    corta = 0; pedidos = []; const n = await p.evaluate(() => nsPuente.baja()); assert.equal(n, HAYVOZ); return `${n} frases; en el segundo intento pidió ${pedidos.filter(x => x.endsWith(".bin")).length} de 15 archivos`;
+    corta = 0; pedidos = []; const n = await p.evaluate(() => nsPuente.baja()); assert.equal(n, HAYVOZ); return `${n} frases; en el segundo intento pidió ${pedidos.filter(x => x.endsWith(".bin")).length} de ${NVOZ} archivos`;
   });
   await c.setOffline(true); srv.close(); srv.closeAllConnections();
   await caso("Con el servidor apagado y sin red abre todo y conserva la partida", async () => { for (const id of ["en", "ma"]) { await portada(); await entra(id); assert.equal((await guardado(id)).lvl, id === "en" ? "A1" : "L0") } });
