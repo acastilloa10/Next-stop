@@ -62,7 +62,7 @@ Están en la carpeta Scriptable de la app Archivos, en iCloud Drive o en el iPho
 ### Reglas (ya en el puente, con pruebas)
 
 - Reconoce la asignatura por el contenido, no por el nombre del archivo.
-- Rechaza lo dañado o ajeno sin tocar lo que hay.
+- Comprueba la estructura y los tipos de los datos conocidos antes de unir. Rechaza el archivo entero si algo no es válido, sin tocar la partida ni las copias.
 - **Une, no sustituye**: nunca bajan puntos, estrellas, días ni notas. Traer dos veces lo mismo no cambia nada.
 - Guarda antes una copia de lo que había.
 - Conserva las claves que no conoce.

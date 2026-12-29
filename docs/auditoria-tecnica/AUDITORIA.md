@@ -97,5 +97,7 @@ node fallo_v29.js /tmp/NextStop.js
 VOCES=/tmp/voces node prueba.js /tmp/NextStop.js /tmp/dist /tmp/capturas     # necesita Playwright con Chromium
 ```
 
-**Ejecutado:** 18 de 18 comprobaciones del puente, 2 de 2 del núcleo y la reproducción del riesgo 1.
+Sin voces, las tres pruebas de audio salen como **omitidas**, no como correctas.
+
+**Ejecutado:** 20 de 20 comprobaciones del puente, 2 de 2 del núcleo y la reproducción del riesgo 1.
 **No ejecutado:** nada en Safari ni en un iPhone real; ninguna partida real del propietario (las de prueba son inventadas); lecciones completas tocando la pantalla; cambio de versión del service worker; accesibilidad con VoiceOver; corrección del contenido (#2).

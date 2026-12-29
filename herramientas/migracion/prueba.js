@@ -16,7 +16,9 @@ const EN = { v5: true, pick: hoy, ep: 0, mig: true, xp: 420, snd: true, lvl: "A1
   g: { "a1-1": { st: 3, s: 3 }, "a1-2": { st: 3, s: 2 } }, u: { "a1-1": { r: { "a1-1:A0": 1, "a1-1:A1": 0 }, t: hoy - DIA } }, srs: { "u:a1-1": { b: 2, d: nDia + 3, t: hoy - DIA } },
   log: [{ t: hoy - 2 * DIA, k: "a1-1:A1", ok: 0, a: "are" }, { t: hoy - DIA, k: "a1-1:A0", ok: 1 }], days: { [dia(1)]: 12, [dia(2)]: 7 }, exam: { "L:a1-1": 80 }, campoFuturo: { x: 1 } };
 const MA = { pick: hoy, ep: 0, xp: 150, snd: true, lvl: "L0", lt: hoy - 9 * DIA, place: null, goal: 20, gt: 5, g: {}, sec: {}, srs: {}, log: [], days: { [dia(1)]: 9 }, exam: {}, rec: {}, vok: { "l0-1": 2 }, best: 4 };
-const casos = []; const caso = async (n, f) => { const t = Date.now(); try { const d = await f(); casos.push([1, n]); console.log("ok   ", n, d === undefined ? "" : "· " + d, `(${Date.now() - t} ms)`) } catch (e) { casos.push([0, n]); console.log("FALLA", n, "·", String(e.message).slice(0, 700)) } };
+// Un caso que no se puede ejecutar se cuenta como omitido, nunca como correcto
+class Omite extends Error {} const VOCES = process.env.VOCES, HAYVOZ = Object.keys(JSON.parse(fs.readFileSync(path.join(DIST, "voces/indice.json"), "utf8")).claves).length, omite = (si, m) => { if (si) throw new Omite(m) };
+const casos = []; const caso = async (n, f) => { const t = Date.now(); try { const d = await f(); casos.push([1, n]); console.log("ok   ", n, d === undefined ? "" : "· " + d, `(${Date.now() - t} ms)`) } catch (e) { if (e instanceof Omite) { casos.push([2, n]); return console.log("OMITIDA", n, "·", e.message) } casos.push([0, n]); console.log("FALLA", n, "·", String(e.message).slice(0, 700)) } };
 
 (async () => {
   await new Promise(r => srv.listen(0, r)); const URL0 = `http://localhost:${srv.address().port}${SUB}`;
@@ -54,20 +56,32 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     for (const x of [t.slice(0, -20), "", "null", "[]", '{"a":1}', "NS1.@@@"]) assert.equal(await p.evaluate(x => nsPuente.trae(x).then(() => "aceptado", () => "no"), x), "no", x.slice(0, 20));
     assert.equal(JSON.stringify(await guardado("en")), a);
   });
+  await caso("Rechaza tipos y estructuras erróneas, con y sin partida previa, sin tocar partida ni copia", async () => {
+    const malas = [{ u: true, srs: true, xp: "mal" }, { sec: "mal" }], pon = (O, L) => L.forEach(([k, v]) => malas.push({ ...O, [k]: v }));
+    pon(EN, [["u", []], ["u", { "a1-1": { r: { x: "1" } } }], ["srs", { a: { b: "2", d: 1 } }], ["srs", { a: {} }], ["xp", "9"], ["xp", {}], ["ep", "1"], ["lt", []], ["g", { "a1-1": 3 }], ["g", { "a1-1": { st: "3", s: 1 } }], ["g", []], ["log", {}], ["log", [null]], ["log", [{ t: 1 }]], ["days", { "2026-01-01": "7" }], ["exam", 5], ["hist", { a: { f: 1 } }], ["voz", { k: { a: 3 } }], ["voz", { k: 3 }], ["attempts27", {}], ["lvl", "Z9"], ["lvl", 3], ["pag", { a: 1 }], ["best", "9"], ["av", 1]]);
+    pon(MA, [["sec", []], ["sec", { a: 1 }], ["srs", 1], ["rec", { a: "x" }], ["vok", [1]], ["vok", { a: "2" }], ["log", "x"], ["g", 7], ["days", []], ["lvl", "A1"]]);
+    const todo = g => g.evaluate(async () => { await nsPuente.espera(); const d = await new Promise(r => { const q = indexedDB.open("nextstop"); q.onsuccess = () => r(q.result) }), T = d.transaction(["partida", "copia"]), o = {}; for (const s of ["partida", "copia"]) for (const m of ["getAllKeys", "getAll"]) o[s + m] = await new Promise(r => { const q = T.objectStore(s)[m](); q.onsuccess = () => r(q.result) }); return JSON.stringify([o, nsSave.en, nsSave.ma, localStorage.getItem("nextstop"), localStorage.getItem("nsmates")]) });
+    const n = await b.newContext(OP), v = await n.newPage(); await v.goto(URL0); await v.waitForSelector(".sj"); await portada();
+    for (const [g, cual] of [[p, "con partida"], [v, "sin partida"]]) { const a = await todo(g); assert.equal(a.includes("xp"), g === p);
+      for (const x of malas) { const r = await g.evaluate(x => nsPuente.trae(x).then(() => "aceptado", e => e.message), JSON.stringify(x)); assert(/no es válido|no existe|No es una partida/.test(r), `${cual}: ${r}: ${JSON.stringify(x).slice(-90)}`) } assert.equal(await todo(g), a, cual) }
+    await n.close(); return `${malas.length} partidas erróneas, dos veces`;
+  });
+  await caso("Conserva los campos futuros y acepta datos vacíos (null)", async () => { const n = await b.newContext(OP), v = await n.newPage(); await v.goto(URL0); await v.waitForSelector(".sj");
+    for (const [O, k] of [[EN, "en"], [MA, "ma"]]) for (const vez of [1, 2]) { await v.evaluate(x => nsPuente.trae(x), JSON.stringify({ ...O, futuro: { lista: [1, "a"], n: null }, place: null, best: null })); const z = await v.evaluate(k => JSON.parse(nsSave[k]), k); assert.deepStrictEqual(z.futuro, { lista: [1, "a"], n: null }, k + vez); assert.equal(z.xp, O.xp) } await n.close() });
   await caso("Queda copia de la partida anterior a cada traída", async () => assert((await p.evaluate(async () => { const d = await new Promise(r => { const q = indexedDB.open("nextstop"); q.onsuccess = () => r(q.result) }); return new Promise(r => { const q = d.transaction("copia").objectStore("copia").getAllKeys(); q.onsuccess = () => r(q.result) }) })).some(x => x.startsWith("en|antes de traer"))));
 
-  await caso("Si se corta la descarga de voces, no se dan por puestas y luego sigue donde iba", async () => {
+  await caso("Si se corta la descarga de voces, no se dan por puestas y luego sigue donde iba", async () => { omite(!HAYVOZ, "construida sin voces");
     await portada(); pedidos = []; corta = 4; assert.equal(await p.evaluate(() => nsPuente.baja().then(() => "bien", () => "cortada")), "cortada"); assert.equal(await p.evaluate(() => nsPuente.voces()), 0);
-    corta = 0; pedidos = []; const n = await p.evaluate(() => nsPuente.baja()); assert.equal(n, 11409); return `${n} frases; en el segundo intento pidió ${pedidos.filter(x => x.endsWith(".bin")).length} de 15 archivos`;
+    corta = 0; pedidos = []; const n = await p.evaluate(() => nsPuente.baja()); assert.equal(n, HAYVOZ); return `${n} frases; en el segundo intento pidió ${pedidos.filter(x => x.endsWith(".bin")).length} de 15 archivos`;
   });
   await c.setOffline(true); srv.close(); srv.closeAllConnections();
   await caso("Con el servidor apagado y sin red abre todo y conserva la partida", async () => { for (const id of ["en", "ma"]) { await portada(); await entra(id); assert.equal((await guardado(id)).lvl, id === "en" ? "A1" : "L0") } });
   await caso("Las grabaciones salen idénticas a las de Scriptable", async () => {
-    const dir = process.env.VOCES; if (!dir) return "sin comprobar: falta la variable VOCES"; await portada(); let n = 0;
+    const dir = VOCES; omite(!dir, "falta la variable VOCES"); omite(!HAYVOZ, "construida sin voces"); await portada(); let n = 0;
     for (const f of fs.readdirSync(dir).filter(x => /^voces.*json$/.test(x))) { const L = fs.readFileSync(path.join(dir, f), "utf8").split("\n").slice(1).filter(x => x && !x.startsWith("dec|")), M = L.filter((_, i) => i % 7 === 0).map(x => x.split("|"));
       for (let i = 0; i < M.length; i += 80) { const T = M.slice(i, i + 80), o = await p.evaluate(K => nsVoz(K), T.map(x => x[0])); for (const [k, v] of T) { assert.equal(o[k], v, k); n++ } } } return n + " comparadas";
   });
-  await caso("Sin red, un altavoz del curso reproduce la grabación", async () => {
+  await caso("Sin red, un altavoz del curso reproduce la grabación", async () => { omite(!HAYVOZ, "construida sin voces");
     await portada(); await entra("en");
     await p.evaluate(() => { window.__s = []; const A = AudioContext.prototype, o = A.createBuffer; A.createBuffer = function (c, n, r) { if (r === 48000 && n > 9600) window.__s.push(n / r); return o.call(this, c, n, r) }; window.__t = 0; if (window.speechSynthesis) speechSynthesis.speak = () => { window.__t++ } });
     await p.evaluate(() => location.hash = "#u-a1-1"); await p.waitForTimeout(800); await p.locator("[data-say]:visible").first().click(); await p.waitForFunction(() => window.__s.length > 0, null, { timeout: 8000 });
@@ -83,7 +97,7 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     const corte = (n, q) => { const i = js.indexOf(`const ${n} = [`); return [...js.slice(i, js.indexOf("].join", i)).matchAll(/"([A-Za-z0-9+/=]*)"/g)].map(x => x[1]).join("") }, i = js.indexOf("const SHELL = `") + 15, lit = o => JSON.stringify(JSON.stringify(o)).split("<").join("\\u003c");
     let sh = eval("`" + js.slice(i, js.indexOf("</script></body></html>`;".replace("</", "<\\/"), i)) + "<\\/script></body></html>`");
     const e = await guardado("en"), m = await guardado("ma");
-    for (const [a, z] of [["__EN__", lit(e)], ["__MA__", lit(m)], ["__VN__", "11409"], ["__E__", "0"], ["__DATA__", corte("DATA")], ["__HB__", corte("HUB")]]) sh = sh.split(a).join(z);
+    for (const [a, z] of [["__EN__", lit(e)], ["__MA__", lit(m)], ["__VN__", String(HAYVOZ)], ["__E__", "0"], ["__DATA__", corte("DATA")], ["__HB__", corte("HUB")]]) sh = sh.split(a).join(z);
     const fijo = `(()=>{let s=7;Math.random=()=>(s=s*16807%2147483647)/2147483647;const D=Date,t0=${hoy};window.Date=class extends D{constructor(...a){a.length?super(...a):super(t0)}static now(){return t0}}})()`;
     const o = await b.newContext(OP), q = await o.newPage(); await q.addInitScript(fijo); await q.route("**/*", r => r.fulfill({ contentType: "text/html", body: sh })); await q.goto("http://scriptable.invalid/"); await q.waitForSelector(".sj", { timeout: 30000 }); await q.waitForFunction(() => window.nsPack && nsPack.ma, null, { timeout: 60000 });
     const w = await c.newPage(); await w.addInitScript(fijo); await w.goto(URL0); await w.waitForSelector(".sj"); await w.evaluate(() => nsPuente.espera());
@@ -94,5 +108,5 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     assert.deepStrictEqual(dif, []); return n + " pantallas iguales en texto e imagen";
   });
   await caso("Sin errores de JavaScript", async () => { assert.deepStrictEqual(err, []); assert.deepStrictEqual(await p.evaluate(() => nsErr), []) });
-  await b.close(); const mal = casos.filter(x => !x[0]).length; console.log(`\n${casos.length - mal} de ${casos.length} pruebas correctas`); process.exit(mal ? 1 : 0);
+  await b.close(); const [mal, bien, om] = [0, 1, 2].map(k => casos.filter(x => x[0] === k).length); console.log(`\n${bien} correctas, ${mal} con fallo y ${om} omitidas, de ${casos.length}`); process.exit(mal ? 1 : 0);
 })();

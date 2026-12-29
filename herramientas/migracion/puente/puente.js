@@ -29,14 +29,32 @@
   window.nsState = () => JSON.stringify(window.nsSave);
 
   // ---- Traer partidas: acepta los archivos de Scriptable y el código NS1. No sustituye: une con lo que haya
-  const asignatura = o => o && typeof o === "object" ? (o.sec && !o.u ? "ma" : o.u && o.srs ? "en" : null) : null;
+  const asignatura = o => o && typeof o === "object" && !Array.isArray(o) ? (o.sec && !o.u ? "ma" : o.u && o.srs ? "en" : null) : null;
+  // Forma de cada dato conocido. Se comprueba entera antes de unir o guardar: un solo tipo malo rechaza el archivo.
+  // null vale como «sin dato» (JSON convierte así un NaN) y las claves que no conocemos se conservan sin tocarlas
+  const num = v => v === null || typeof v === "number" && Number.isFinite(v), txt = v => typeof v === "string", bool = v => [true, false, 0, 1].includes(v);
+  const obj = v => !!v && typeof v === "object" && !Array.isArray(v), lista = f => v => Array.isArray(v) && v.every(f), mapa = f => v => obj(v) && Object.values(v).every(f);
+  const con = (f, falta = []) => v => obj(v) && falta.every(k => k in v) && Object.keys(f).every(k => v[k] === undefined || f[k](v[k]));
+  const NIV = { en: ["", "A0", "A1", "A2", "B1", "B2", "C1"], ma: ["", "L0", "L1", "L2", "L3", "L4", "L5"] }, fecha = con({ t: num }), par = v => Array.isArray(v) && v.length === 2 && v.every(num);
+  const COMUN = { xp: num, ep: num, lt: num, gt: num, goal: num, pick: num, best: num, snd: bool, place: obj, av: con({ on: bool, h: num, m: num, t: num }), vf: obj, cl: mapa(con({ t: num, r: num })), rt: mapa(num), pend: obj,
+    g: mapa(con({ st: num, s: num }, ["st"])), srs: mapa(con({ b: num, d: num, t: num }, ["b", "d"])), days: mapa(num), exam: mapa(num), log: lista(con({ t: num, k: txt, ok: bool }, ["t", "k"])) };
+  const FORMA = {
+    en: { ...COMUN, u: mapa(con({ r: mapa(num), t: num })), read: mapa(num), t: mapa(num), fuera: mapa(num), tp: mapa(num), pag: mapa(fecha), esc: mapa(fecha), red: mapa(fecha), lee: mapa(fecha), con: mapa(fecha), hsv: mapa(fecha),
+      hist: mapa(con({ f: Array.isArray, b: num }, ["f"])), voz: con({ k: mapa(par) }), attempts27: lista(fecha), rounds27: Array.isArray, stars27: Array.isArray },
+    ma: { ...COMUN, sec: mapa(con({ p: num, t: num })), rec: mapa(num), vok: mapa(num), ps: mapa(num) } };
+  function revisa(k, o) {
+    for (const c in FORMA[k]) if (o[c] === null && c !== "place") delete o[c];
+    for (const c in FORMA[k]) if (o[c] !== undefined && o[c] !== null && !FORMA[k][c](o[c])) throw Error(`La partida tiene un dato que no es válido (${c})`);
+    if (o.lvl === null) delete o.lvl;
+    if (o.lvl !== undefined && !NIV[k].includes(o.lvl)) throw Error("La partida tiene un nivel que no existe");
+  }
   function lectura(texto) {
     texto = String(texto).trim();
     let o; try {
       if (texto.startsWith("NS1.")) texto = new TextDecoder().decode(Uint8Array.from(atob(texto.slice(4).replace(/\s+/g, "")), c => c.charCodeAt(0)));
       o = JSON.parse(texto);
     } catch { throw Error("El archivo está dañado o incompleto") }
-    const k = asignatura(o); if (!k) throw Error("No es una partida de Next Stop"); return { k, o };
+    const k = asignatura(o); if (!k) throw Error("No es una partida de Next Stop"); revisa(k, o); return { k, o };
   }
   async function trae(texto) {
     const { k, o } = lectura(texto), A = nsPartidas[k]; await ultimo;
