@@ -14,7 +14,18 @@ export const trabajo = {
   ]
 }
 
-export async function evaluar({ texto, original, nivel, ficha }, { reglas, asesorLocal, plazo = 1500 } = {}) {
+const cadena = x => typeof x === 'string' && !!x.trim()
+const filas = (xs,n) => Array.isArray(xs) && xs.every(x => Array.isArray(x) && x.length === n && x.every(cadena))
+const fichaValida = f => f && cadena(f.original) && Array.isArray(f.validas) && f.validas.length > 0 && f.validas.every(cadena) && filas(f.errores,3) && (f.mejoras === undefined || filas(f.mejoras,2))
+
+// mejorable cuenta como acierto; incierto no se califica.
+export async function evaluar(entrada, motores = {}) {
+  if (!entrada || typeof entrada !== 'object' || !motores || typeof motores !== 'object') return duda()
+  const { texto, original, nivel, ficha } = entrada
+  const { reglas, asesorLocal, plazo = 1500 } = motores
+  if (ficha != null && !fichaValida(ficha)) return duda()
+  const activa = ficha && original === ficha.original && original
+  const prohibida = x => activa && ficha.errores.some(([e]) => clave(e) === clave(x))
   if (typeof texto !== 'string' || !texto.trim() || texto.length > 4000) return duda()
   if (ficha && original === ficha.original && original) {
     const k = clave(texto)
@@ -28,8 +39,8 @@ export async function evaluar({ texto, original, nivel, ficha }, { reglas, aseso
   }
   const resultado = duda()
   try {
-    const r = reglas?.(texto, { nivel })
-    if (r?.fallos?.length && typeof r.corregido === 'string') resultado.indicios = r
+    const r = await reglas?.(texto, { nivel })
+    if (r?.fallos?.length && typeof r.corregido === 'string' && !prohibida(r.corregido)) resultado.indicios = r
   } catch { /* La ausencia de reglas nunca acredita un acierto. */ }
   if (!asesorLocal) return resultado
   const control = new AbortController()
@@ -40,7 +51,8 @@ export async function evaluar({ texto, original, nivel, ficha }, { reglas, aseso
     })
     const consejo = await Promise.race([asesorLocal({ texto, original, nivel, signal: control.signal }), limite])
     // Solo sugerencia, para presentar con textContent. Nunca modifica la nota.
-    if (typeof consejo === 'string' && consejo.trim() && consejo.length <= 500) resultado.sugerencia = consejo
+    // En traducciones no mostrar texto libre no verificado como recomendación.
+    if (!original && typeof consejo === 'string' && consejo.trim() && consejo.length <= 500) resultado.sugerencia = consejo
   } catch { /* Se mantienen los indicios locales. */ }
   finally { clearTimeout(timer) }
   return resultado
