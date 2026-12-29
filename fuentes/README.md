@@ -23,6 +23,7 @@ La comparación da **idénticas**, byte por byte, las tres páginas, las letras 
 | `portada/` | Elegir asignatura |
 | `scriptable/plantilla.js` | Guardado, avisos, voces y actualización en el iPhone |
 | `letras/` | Tipografías |
+| `licencias/` | Avisos de las piezas de terceros |
 | `generadores/` | Programas con los que se hicieron las voces y los datos del corrector. Se guardan como constancia: usan rutas de otro equipo y no se han vuelto a ejecutar aquí |
 
 En `ingles/data/`: lecciones en `l1`, `l2` y `g1` a `g4`; historias en `extra`; novela en `novela`; teoría en `teoria`; corrector en `lexico`, `gramatica`, `tablas` y `corrector`; diccionario en `dict`, `dict2`, `dict3` y `diccionario`; páginas de libro en `paginas1` (A1) y `paginas` (A2).
@@ -57,10 +58,12 @@ En matemáticas la clave guarda el número del generador (`0-1:C#1-semilla`). `c
 | Qué | De dónde sale | Licencia |
 |---|---|---|
 | Voces | Kokoro v1.0, ejecutado en local. Voces `bf_emma` y `bm_george` (`generadores/voces/gen.py`) | Pesos con [Apache 2.0](https://huggingface.co/hexgrad/Kokoro-82M) |
-| Letra Gabarito | [naipefoundry/gabarito](https://github.com/naipefoundry/gabarito) | SIL OFL 1.1 (`letras/LICENSE`) |
-| Letras de fórmulas `km`, `ki`, `k2` | KaTeX | **Falta añadir su aviso de licencia** |
-| Iconos | Phosphor Icons | MIT, según el propio código. **Falta añadir su aviso** |
-| Descodificador de audio | wasm-audio-decoders, dentro de `voces1.json` y `app.js` | **Falta comprobar y añadir su aviso** |
-| `data/lexico.js` | SCOWL, a través de `wordlist-english` | Uso libre con aviso, incluido en el archivo |
+| Letra Gabarito | [naipefoundry/gabarito](https://github.com/naipefoundry/gabarito) | SIL OFL 1.1 |
+| Letras de fórmulas `km`, `ki`, `k2` | KaTeX: `KaTeX_Main-Regular`, `KaTeX_Math-Italic` y `KaTeX_Size2-Regular`, idénticas a las del paquete `katex` 0.19.4 | SIL OFL 1.1, según el aviso que llevan dentro; el paquete es MIT. **No recortarlas ni modificarlas sin cambiarles el nombre:** la OFL lo exige porque sus nombres están reservados |
+| Dibujos de `data/pics.js` | Phosphor Icons: los 68 de inglés y los 63 de matemáticas están en `@phosphor-icons/core` 2.1.1 | MIT |
+| Descodificador de audio | `opus-decoder` 0.7.12 (wasm-audio-decoders), idéntico en `app.js` y en `voces1.json` | MIT. Lleva dentro `simple-yenc` (MIT) y `libopus` (BSD de 3 cláusulas) |
+| `data/lexico.js` | SCOWL, a través de `wordlist-english` | Uso libre con aviso |
 | Tipos de palabra de `data/gramatica.js` | Calculados con `wordfreq`, `lemminflect` y `textblob` (`generadores/gramatica/pos.py`) | **Por resolver.** Los datos de `wordfreq` son [CC BY-SA 4.0](https://pypi.org/project/wordfreq/), que obliga a citar y a compartir igual. Hay que decidir si se cita o se sustituye antes de difundir la PWA |
 | Lecciones, historias, teoría y traducciones | Escritas para esta app con ayuda de IA | Sin revisión humana experta |
+
+Los textos completos están en `licencias/`: en cada archivo, la primera línea dice qué es y la segunda de dónde sale. La PWA los lleva todos en `licencias.txt` y los enseña en «Mi progreso → Licencias», también sin conexión. Al añadir algo de terceros se añade ahí su archivo. La prueba de la PWA falla si falta uno de los actuales o si cambia una letra o el descodificador. El `NextStop.js` de Scriptable no incluye estos textos.
