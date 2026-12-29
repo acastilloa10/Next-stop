@@ -241,6 +241,20 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     await LLENO(w, "partida"); await w.evaluate(() => { window.__antes = 1 }); await w.click("#nssin [data-toca]"); await w.waitForFunction(() => !window.__antes && document.querySelector(".sj") && document.querySelector("#nssin")); assert.equal(await xpDe(w), 450);
     await v.close(); await CABE(w); await w.click("#nssin [data-toca]"); await w.waitForSelector("#nssin", { state: "detached" }); assert.equal((await ahora(w, "en")).xp, 450); await w.context().close();
   });
+  const pendiente = async () => { const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...EN, xp: 430 })); await enIngles(v); await LLENO(v); await sube(v, 550); await v.waitForSelector("#nssin"); await CABE(v); return v }, da = (w, xp) => w.waitForFunction(xp => { try { return !window.__antes && JSON.parse(nsSave.en).xp === xp } catch { return false } }, xp);
+  await caso("Tres ventanas: con un aviso atrasado, lo pendiente llega a la que manda y no a la del aviso", async () => {
+    const v = await pendiente(), w = await v.context().newPage(); await w.addInitScript(() => { const o = BroadcastChannel.prototype.postMessage; BroadcastChannel.prototype.postMessage = function (m) { if (!m.manda) o.call(this, m) } });   // el aviso de esta aún no ha llegado
+    await w.goto(URL0); await w.waitForSelector(".sj"); assert.equal(await xpDe(w), 430); await w.evaluate(() => { window.__antes = 1 }); const x = await v.context().newPage(); await x.goto(URL0 + "app.webmanifest"); await x.evaluate(() => new BroadcastChannel("nextstop").postMessage({ manda: "relevada" }));
+    await cartel(v); await da(w, 550); assert.equal((await ahora(w, "en")).xp, 550); await v.waitForFunction(() => /está guardado/.test(document.querySelector("#nsotra").textContent)); await v.context().close();
+  });
+  await caso("Tres ventanas: una en pausa con algo pendiente lo pasa a la siguiente que se abra", async () => {
+    const v = await pendiente(), w = await v.context().newPage(); await w.addInitScript(() => { delete window.BroadcastChannel }); await w.goto(URL0); await w.waitForSelector(".sj"); await v.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await cartel(v); await w.close();
+    const x = await otra(v); await da(x, 550); assert.equal((await ahora(x, "en")).xp, 550); await v.context().close();
+  });
+  await caso("Tres ventanas: si se vuelve a una copia, lo pendiente de otra en pausa no la deshace", async () => {
+    const v = await pendiente(); await v.evaluate(() => { window.__calla = 1; const o = BroadcastChannel.prototype.postMessage; BroadcastChannel.prototype.postMessage = function (m) { if (!(window.__calla && m.lista)) o.call(this, m) } }); const w = await otra(v); await cartel(v); assert.equal(await xpDe(w), 430);
+    await w.evaluate(async () => { const c = (await nsPuente.copias()).find(c => c.hay?.xp === 420); await nsPuente.vuelve([c.id]) }); await v.evaluate(() => { window.__calla = 0 }); const x = await otra(v); await x.waitForTimeout(500); assert.equal(await xpDe(x), 420); assert.equal((await ahora(x, "en")).xp, 420); await v.context().close();
+  });
   await caso("Volver a una copia después de un guardado fallido: lo sustituido no vuelve al abrir de nuevo", async () => {
     const v = await nueva({}, PONLLENO); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...EN, xp: 430 })); await enIngles(v); await LLENO(v); await sube(v, 550); await v.waitForSelector("#nssin"); await CABE(v);
     await v.evaluate(async () => { const c = (await nsPuente.copias()).find(c => c.hay?.xp === 420); await nsPuente.vuelve([c.id]) }); assert.equal(await v.locator("#nssin").count(), 0); await v.reload(); await v.waitForSelector(".sj"); assert.equal(await xpDe(v), 420); assert.equal((await ahora(v, "en")).xp, 420); await v.context().close();
