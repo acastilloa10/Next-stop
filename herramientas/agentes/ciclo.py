@@ -20,6 +20,7 @@ AGENTES = ("claude", "chatgpt")
 TURNO_MIN = 50                      # si un turno se cae, su reserva caduca sola
 TOPE_DIA = 4                        # comentarios por agente, hilo y día: corta una discusión sin fin
 MARCA = "<!-- estado-agente:%s -->"
+ABANDONO_H = 2                      # un trabajo «en curso» sin noticias durante estas horas se recupera
 TITULO = "[Coordinación] Ciclo automático entre agentes"
 
 
@@ -108,18 +109,21 @@ class Ciclo:
             if n == self.n:
                 continue
             coms = self.gh.lista(f"issues/{n}/comments") if i["comments"] else []
-            mios = False
+            mios, ultimo = False, None
             for c in coms:
                 if c["user"]["login"] not in CUENTAS:
                     ajenos += 1
                     continue
                 if autor(c["body"]) == self.a:
-                    mios = True
+                    mios, ultimo = True, c
                 elif f"c:{c['id']}" not in hechas:
                     nuevo.append({"tipo": "comentario", "clave": f"c:{c['id']}", "en": n, "de": autor(c["body"]) or "propietario o sin firmar",
                                   "fecha": c["created_at"], "texto": c["body"][:1500]})
             if "pull_request" not in i and i["title"].lower().startswith(f"[{self.a}]") and not mios and i["user"]["login"] in CUENTAS:
                 nuevo.append({"tipo": "tarea", "clave": f"tarea:{n}", "issue": n, "titulo": i["title"], "texto": (i["body"] or "")[:1500]})
+            elif ultimo and "pull_request" not in i and re.search(r"estado:\W*en curso", ultimo["body"], re.I) \
+                    and ultimo["created_at"] < iso(ahora() - timedelta(hours=ABANDONO_H)) and not any(f"#{n}:" in x for x in e.get("sigue", [])):
+                nuevo.append({"tipo": "recuperar", "clave": "", "issue": n, "titulo": i["title"], "desde": ultimo["created_at"], "texto": ultimo["body"][:1500]})
         for rama in ("main", INTEGRACION):
             sha = self.gh.pide(f"commits/{rama}")["sha"]
             if e["ramas"].get(rama) != sha:
@@ -143,6 +147,8 @@ class Ciclo:
             return 11
         nuevo, ajenos = self.novedades(e)
         nuevo += [{"tipo": "continuar", "clave": "", "texto": x} for x in e.get("sigue", [])]
+        orden = ("revisar", "comentario", "continuar", "recuperar", "tarea", "commits")
+        nuevo.sort(key=lambda x: orden.index(x["tipo"]))
         if not nuevo:
             self.fin(e, [], "sin novedades", "Nada nuevo que revisar")
             print(json.dumps({"estado": "sin novedades", "ignorados_de_otras_cuentas": ajenos}, ensure_ascii=False))

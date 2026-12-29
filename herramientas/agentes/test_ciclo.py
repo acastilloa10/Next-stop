@@ -130,6 +130,27 @@ class Pruebas(unittest.TestCase):
         self.assertEqual(self.corre()[0], 10)
 
 
+    def test_recupera_lo_que_quedo_en_curso_y_sin_noticias(self):
+        self.acaba()
+        self.g.iss.append(dict(number=1, title="[Claude] Tarea", body="", user=YO))
+        c = self.g.comenta(1, "**Agente: Claude** · Estado: **en curso**")
+        self.assertEqual(self.corre()[0], 10, "recién reclamada: la lleva otra sesión")
+        c["created_at"] = C.iso(C.ahora() - timedelta(hours=C.ABANDONO_H + 1))
+        r, d = self.corre()
+        self.assertEqual([(x["tipo"], x["issue"]) for x in d["novedades"]], [("recuperar", 1)])
+        self.corre("claude", "cerrar", d["turno"], [""], "a medias", "en curso", ["#1: falta el informe"])
+        r, d = self.corre()
+        self.assertEqual([x["tipo"] for x in d["novedades"]], ["continuar"], "no debe salir dos veces")
+        self.corre("claude", "cerrar", d["turno"], [""], "entregada")
+        self.g.comenta(1, "**Agente: Claude** · Estado: **entregado**")
+        self.assertEqual(self.corre()[0], 10)
+
+    def test_primero_se_revisa_y_despues_se_sigue_con_lo_propio(self):
+        r, d = self.corre()
+        self.corre("claude", "cerrar", d["turno"], [], "a medias", "en curso", ["#5: seguir"])
+        self.g.prs = [pr(7, "1", "chatgpt/qa")]
+        self.assertEqual([x["tipo"] for x in self.corre()[1]["novedades"]], ["revisar", "continuar", "commits", "commits"])
+
     def test_tope_de_comentarios_por_hilo(self):
         t = "**Agente: claude** · respuesta"
         r = [self.corre("claude", "comentar", 7, f"c:{i}", t)[0] for i in range(C.TOPE_DIA + 1)]
