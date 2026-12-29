@@ -315,6 +315,12 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
   await caso("Un cambio en la partida de matemáticas sigue ahí al recargar", async () => {
     await portada(); await entra("ma"); const a = await guardado("ma"); await p.evaluate(() => { const x = JSON.parse(nsSave.ma); x.xp += 5; nsSave.ma = JSON.stringify(x) }); await p.evaluate(() => nsPuente.espera()); await p.reload(); await lista(".sj"); assert.equal((await guardado("ma")).xp, a.xp + 5); return "escrito con nsSave, sin tocar la pantalla";
   });
+  // Si la página sale de fuentes/ (y no del NextStop.js publicado), se prueba también cómo lee: comprueba.sh ya asegura que son la misma
+  const F = path.join(__dirname, "../../fuentes"), pag = path.join(DIST, "paginas/en.html"), lee = fs.readFileSync(path.join(F, "ingles/app.js"), "utf8").match(/^async function say\([\s\S]*?^\}$/m)[0], deFuentes = fs.readFileSync(pag, "utf8").includes(lee);
+  if (deFuentes && HAYVOZ && VOCES) await caso("Lecturas: las historias tienen todas sus grabaciones y ninguna se da por buena si falta audio", async () => {
+    const r = await new Promise(f => require("child_process").execFile(process.execPath, [path.join(F, "prueba-voz.mjs")], { timeout: 180000, env: { ...process.env, MODULOS: __dirname, PAGINA: pag, INDICE: path.join(DIST, "voces/indice.json") } }, (e, out, er) => f({ e, out: out + er })));
+    assert(!r.e, r.out.split("\n").filter(x => !x.startsWith("bien")).join("\n") || String(r.e)); return r.out.split("\n").filter(x => x.startsWith("bien")).length + " comprobaciones";
+  });
   await caso("Espacio usado", () => p.evaluate(async () => { const e = await navigator.storage.estimate(); return (e.usage / 1e6).toFixed(1) + " MB" }));
 
   // ---- Mismo aspecto: la página de Scriptable y la del puente, con la misma partida, el mismo reloj y el mismo azar
