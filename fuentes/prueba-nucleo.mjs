@@ -122,13 +122,38 @@ const PRUEBAS = {
     let n = 0; for (const x of NODES) for (const [st, k] of x.boss ? [[0, 0]] : [[0, 0], ...(x.sec || [0]).map((s, i) => [1, s?.x ? 0 : i]), [2, 0]]) for (let r = 0; r < 3; r++) { const S = build(x, st, k); si(S.length > 2, `${x.id}, fase ${st}: solo ${S.length}`); for (const e of S) { sano(e, same); si(!e.html || !/undefined|NaN|\[object/.test(e.html), `${x.id}, fase ${st}: tarjeta con un hueco`); n++ } }
     si(n > 5000); const e = soft({ k: 't', l: 'A1', q: 'Soy yo', a: ["It's me."], key: 'x' }); igual([e.k, e.x.length], ['o', 2]); igual(soft({ k: 't', l: 'B1', key: 'x' }).k, 't');
   },
+  otra({ OTRA, OTRAF }, { UNITS, ERR }) {
+    for (const u of UNITS) for (const [k, s] of u.sec.entries()) if (!s.x || OTRA[`${u.id}:${'ABCD'[k]}`]) si(OTRA[`${u.id}:${'ABCD'[k]}`]?.length > 20, `${u.id}, apartado ${k}: sin segunda explicación`);
+    si(Object.keys(OTRAF).length > 10); for (const c of Object.keys(OTRAF)) si(ERR[c]?.[0] && OTRAF[c].length > 20, `tipo de fallo ${c}`);
+  },
+  fallos({ falVistos, falAntiguos, falDe, falCuatro, falRepetido, falCierra, falAntes, falResistia }, { UNITS, UNIT, ERR, OTRAF, dayNo, bk }) {
+    const D = 864e5, hoy = Date.now(), A = UNITS[0], B = UNITS.find(u => u.ex.some(e => e.k === 'd')), k = (i, u = A) => u.ex[i].key, pon = (d, key, ok = 0, c = 'art') => ({ t: hoy - d * D, k: key, ok, ...(ok ? {} : { a: 'x', c }) }), K = L => L.map(x => bk(x.key || x.k));
+    igual(falVistos({ log: [pon(3, k(0)), pon(2, k(1)), pon(1, k(0) + '~s')] }), { [k(0)]: 2, [k(1)]: 1 }, 'las variantes cuentan como su ejercicio');
+    // Los que no se han visto van antes que los vistos hace poco, aunque haya un sorteo entre los parecidos
+    const E = [0, 1, 2, 3].map(i => ({ key: 'e' + i, k: i === 3 ? 'c' : 't' })), V = { log: [...Array.from({ length: 20 }, (_, i) => pon(1, 'n' + i)), pon(1, 'e0'), ...Array.from({ length: 30 }, (_, i) => pon(1, 'm' + i)), pon(1, 'e1')] };
+    for (let i = 0; i < 40; i++) igual(K(falAntiguos(V, E, 4)), ['e2', 'e0', 'e3', 'e1']);
+    igual(falAntiguos(V, E, 1).length, 1);
+    const F = { log: [pon(22, k(3)), pon(20, k(0)), pon(5, k(1)), pon(4, k(0) + '~s'), pon(3, k(2), 1), pon(3, k(2), 0, 'past'), pon(2, B.ex.find(e => e.k === 'd').key), pon(1, 'ya-no-existe')] };
+    igual(falDe(F, 'art').map(x => x.k), [k(0) + '~s', k(1)], 'tres semanas, uno por ejercicio, sin dictados ni los que ya no existen'); igual([falDe({}, 'art'), falCuatro({}, 'art')], [[], []]);
+    for (let i = 0; i < 30; i++) { const C = falCuatro(F, 'art'); igual([C.length, new Set(K(C)).size], [4, 4]); si(C.every(e => e.u === A.id && e.sc === A.ex[0].sc) || A.ex.filter(e => e.sc === A.ex[0].sc && e.k !== 'd').length < 6, 'del apartado donde se falló'); si(!K(C).includes(k(0)) && !K(C).includes(k(1)) && C.every(e => e.k !== 'd'), 'no repite lo que se enseña antes') }
+    const dos = A.ex.filter(e => e.sc < 2 && e.k !== 'd'), G = { log: [0, 1].map(j => pon(2 - j, dos.find(e => e.sc === j).key)) }; for (let i = 0; i < 20; i++) igual(falCuatro(G, 'art').map(e => e.sc), [1, 0, 1, 0], 'alterna los apartados, primero el último fallado');
+    // Si el apartado no da para cuatro, completa con la lección que explica ese fallo, pero solo si ya se ha empezado
+    const c = Object.keys(OTRAF).find(c => UNIT[ERR[c][2]] && ERR[c][2] !== A.id), T = { log: [pon(1, 'ya-no-existe', 0, c)] }; igual(falCuatro(T, c), []); igual(falCuatro({ ...T, g: { [ERR[c][2]]: { st: 0 } } }, c), []); igual(new Set(falCuatro({ ...T, g: { [ERR[c][2]]: { st: 1 } } }, c).map(e => e.u)), new Set([ERR[c][2]])); igual(falCuatro({ ...T, g: { [ERR[c][2]]: { st: 1 } } }, c).length, 4);
+    const tres = (d = 1, c = 'art') => [0, 1, 2].map(i => pon(d + i / 10, k(i), 0, c)), R = (x, from = 0) => falRepetido({ log: tres(), ...x }, from);
+    igual([R(), R({ log: tres().slice(1) }), R({ log: [pon(1, k(0)), pon(1, k(0) + '~s'), pon(1, k(1))] }), R({ log: tres(7) }), R({ log: tres(1, 'blank') }), R({}, hoy - D / 2), R({ clD: dayNo() }), R({ clD: dayNo() - 1 }), falRepetido({}, 0)], ['art', null, null, null, null, null, null, 'art', null], 'tres ejercicios distintos en una semana, y una vez al día');
+    igual(R({ log: [...tres(1, 'past'), ...tres(2), pon(2, k(3))] }), 'art', 'primero el que más se repite'); igual(R({ log: [...tres(2), ...tres(1, 'past')] }), 'past', 'a igualdad, el más reciente');
+    const S = { log: tres(), cl: { past: { t: 1, r: 2 } } }; falCierra(S, 'art', 3); igual([S.cl.past, S.cl.art.r - dayNo(), hoy <= S.cl.art.t, falRepetido(S, 0)], [{ t: 1, r: 2 }, 3, true, null]);
+    igual([R({ cl: { art: { t: hoy - 5 * D, r: dayNo() + 1 } } }), R({ cl: { art: { t: hoy - 5 * D, r: dayNo() } } }), R({ cl: { art: { t: hoy - D / 2, r: dayNo() } } })], [null, 'art', null], 'descansa hasta su día y luego solo cuentan los fallos nuevos');
+    const e = A.ex[0], otro = A.ex.find(x => x.sc !== e.sc).key; igual([[pon(13, k(1))], [pon(15, k(1))], [pon(1, k(1), 1)], [pon(1, k(1), 0, 'blank')], [pon(1, otro)], [pon(1, 'ya-no-existe')]].map(log => falAntes({ log }, e)).concat(falAntes({}, e)), [true, false, false, false, false, false, false], 'dos semanas, mismo apartado y con respuesta');
+    igual([[pon(2, k(0), 1), pon(1, k(0) + '~s')], [pon(2, k(0)), pon(1, k(0), 1)], [pon(1, k(1))]].map(log => falResistia({ log }, e)).concat(falResistia({}, e)), [true, false, false, false], 'cuenta solo la última vez');
+  },
   libro({ pagItems }, { NODES, PAG, same }) { const U = NODES.filter(n => PAG[n.id]); igual(U.length, 37); for (const u of U) { const I = pagItems(u); I.forEach(e => sano(e, same)); const K = I.map(e => e.key).filter(k => k !== 'card'); igual(new Set(K).size, K.length, `claves repetidas en la página ${u.id}`) } },
   conectores({ conItems }, { CON, LN, same }) { for (const f of CON) for (const l of LN) { const I = conItems(f, l); si(I.length); I.forEach(e => sano(e, same)) } },
   teoria({ busT, nT }) { igual(nT('¿Qué  és?'), 'que es'); igual(busT('como se usa since')[0].id, 'since-for'); igual(busT(''), []) },
   diccionario({ busD }) { igual(busD('went').slice(0, 2).map(x => x.w), ['went', 'go']); si(busD('casa').some(x => x.w === 'house')); igual(busD('zzzzqq'), []) },
 };
 // Lo que una prueba necesita además del módulo, y no está ya entre lo que el módulo usa
-const MAS = { ejercicios: ['curso'], diario: ['curso', 'ejercicios'], repaso: ['curso', 'contenido'], explicacion: ['curso'], diagnostico: ['curso'], pistas: ['curso'], cero: ['curso'], montar: ['curso', 'recorrido'], libro: ['curso', 'contenido', 'recorrido'], conectores: ['curso', 'contenido', 'recorrido'] };
+const MAS = { otra: ['curso'], fallos: ['curso', 'util', 'ejercicios', 'otra'], ejercicios: ['curso'], diario: ['curso', 'ejercicios'], repaso: ['curso', 'contenido'], explicacion: ['curso'], diagnostico: ['curso'], pistas: ['curso'], cero: ['curso'], montar: ['curso', 'recorrido'], libro: ['curso', 'contenido', 'recorrido'], conectores: ['curso', 'contenido', 'recorrido'] };
 
 let mal = 0;
 for (const m of Object.keys(MODULOS)) {

@@ -25,6 +25,7 @@ export const MODULOS = {
   explicacion: { usa: ['formulas'], da: 'idea1 fig1 steps1 why1 bad1' },
   montar: { usa: ['temario', 'util'], da: 'pickU oneOf C STG bossItems' },
   familias: { da: 'stems rival akin' },
+  fallos: { usa: ['temario', 'util', 'otra'], da: 'falGen falVale falDe falCuatro falRepetido falCierra falAntes falResistia' },
   mezcla: { usa: ['util'], da: 'topic spread' },
 };
 export const { codigo, orden, cierre, fuente, nucleo } = cargador(import.meta.url, MODULOS);

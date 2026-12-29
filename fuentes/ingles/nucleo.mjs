@@ -5,7 +5,7 @@ const d = s => s.split(' ').map(x => `data/${x}.js`);
 
 // datos: archivos de data/ (y course.js) que son suyos · usa: módulos que necesita · da: lo que ofrece a los demás y a las pantallas
 export const MODULOS = {
-  curso: { datos: ['course.js', ...d('extra dict dict2 dict3 zero l1 l2 g1 g2 g3 g4 libro exams porque diag')], da: 'LV UNITS UNIT EXAMS esc md split norm apos forms same near diag closest align toks' },
+  curso: { datos: ['course.js', ...d('extra dict dict2 dict3 zero l1 l2 g1 g2 g3 g4 libro exams porque diag')], da: 'LV UNITS UNIT ERR EXAMS esc md split norm apos forms same near diag closest align toks' },
   corrector: { datos: d('diccionario lexico gramatica tablas corrector'), da: 'CORRIGE GRAM DICC' },
   util: { da: 'shuf hash fixed dayStr dayNo' },
   limpiar: { da: 'fixs noh' },
@@ -31,6 +31,8 @@ export const MODULOS = {
   dibujo: { datos: d('pics'), usa: ['curso'], da: 'pic' },
   cero: { usa: ['curso', 'util', 'iconos', 'dibujo', 'contenido'], da: 'pickN zc zo zm dlgH' },
   montar: { usa: ['curso', 'util', 'iconos', 'contenido', 'ejercicios', 'explicacion', 'glosario', 'cero'], da: 'soft build' },
+  otra: { datos: d('otra'), da: 'OTRA OTRAF' },
+  fallos: { usa: ['curso', 'util', 'ejercicios', 'montar', 'otra'], da: 'falVistos falAntiguos falDe falCuatro falRepetido falCierra falAntes falResistia' },
   libro: { usa: ['curso', 'util', 'contenido', 'cero', 'montar'], da: 'pagItems' },
   conectores: { usa: ['util', 'recorrido', 'montar'], da: 'conItems' },
   teoria: { usa: ['curso', 'contenido'], da: 'nT busT' },
