@@ -17,7 +17,7 @@ const EN = { v5: true, pick: hoy, ep: 0, mig: true, xp: 420, snd: true, lvl: "A1
   log: [{ t: hoy - 2 * DIA, k: "a1-1:A1", ok: 0, a: "are" }, { t: hoy - DIA, k: "a1-1:A0", ok: 1 }], days: { [dia(1)]: 12, [dia(2)]: 7 }, exam: { "L:a1-1": 80 }, campoFuturo: { x: 1 } };
 const MA = { pick: hoy, ep: 0, xp: 150, snd: true, lvl: "L0", lt: hoy - 9 * DIA, place: null, goal: 20, gt: 5, g: {}, sec: {}, srs: {}, log: [], days: { [dia(1)]: 9 }, exam: {}, rec: {}, vok: { "l0-1": 2 }, best: 4 };
 // Un caso que no se puede ejecutar se cuenta como omitido, nunca como correcto
-class Omite extends Error {} const VOCES = process.env.VOCES, HAYVOZ = Object.keys(JSON.parse(fs.readFileSync(path.join(DIST, "voces/indice.json"), "utf8")).claves).length, omite = (si, m) => { if (si) throw new Omite(m) };
+class Omite extends Error {} const VOCES = process.env.VOCES, INDICE = JSON.parse(fs.readFileSync(path.join(DIST, "voces/indice.json"), "utf8")), HAYVOZ = Object.keys(INDICE.claves).length, NVOZ = INDICE.archivos.length, MBVOZ = Math.ceil(INDICE.archivos.reduce((s, a) => s + a.bytes, 0) / 1e6), omite = (si, m) => { if (si) throw new Omite(m) };
 const casos = []; const caso = async (n, f) => { const t = Date.now(); try { const d = await f(); casos.push([1, n]); console.log("ok   ", n, d === undefined ? "" : "· " + d, `(${Date.now() - t} ms)`) } catch (e) { if (e instanceof Omite) { casos.push([2, n]); return console.log("OMITIDA", n, "·", e.message) } casos.push([0, n]); console.log("FALLA", n, "·", String(e.message).slice(0, 700)) } };
 
 (async () => {
@@ -290,14 +290,14 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
   });
   await caso("Voces: se ve cómo van, si se corta se puede reintentar y si no caben lo dice antes de bajar", async () => { omite(!HAYVOZ, "construida sin voces");
     const v = await nueva(), dice = t => v.waitForFunction(t => document.querySelector("#nsvoces")?.textContent.includes(t), t); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button");
-    await v.evaluate(() => { window.__e = navigator.storage.estimate; navigator.storage.estimate = async () => ({ quota: 5e7, usage: 4e7 }); nsAsk = { voz: 1 } }); pedidos = []; await dice("Hacen falta unos 42 MB"); assert.equal(pedidos.filter(x => x.endsWith(".bin")).length, 0); await foto(v, "voces-no-caben");
+    await v.evaluate(() => { window.__e = navigator.storage.estimate; navigator.storage.estimate = async () => ({ quota: 5e7, usage: 4e7 }); nsAsk = { voz: 1 } }); pedidos = []; await dice(`Hacen falta unos ${MBVOZ} MB`); assert.equal(pedidos.filter(x => x.endsWith(".bin")).length, 0); await foto(v, "voces-no-caben");
     await v.evaluate(() => { navigator.storage.estimate = async () => ({ quota: 1e9, usage: 0 }) }); await v.evaluate(() => { location.hash = "#ajustes" }); pedidos = []; corta = 4; await v.click("#nsvoces [data-toca]"); await dice("Se ha cortado"); await v.evaluate(() => nsOpen("en")); await dice("Se ha cortado"); assert.equal(await v.evaluate(() => nsVN), 0);
-    await v.evaluate(() => { window.__p = []; new MutationObserver(() => window.__p.push(document.querySelector("#nsvoces span")?.textContent)).observe(document.querySelector("#nsvoces"), { childList: true, subtree: true }) }); corta = 0; await v.click("#nsvoces [data-toca]"); await dice("Voces puestas"); assert(await v.evaluate(() => __p.some(x => /^(\d+) de 15/.test(x)))); assert.equal(await v.evaluate(() => nsVN), HAYVOZ);
+    await v.evaluate(() => { window.__p = []; new MutationObserver(() => window.__p.push(document.querySelector("#nsvoces span")?.textContent)).observe(document.querySelector("#nsvoces"), { childList: true, subtree: true }) }); corta = 0; await v.click("#nsvoces [data-toca]"); await dice("Voces puestas"); assert(await v.evaluate(n => __p.some(x => x?.startsWith(`${n} de ${n}.`)), NVOZ)); assert.equal(await v.evaluate(() => nsVN), HAYVOZ);
     await v.click("#nsvoces button"); assert.equal(await v.locator("#nsbarras").count(), 0); await v.evaluate(() => { nsErr.length = 0 }); await v.context().close();
   });
   await caso("Si se corta la descarga de voces, no se dan por puestas y luego sigue donde iba", async () => { omite(!HAYVOZ, "construida sin voces");
     await portada(); pedidos = []; corta = 4; assert.equal(await p.evaluate(() => nsPuente.baja().then(() => "bien", () => "cortada")), "cortada"); assert.equal(await p.evaluate(() => nsPuente.voces()), 0);
-    corta = 0; pedidos = []; const n = await p.evaluate(() => nsPuente.baja()); assert.equal(n, HAYVOZ); return `${n} frases; en el segundo intento pidió ${pedidos.filter(x => x.endsWith(".bin")).length} de 15 archivos`;
+    corta = 0; pedidos = []; const n = await p.evaluate(() => nsPuente.baja()); assert.equal(n, HAYVOZ); return `${n} frases; en el segundo intento pidió ${pedidos.filter(x => x.endsWith(".bin")).length} de ${NVOZ} archivos`;
   });
   await c.setOffline(true); srv.close(); srv.closeAllConnections();
   await caso("Con el servidor apagado y sin red abre todo y conserva la partida", async () => { for (const id of ["en", "ma"]) { await portada(); await entra(id); assert.equal((await guardado(id)).lvl, id === "en" ? "A1" : "L0") } });
