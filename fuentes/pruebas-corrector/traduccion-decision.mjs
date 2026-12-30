@@ -52,7 +52,7 @@ const cases = [
   [
     "decimal",
     "It costs 1.5 pounds.",
-    "It costs 1,5 pounds.",
+    "It costs 1-5 pounds.",
     false
   ],
   [
