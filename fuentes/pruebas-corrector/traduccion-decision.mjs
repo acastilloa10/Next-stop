@@ -1,0 +1,84 @@
+// Casos diagnósticos públicos; no son el banco reservado.
+// Ejecutar: node fuentes/pruebas-corrector/traduccion-decision.mjs
+// Extrae la expresión de decisión real de mk.check; no simula DOM ni puntuación posterior.
+import { readFileSync } from 'node:fs';
+import { nucleo } from '../ingles/nucleo.mjs';
+const { same } = nucleo('curso');
+const app = readFileSync(new URL('../ingles/app.js', import.meta.url), 'utf8');
+const match = app.match(/const check=\(\)=>\{ done=true; const v=get\(\); let ok=(.*?);\n/);
+if (!match) throw new Error('Cambió mk.check: revisar el contrato de prueba');
+const decide = new Function('same','e','v','return '+match[1]);
+const cases = [
+  [
+    "equivalente",
+    "I have a car.",
+    "I've got a car.",
+    true
+  ],
+  [
+    "alternativa explícita",
+    "I have a car.",
+    "I've got a car.",
+    true,
+    [
+      "I have a car.",
+      "I've got a car."
+    ]
+  ],
+  [
+    "negación",
+    "I did not go.",
+    "I did go.",
+    false
+  ],
+  [
+    "contracción negativa",
+    "I did not go.",
+    "I didn't go.",
+    true
+  ],
+  [
+    "cantidad",
+    "I have two dogs.",
+    "I have three dogs.",
+    false
+  ],
+  [
+    "cantidad equivalente",
+    "I have two dogs.",
+    "I have 2 dogs.",
+    true
+  ],
+  [
+    "decimal",
+    "It costs 1.5 pounds.",
+    "It costs 1,5 pounds.",
+    false
+  ],
+  [
+    "signo negativo",
+    "It is -5 degrees.",
+    "It is 5 degrees.",
+    false
+  ],
+  [
+    "puntuación semántica",
+    "Let's eat, Grandma!",
+    "Let's eat Grandma!",
+    false
+  ],
+  [
+    "variante UK/US",
+    "My favourite colour is grey.",
+    "My favorite color is gray.",
+    true
+  ]
+];
+let failures=0;
+for (const [label,reference,given,expected,alternatives] of cases) {
+  const actual=decide(same,{k:'t',a:alternatives||[reference]},[given]);
+  if(actual!==expected) failures++;
+  console.log(actual===expected?'OK':'FALLO',label,{expected,actual});
+}
+console.log(cases.length-failures+'/'+cases.length);
+if(failures) process.exitCode=1;
