@@ -9,11 +9,12 @@
 .pgd{all:unset;position:fixed;inset:0;z-index:30;box-sizing:border-box;width:100%;height:100dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:#fff;font:400 18px/1.4 Gabarito,system-ui,sans-serif}.pgd:not([open]){display:none}
 .pgd .in{max-width:640px;margin:0 auto;padding:calc(var(--st) + 54px) 20px calc(var(--sb) + 32px)}.pgd header{padding:0 0 8px;max-width:none}.pgd h2{font-size:clamp(31px,8.6vw,42px);font-weight:900;line-height:1.02;letter-spacing:-.02em;text-wrap:balance;outline:0}.pgd h3{font-size:24px;font-weight:900;line-height:1.1;margin:32px 0 6px}.pgd p{color:#c9cee6;text-wrap:pretty}.pgd p+p{margin-top:8px}.pgd b{color:#fff}
 .pgd .bt{font:700 18px/1.2 Gabarito,system-ui,sans-serif;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:54px;padding:13px 22px;margin-top:14px;border:0;border-radius:18px;background:#fff;color:#12162e;box-shadow:0 5px 0 #ffffff5c;cursor:pointer;touch-action:manipulation;transition:transform .12s,box-shadow .12s}.pgd .bt:active{transform:translateY(5px);box-shadow:0 0 0 #0000}.pgd .bt.a{background:var(--amb);color:#17202e;box-shadow:0 5px 0 #b98500}.pgd .bt.o{background:#2a3052;color:#fff;box-shadow:0 5px 0 #1c2140}.pgd .bt:disabled{opacity:.5;cursor:default}
-.pgd .bt:focus-visible,.trg:focus-visible,.pgd input:focus-visible+.bt,.pgd textarea:focus-visible,.pgd .cp button:focus-visible{outline:4px solid var(--amb);outline-offset:3px}.pgd .bt.a:focus-visible,.trg:focus-visible,.pgd input:focus-visible+.bt.a{outline-color:#fff}
+.pgd .bt:focus-visible,.trg:focus-visible,.pgd input:focus-visible+.bt,.pgd textarea:focus-visible,.pgd .cp button:focus-visible,.pgd .lc:focus-visible,.pgd summary:focus-visible{outline:4px solid var(--amb);outline-offset:3px}.pgd .bt.a:focus-visible,.trg:focus-visible,.pgd input:focus-visible+.bt.a{outline-color:#fff}
 .pgd input[type=file]{position:absolute;width:1px;height:1px;opacity:0}.pgd textarea{box-sizing:border-box;width:100%;margin-top:12px;padding:12px 14px;border:2px solid #4a5280;border-radius:14px;background:#1b2040;color:#fff;font:400 17px/1.4 Gabarito,system-ui,sans-serif;resize:vertical}.pgd textarea::placeholder{color:#a9b0d0}
 .pgd .dos{display:flex;flex-wrap:wrap;gap:0 12px}.pgd .dos .bt{flex:1 1 150px}
 .pgd .as{margin-top:18px;border-radius:20px;background:var(--c);padding:16px 18px 18px}.pgd .as h3{margin:0 0 8px;font-size:28px}.pgd table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.pgd th,.pgd td{text-align:right;padding:7px 0 7px 8px;font-weight:400;font-size:16px;white-space:nowrap}.pgd tr>:first-child{text-align:left;padding-left:0;white-space:normal}.pgd thead th{font-size:15px;font-weight:700}.pgd tbody tr{border-top:1px solid #ffffff4d}.pgd td:last-child{font-weight:900;font-size:18px}@media(max-width:360px){.pgd .as{padding-inline:14px}.pgd th,.pgd td,.pgd td:last-child{font-size:14px;padding-left:6px}.pgd thead th{font-size:13px}}
 .pgd .av{margin-top:14px;padding:12px 16px;border-radius:16px;background:var(--amb);color:#17202e;font-size:17px;line-height:1.35}.pgd .av b{display:block;color:inherit;font-size:18px}.pgd .as .av{margin-top:12px}.pgd .av span{overflow-wrap:anywhere}.pgd .av:empty{display:none}
+.pgd .lc{all:unset;box-sizing:border-box;display:block;width:100%;min-height:48px;margin-top:18px;text-align:center;color:#c9cee6;font-size:17px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.pgd details{border-top:1px solid #ffffff2e}.pgd summary{padding:14px 0;min-height:48px;box-sizing:border-box;font-weight:700;cursor:pointer}.pgd pre{margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 15px/1.45 Gabarito,system-ui,sans-serif;color:#c9cee6}
 .pgd .cp{list-style:none;margin:10px 0 0;padding:0}.pgd .cp button{all:unset;box-sizing:border-box;display:block;width:100%;padding:12px 0;min-height:54px;border-top:1px solid #ffffff2e;cursor:pointer}.pgd .cp b{display:block}.pgd .cp span{color:#c9cee6;font-size:16px}`;
   let d, cambio, vez = 0;
   const vacia = () => !nsPuente.resumen("en") && !nsPuente.resumen("ma");
@@ -32,11 +33,11 @@
 <input type="file" id="pgf" multiple accept=".json,.txt,application/json,text/plain"><label class="bt a" for="pgf">Elegir archivos</label>
 <p style="margin-top:22px"><label for="pgc">Para inglés también vale el código de «Pasar mi partida», en Ajustes.</label></p><textarea id="pgc" rows="3" placeholder="Pega aquí el código" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"></textarea><button type="button" class="bt o" id="pgi">Cargar código</button>
 <h3>Guardar en un archivo</h3><p>${hay.length ? "Son iguales que los de Scriptable, así que sirven para volver allí o como copia de seguridad." : "Cuando tengas progreso, aquí podrás guardarlo en un archivo."}</p>${hay.length ? `<div class="dos">${hay.map(k => `<button type="button" class="bt o" data-ex="${k}">${NOMBRE[k]}</button>`).join("")}</div>` : ""}
-<div id="pgl"></div><button type="button" class="bt" id="pgx">Cerrar</button>`);
+<div id="pgl"></div><button type="button" class="bt" id="pgx">Cerrar</button><button type="button" class="lc" id="pgw">Licencias</button>`);
     if (mensaje) avisa("#pga", ...mensaje);
     q("#pgf").onchange = async ev => { const F = [...ev.target.files]; if (F.length) lee(await Promise.all(F.map(async f => { if (f.size > TOPE) return { nombre: f.name, error: "Es demasiado grande para ser una partida" }; try { return { nombre: f.name, texto: await f.text() } } catch { return { nombre: f.name, error: "No se ha podido leer. Si está en iCloud, descárgalo antes" } } }))) };
     q("#pgi").onclick = () => { const t = q("#pgc").value.trim(); t ? lee([{ nombre: "Código", texto: t }]) : avisa("#pga", "Falta el código", "Pégalo en el recuadro y vuelve a tocar «Cargar código».") };
-    d.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => exporta(b.dataset.ex)); q("#pgx").onclick = cierra;
+    d.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => exporta(b.dataset.ex)); q("#pgx").onclick = cierra; q("#pgw").onclick = licencias;
     const esta = vez, L = await nsPuente.copias().catch(() => []); if (esta !== vez || !L.length) return;
     q("#pgl").innerHTML = `<h3>Volver a una copia</h3><p>La app guarda una copia al día y otra antes de cada cambio grande.</p><ul class="cp">${L.map((c, i) => `<li><button type="button" data-cp="${i}"><b>${NOMBRE[c.k]} · ${E(fecha(c))}</b><span>${PORQUE[c.motivo] ?? "Copia"}. ${c.hay ? `Nivel ${E(nivel(c.hay.lvl))}, ${pl(c.hay.xp, "punto", "puntos")}` : "Sin progreso"}</span></button></li>`).join("")}</ul>`;
     d.querySelectorAll("[data-cp]").forEach(b => b.onclick = () => confirma(L[+b.dataset.cp]));
@@ -66,6 +67,15 @@ ${planes.map(p => `<section class="as" style="--c:${COLOR[p.k]}" data-as="${p.k}
     pinta(ids.length ? titulo : "Ya lo tenías todo", `<p>${ids.length ? "Ya está guardado en este dispositivo." : "No había nada nuevo que sumar."}</p>${K.map(k => { const r = nsPuente.resumen(k); return `<section class="as" style="--c:${COLOR[k]}"><h3>${NOMBRE[k]}</h3><p style="color:#fff">${r ? `Nivel ${E(nivel(r.lvl))}, ${pl(r.xp, "punto", "puntos")} y ${pl(r.lecciones, "lección superada", "lecciones superadas")}.` : "Sin progreso."}</p></section>` }).join("")}
 <button type="button" class="bt a" id="pgx">Listo</button>${ids.length ? `<button type="button" class="bt o" id="pgu">Deshacer</button>` : ""}`);
     q("#pgx").onclick = cierra; if (ids.length) { const antes = foto(K); q("#pgu").onclick = () => hace(() => nsPuente.vuelve(ids, antes), "Cambio deshecho", K) }
+  }
+
+  // Avisos de las piezas de otros que lleva la app. Están en la app base, así que se leen también sin conexión
+  async function licencias() {
+    pinta("Licencias", `<p>Next Stop usa estas piezas hechas por otras personas. Los textos originales están en inglés.</p><div class="av" role="alert" id="pga"></div><div id="pgli" style="margin-top:16px"></div><button type="button" class="bt" id="pgn">Volver</button>`);
+    q("#pgn").onclick = () => inicio(); const esta = vez;
+    const t = await fetch("licencias.txt").then(r => r.ok ? r.text() : Promise.reject()).catch(() => ""); if (esta !== vez) return;
+    if (!t) return avisa("#pga", "No se han podido abrir", "Inténtalo otra vez cuando tengas conexión.");
+    q("#pgli").innerHTML = t.split(/^=+\n/m).map(x => { const i = x.indexOf("\n"); return `<details><summary>${E(x.slice(0, i))}</summary><pre>${E(x.slice(i + 1).trim())}</pre></details>` }).join("");
   }
 
   const foto = K => Object.fromEntries(K.map(k => [k, nsPuente.exporta(k)]));

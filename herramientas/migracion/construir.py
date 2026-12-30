@@ -9,6 +9,7 @@ y pasa las voces de texto a binario. Solo usa la biblioteca estándar de Python.
 import base64, hashlib, json, lzma, pathlib, re, struct, sys
 
 PUENTE = pathlib.Path(__file__).parent / "puente"
+LICENCIAS = pathlib.Path(__file__).parents[2] / "fuentes" / "licencias"
 LETRAS = ["Gabarito", "KM", "KI", "K2"]
 
 
@@ -130,6 +131,8 @@ def main():
     for k, b in letras.items():
         (sal / "letras" / f"{k}.woff2").write_bytes(b)
     (sal / "partidas.js").write_text(partidas(p), encoding="utf-8")
+    # Los avisos de terceros van en un solo archivo, separados por una línea de «=»; la pantalla «Mi progreso» los enseña
+    (sal / "licencias.txt").write_text(f"{'=' * 40}\n".join(f.read_text(encoding="utf-8") for f in sorted(LICENCIAS.glob("*.txt"))), encoding="utf-8")
     n, tam = voces(sys.argv[2], sal / "voces")
     ver = re.search(r"const NSV = (\d+);", js).group(1)
     for f in PUENTE.iterdir():

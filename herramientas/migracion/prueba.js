@@ -325,6 +325,20 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
   });
   await c.setOffline(true); srv.close(); srv.closeAllConnections();
   await caso("Con el servidor apagado y sin red abre todo y conserva la partida", async () => { for (const id of ["en", "ma"]) { await portada(); await entra(id); assert.equal((await guardado(id)).lvl, id === "en" ? "A1" : "L0") } });
+  await caso("Licencias: están todas, se leen sin red y corresponden a las piezas que lleva la app", async () => {
+    // Si cambia una letra o el descodificador, hay que revisar su licencia en fuentes/licencias/ y poner aquí la huella nueva
+    const sha = x => require("crypto").createHash("sha256").update(x).digest("hex").slice(0, 16), en = fs.readFileSync(path.join(DIST, "paginas/en.html"), "utf8");
+    assert.deepStrictEqual(["Gabarito", "KM", "KI", "K2"].map(k => sha(fs.readFileSync(path.join(DIST, `letras/${k}.woff2`)))), ["3f68614d6f0567cf", "c2342cd8b869e017", "7af58c5ec8f132a2", "d04c54219f9eaec6"], "una letra ha cambiado");
+    assert.equal(sha(Buffer.from(en.match(/r=\{dec:"([^"]+)"/)[1], "base64")), "68a08546a23df78b", "el descodificador ha cambiado");
+    const v = await c.newPage(); v.on("pageerror", e => err.push(e.message)); await v.goto(URL0); await v.waitForSelector(".sj"); await pantalla(v); await v.click("#pgw"); await v.waitForSelector(".pgd details");
+    const T = await v.locator(".pgd details").evaluateAll(D => D.map(d => [d.querySelector("summary").textContent, d.querySelector("pre").textContent]));
+    for (const [t, ...frases] of [["Gabarito", "The Gabarito Project Authors", "SIL OPEN FONT LICENSE Version 1.1", "TERMINATION"], ["KaTeX", "Design Science, Inc.", "Reserved Font Names KaTeX_Main, KaTeX_Math, KaTeX_Size2", "TERMINATION", "Khan Academy and other contributors"], ["Phosphor", "Copyright (c) 2023 Phosphor Icons", "Permission is hereby granted"],
+      ["opus-decoder", "2021-2026 Ethan Halsall", "Permission is hereby granted", "simple-yenc"], ["libopus", "Xiph.Org", "Redistributions in binary form", "EVEN IF ADVISED"], ["SCOWL", "2000-2016 by Kevin Atkinson", "WordNet 1.6 Copyright 1997", "J Ross Beresford", "Geoff Kuenning"]]) {
+      const x = T.find(x => x[0].startsWith(t)); assert(x, "falta " + t); for (const f of frases) assert(x[1].includes(f), `${t}: falta «${f}»`) }
+    await v.setViewportSize({ width: 320, height: 568 }); await foto(v, "licencias-1-320"); await v.locator(".pgd summary").nth(1).click();
+    assert.deepStrictEqual(await v.evaluate(() => { const d = document.querySelector("dialog"); return [d.scrollWidth <= d.clientWidth, document.activeElement.tagName, [...d.querySelectorAll("button,summary")].filter(x => x.getBoundingClientRect().height < 44).length] }), [true, "SUMMARY", 0]);
+    await foto(v, "licencias-2-320"); await v.click("#pgn"); await v.waitForSelector("#pgw"); await v.setViewportSize({ width: 390, height: 844 }); await v.locator("#pgw").scrollIntoViewIfNeeded(); await foto(v, "licencias-3-entrada"); await v.close(); return T.length + " textos";
+  });
   await caso("Las grabaciones salen idénticas a las de Scriptable", async () => {
     const dir = VOCES; omite(!dir, "falta la variable VOCES"); omite(!HAYVOZ, "construida sin voces"); await portada(); let n = 0;
     for (const f of fs.readdirSync(dir).filter(x => /^voces.*json$/.test(x))) { const L = fs.readFileSync(path.join(dir, f), "utf8").split("\n").slice(1).filter(x => x && !x.startsWith("dec|")), M = L.filter((_, i) => i % 7 === 0).map(x => x.split("|"));
