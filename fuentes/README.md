@@ -19,7 +19,7 @@ La comparación da **idénticas**, byte por byte, las tres páginas, las letras 
 | Carpeta | Contenido |
 |---|---|
 | `ingles/` | `index.html` (estilos y orden de carga), `app.js` (pantallas, sesión, audio), `nucleo/` (lo que funciona sin pantalla), `data/` (contenido y corrector) |
-| `mates/` | `math.js`, `kit.js`, `pasos.js` y `app.js` (motor y pantallas), `data/` (contenido) |
+| `mates/` | `math.js`, `kit.js` y `pasos.js` (motor), `app.js` (pantallas y sesión), `nucleo/` (lo que funciona sin pantalla), `data/` (contenido) |
 | `portada/` | Elegir asignatura |
 | `scriptable/plantilla.js` | Guardado, avisos, voces y actualización en el iPhone |
 | `letras/` | Tipografías |
@@ -28,21 +28,25 @@ La comparación da **idénticas**, byte por byte, las tres páginas, las letras 
 
 En `ingles/data/`: lecciones en `l1`, `l2` y `g1` a `g4`; historias en `extra`; novela en `novela`; teoría en `teoria`; corrector en `lexico`, `gramatica`, `tablas` y `corrector`; diccionario en `dict`, `dict2`, `dict3` y `diccionario`; páginas de libro en `paginas1` (A1) y `paginas` (A2).
 
-## Núcleo de inglés
+## Núcleo sin pantalla
 
-`ingles/nucleo/` tiene los módulos que no usan `document`, `window` ni el almacenamiento: unir partidas, montar lecciones, explicar fallos, comparar lo que se dice, buscar… En `app.js`, cada línea `// @nucleo X` marca dónde pone `construir.py` el archivo `nucleo/X.js`. `ingles/nucleo.mjs` dice qué necesita y qué ofrece cada uno, y los carga sin pantalla:
+`ingles/nucleo/` y `mates/nucleo/` tienen los módulos que no usan `document`, `window` ni el almacenamiento: unir partidas, montar lecciones, explicar fallos, comparar lo que se dice, buscar… En `app.js`, cada línea `// @nucleo X` marca dónde pone `construir.py` el archivo `nucleo/X.js`. El `nucleo.mjs` de cada asignatura dice qué necesita y qué ofrece cada uno, y los carga sin pantalla:
 
 ```
 import { nucleo } from './fuentes/ingles/nucleo.mjs';
 const { CORRIGE } = nucleo('corrector');
+// en ./fuentes/mates/nucleo.mjs: const { ex, check } = nucleo('temario');
 ```
 
 ```
-node fuentes/prueba-nucleo.mjs              una prueba por módulo
+node fuentes/prueba-nucleo.mjs              una prueba por módulo de inglés
+node fuentes/prueba-nucleo-mates.mjs        una prueba por módulo de matemáticas, con miles de ejercicios generados
 node herramientas/migracion/limites.mjs     cada módulo usa solo lo que declara (necesita npm ci en herramientas/migracion)
 ```
 
 `claves.json` cuenta los ejercicios de cada sección. La prueba falla si desaparece alguno, porque su clave es la del progreso guardado. Al añadir ejercicios al final de una sección, se actualiza con `prueba-nucleo.mjs --claves`.
+
+En matemáticas la clave guarda el número del generador (`0-1:C#1-semilla`). `claves-mates.json` cuenta los generadores de cada apartado: se pueden añadir al final, pero no quitar ni reordenar. La prueba nota los que faltan, no los que cambian de sitio.
 
 ## Cuidado al editar
 

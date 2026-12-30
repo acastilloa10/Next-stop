@@ -1,0 +1,3 @@
+const PLACE={L0:["El Mercado","Contar, sumar y dividir"],L1:["La Pastelería","Fracciones y porcentajes"],L2:["El Puente","Ecuaciones, funciones y figuras"],L3:["La Montaña","Derivadas, integrales y matrices"],L4:["El Campus","Primero de carrera"],L5:["El Observatorio","Segundo de carrera"]};
+const SCH={L0:"Primaria",L1:"Primaria y ESO",L2:"ESO",L3:"Bachillerato",L4:"1.º de carrera",L5:"2.º de carrera"}, num1=l=>+l[1]+1;
+const NODES=LV.flatMap(l=>[...UNITS.filter(u=>u.l===l),{id:"boss-"+l,l,boss:true,title:`Reto final del nivel ${num1(l)}`,eq:"12 preguntas de todo el nivel, con 3 vidas"}]), NODE={}; NODES.forEach((n,i)=>{NODE[n.id]=n;n.ix=i});

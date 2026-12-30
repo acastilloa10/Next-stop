@@ -1,0 +1,109 @@
+// node fuentes/prueba-nucleo-mates.mjs — prueba cada módulo del núcleo de matemáticas por separado, sin pantalla.
+// node fuentes/prueba-nucleo-mates.mjs --claves — apunta los apartados y sus generadores de hoy en claves-mates.json (solo al añadir generadores al final de un apartado)
+import fs from 'node:fs';
+import assert from 'node:assert';
+import { MODULOS, nucleo } from './mates/nucleo.mjs';
+const J = x => JSON.parse(JSON.stringify(x)), igual = (a, b, m) => assert.deepStrictEqual(J(a), J(b), m), si = assert.ok;
+const CLAVES = new URL('./claves-mates.json', import.meta.url), VUELTAS = 25, ROTO = /undefined|NaN|\[object|Infinity/;
+// Clave de un ejercicio: 0-1:A#2-semilla. El 2 es el generador: si se quita o se cambia de sitio, la clave guardada da otro ejercicio
+const claves = ({ UNITS, VIDA }) => Object.fromEntries([...UNITS.map(u => [u.id, u.sec.map(s => s.g.length)]), ...VIDA.map(t => [t.id, [t.g.length]])]);
+if (process.argv[2] === '--claves') { const T = claves(nucleo('temario')); fs.writeFileSync(CLAVES, '{\n' + Object.entries(T).map(([k, v]) => ` "${k}": ${JSON.stringify(v)}`).join(',\n') + '\n}\n'); process.exit() }
+const todas = function* ({ UNITS, VIDA }, n = VUELTAS) {
+  for (const u of UNITS) for (const [k, s] of u.sec.entries()) for (let g = 0; g < s.g.length; g++) for (let i = 0; i < n; i++) yield `${u.id}:${'ABC'[k]}#${g}-t${i}`;
+  for (const t of VIDA) for (let g = 0; g < t.g.length; g++) for (let i = 0; i < n; i++) yield `${t.id}:A#${g}-t${i}`;
+};
+const sin = (h, m) => si(!ROTO.test(h), `${m}: hueco en el texto: …${String(h).slice(Math.max(0, String(h).search(ROTO) - 60)).slice(0, 140)}`);
+
+// Un ejercicio listo para salir en pantalla: su propia solución se da por buena y cada error previsto tiene su explicación.
+// Con algunos números el error previsto coincide con la solución: entonces se da por bueno, que es lo correcto
+function sano(e, { check, N, M, Tx }) {
+  const K = `${e.key} (${e.k})`, txt = a => typeof a === 'number' ? N(a) : a;
+  si(e.ask && e.a.length && e.s.length, `${K}: falta enunciado, solución o pasos`);
+  si(check(e, e.a.map(txt)).ok, `${K}: no acepta su propia solución ${JSON.stringify(e.a)}`);
+  if (e.k === 'c') si(e.o.includes(e.a[0]) && new Set(e.o).size === e.o.length && e.o.length > 1, `${K}: opciones ${e.o} y solución ${e.a}`);
+  if (e.k === 'f') si(e.lines[+e.a[0]] !== undefined, `${K}: la línea del fallo no existe`);
+  sin([Tx(e.ask), e.q ? M(e.q) : '', typeof e.v === 'string' ? e.v : '', ...e.s.map(([t, w]) => (t ? M(t) : '') + Tx(w)), ...(e.o || []).map(o => Tx(o))].join(' '), K);
+  if (Array.isArray(e.w) && e.a.length === 1) for (const [g, t] of e.w) { const r = check(e, [txt(g)]); si(r.ok || (t && r.t), `${K}: error previsto ${g} sin explicar`); if (!r.ok) sin(Tx(r.t), K) }
+}
+
+const PRUEBAS = {
+  formulas({ M, Tx, SAY, EV, val, near, same, esc }) {
+    igual([EV('2+3·4'), EV('(1+2)^2'), val('1/2'), val(3), EV('1,5·2'), EV('x+1', { x: 2 })], [14, 9, .5, 3, 3, 3]);
+    si(near(.1 + .2, .3) && !near(1, 1.001) && same('2(x+1)', '2x+2') && !same('2x+1', '2x+2') && !same('', 'x') && same('x^2+3', 'x^2', ['x'], true));
+    igual([SAY('1/2').trim(), esc('<b>&"')], ['1 partido por 2', '&lt;b&gt;&amp;&quot;']);
+    si(/class="fr_"/.test(M('1/2')) && /^a <b>b<\/b> <span class="m_/.test(Tx('a **b** $x^2$')));
+  },
+  temario(T) {
+    const { UNITS, LV, VIDA, UNIT, FAM, CODE, ex, pickEx, check, sig } = T;
+    igual([UNITS.length, LV.map(l => UNITS.filter(u => u.l === l).length), VIDA.length], [96, [12, 14, 22, 22, 14, 12], 6]);
+    si(UNITS.every(u => UNIT[u.id] === u && FAM[u.fam] && u.sec.length === 3));
+    // Las claves guardadas en el progreso siguen dando un ejercicio del mismo generador
+    const hoy = claves(T); for (const [u, S] of Object.entries(JSON.parse(fs.readFileSync(CLAVES, 'utf8')))) S.forEach((n, k) => si(hoy[u]?.[k] >= n, `se pierden generadores en ${u}:${'ABC'[k]}`));
+    let n = 0, v = 0; const mal = [];
+    for (const k of todas(T)) {
+      const e = ex(k); n++; igual(e, ex(k), `${k}: la misma clave da dos ejercicios distintos`); igual(e.key, k);
+      try { sano(e, T) } catch (x) { mal.push(x.message) }
+      if (/^v-/.test(k)) si(e.en && e.kw.length, `${k}: falta el inglés`);
+      else for (const t of 'pl') { const w = ex(`${k}~${t}`); if (!w) continue; v++; try { igual(w.key, `${k}~${t}`); sano(w, T) } catch (x) { mal.push(x.message) } }
+    }
+    si(!mal.length, `${mal.length} de ${n + v} ejercicios:\n        ${mal.slice(0, 40).join('\n        ')}`); si(v > 1000, `solo ${v} variantes`);
+    igual([ex('9-99:A#0-x'), ex('hola'), ex('v-99:A#0-x')], [null, null, null]);
+    const P = pickEx('2-9', 0, 5, 's'); igual([P.length, new Set(P.map(sig)).size], [5, 5]);
+    const e = ex('0-1:A#0-abc'), r = check(e, [String(e.w[0][0])]); si(!r.ok && r.t && CODE[r.c]);
+  },
+  pasos({ PS }, { UNIT, RNG }) {
+    for (const [id, K] of Object.entries(PS.LEC)) {
+      si(UNIT[id], `${id} no existe`);
+      for (let niv = 0; niv < 3; niv++) for (let i = 0; i < 40; i++) {
+        const q = PS.gen(id, niv, RNG(`${id}${niv}${i}`)); si(q, `${id}: enunciado vacío`);
+        // Seguir las líneas que propone el propio motor tiene que llegar al final sin ningún fallo
+        const L = []; let r, p = q; for (let j = 0; j < 14 && !r?.fin; j++) { p = PS.sig(K, p)[0]; L.push(p); r = PS.rev(K, q, L); si(!r.mal, `${id} ${q}: rechaza su propia línea ${p} (${JSON.stringify(r.L.at(-1))})`) }
+        si(r.fin, `${id} ${q}: no termina: ${L.join(' | ')}`);
+      }
+    }
+    igual([PS.rev('e', '2x+3=7', ['2x=4', 'x=2']).mal, PS.rev('e', '2x+3=7', ['2x=10']).L[0].st, PS.rev('q', '2+3·4', ['5·4']).L[0].st], [false, 'mal', 'mal']);
+  },
+  dibujos({ PICS, scene, nex, tram }) { for (const l of ['L0', 'L1', 'L2', 'L3', 'L4', 'L5']) { const s = scene(l); si(/^<svg[^]*<\/svg>$/.test(s)); sin(s, l) } for (const m of ['hi', 'ok', 'no', 'think']) sin(nex(m), m); sin(tram(0, 0, 1), 'tram'); si(Object.keys(PICS).length > 10 && PICS.heart) },
+  otra({ OTRA, OTRAF }, { UNITS, CODE }) { igual(Object.keys(OTRA).sort(), UNITS.map(u => u.id).sort()); igual(Object.keys(OTRAF).sort(), Object.keys(CODE).sort()) },
+  iconos({ IC, ic, pic }) { for (const n in IC) sin(ic(n), n); si(/ d="M/.test(pic('heart')) && / d=""/.test(pic('noexiste'))) },
+  util({ shuf, pl, dayStr }) { const L = [1, 2, 3, 4, 5]; igual(shuf(L).sort(), L); igual(L, [1, 2, 3, 4, 5]); igual([pl(1, 'día', 'días'), pl(2, 'día', 'días'), dayStr(new Date(2026, 0, 5))], ['1 día', '2 días', '2026-01-05']) },
+  partida({ blank }) { const a = blank(); a.g.x = 1; igual([blank().g, blank().xp, blank().goal], [{}, 0, 20]) },
+  unir({ merge }) {
+    const a = { xp: 100, g: { x: { st: 3, s: 1 } }, days: { '2026-01-01': 5 }, rec: { '×': 9 }, log: [{ t: 1, k: 'a' }], srs: { x: { b: 1, t: 5 } }, sec: { xA: { t: 1 } } };
+    const b = { xp: 80, g: { x: { st: 2, s: 3 }, y: { st: 1, s: 0 } }, days: { '2026-01-01': 9, '2026-01-02': 1 }, rec: { '×': 12 }, log: [{ t: 1, k: 'a' }, { t: 2, k: 'b' }], srs: { x: { b: 2, t: 9 } } };
+    const o = merge(J(a), J(b)), C = o => [o.xp, o.g, o.days, o.rec, o.log, o.srs, o.sec];
+    igual(C(o), [100, { x: { st: 3, s: 3 }, y: { st: 1, s: 0 } }, { '2026-01-01': 9, '2026-01-02': 1 }, { '×': 12 }, b.log, b.srs, a.sec]);
+    igual(merge(J(o), J(b)), o, 'unir dos veces lo mismo cambia la partida'); igual(C(merge(J(b), J(a))), C(o));
+    igual(merge(J(a), { ...J(b), ep: 1 }).g, b.g, 'empezar de cero (ep) manda');
+  },
+  recorrido({ NODES, NODE, PLACE, SCH, num1 }, { LV }) { igual([NODES.length, num1('L0'), Object.keys(PLACE), Object.keys(SCH)], [102, 1, LV, LV]); si(NODES.every((n, i) => n.ix === i && NODE[n.id] === n)); igual(LV.map(l => NODES.filter(n => n.l === l).at(-1).id), LV.map(l => 'boss-' + l)) },
+  solucion({ stepsH, ansH }, T) { for (const k of todas(T, 2)) { const e = T.ex(k); sin(stepsH(e) + ansH(e, e.a), k) } const e = T.ex('0-1:A#0-abc'); igual(stepsH({ ...e, s: [['', 'a'], ['', 'b']] }, 1).match(/<li>/g).length, 1); si(/…/.test(ansH({ ...e, a: [1, 2] }, ['', '2']))) },
+  avisos({ avisos }) {
+    const vistos = new Set(); for (let i = 0; i < 300; i++) { const L = avisos(); igual(L.length, 7); for (const [t, x] of L) { sin(t + x, t); vistos.add(x.replace(/\d+/g, '#'));
+      const m = /: (\d+) ([×+]) (\d+)$/.exec(t); if (m) { const v = m[2] === '+' ? +m[1] + +m[3] : m[1] * m[3]; si(new RegExp(`\\b${v}\\.$`).test(x), `${t}: ${x}`) } } } igual(vistos.size, 8);
+  },
+  fallo({ miss }, T) { for (const k of todas(T, 1)) for (const c of [k, k + '~p', k + '~l']) { const e = T.ex(c); if (e) { sin(miss(e, null), c); sin(miss(e, ['1'].concat(e.a.slice(1)).map(String).map((x, i) => e.k === 'c' ? e.o[0] : e.k === 'f' ? '0' : x), 'x'), c) } } },
+  ciudad({ LUZ }, { UNITS, LV }) { for (const l of LV) { igual(LUZ[l].length, UNITS.filter(u => u.l === l).length, `luces de ${l}`); si(LUZ[l].every(([x, y, t]) => x >= 0 && x <= 400 && y >= 0 && y <= 260 && 'vfsbcg'.includes(t))) } },
+  luz({ luzG }) { for (const t of 'vfsbcg') for (const on of [0, 1]) sin(luzG([10, 20, t], on, on, on), t); si(/lznew/.test(luzG([1, 2, 'v'], 1, 0, 1)) && !/lznew|lzrep/.test(luzG([1, 2, 'v'], 1, 0, 0))) },
+  explicacion({ idea1, fig1, steps1, why1, bad1 }, { UNITS }) { for (const u of UNITS) sin([idea1(u), fig1(u), steps1(u), why1(u), bad1(u)].join(''), u.id); si(/<li hidden>/.test(steps1(UNITS[0])) && !/hidden/.test(steps1(UNITS[0], 1))) },
+  montar({ pickU, oneOf, C, STG, bossItems }, T) {
+    const { UNITS, LV, sig } = T; igual([STG.length, C('a', 'b', { btn: 'c' })], [3, { k: 'card', html: '<h2>a</h2>b', btn: 'c' }]);
+    for (const u of UNITS) { const P = pickU(u, [3, 0, 2]); igual(P.map(e => e.key.split('#')[0]), [...Array(3).fill(u.id + ':A'), ...Array(2).fill(u.id + ':C')]); for (let i = 0; i < 6; i++) { const e = oneOf(u, i % 3); si(e.key.startsWith(`${u.id}:${'ABC'[i % 3]}#`)); sano(e, T) } }
+    for (const l of LV) { const B = bossItems(l); igual([B.length, new Set(B.map(e => e.u)).size], [12, 12]); si(B.every(e => e.l === l && /:[BC]#/.test(e.key))) }
+  },
+  familias({ stems, rival, akin }, { UNIT, UNITS }) { si(akin('Sumar fracciones', 'Restar fracciones') && !akin('Matrices', 'Derivadas') && stems('Raíces').has('raice')); si(!rival(UNIT['2-1'], UNIT['2-2'])); for (const u of UNITS) if (u.id !== '0-12') si(UNITS.filter(x => rival(u, x)).length >= 3, `${u.id}: sin bastantes opciones falsas`) },
+  mezcla({ topic, spread }) {
+    const G = ['a', 'a', 'b', 'b', 'c', 'c'].map((u, i) => ({ u, it: [u + i] })); for (let i = 0; i < 50; i++) igual(spread(G).sort(), ['a0', 'a1', 'b2', 'b3', 'c4', 'c5']); igual(G.length, 6);
+    const t = topic('<p>1</p>', 'Sí', ['No', 'Tampoco'], 'porque'); igual([t.k, t.html.match(/data-q="1"/g).length, t.html.match(/data-q="0"/g).length], ['card', 1, 2]); si(/data-q="1">Sí</.test(t.html));
+  },
+};
+// Lo que una prueba necesita además del módulo
+const MAS = Object.fromEntries(Object.keys(MODULOS).map(m => [m, ['temario', 'formulas'].filter(x => x !== m)]));
+
+let mal = 0;
+for (const m of Object.keys(MODULOS)) {
+  try { si(PRUEBAS[m], 'no tiene prueba'); const N = nucleo(m); for (const x of MODULOS[m].da.split(' ')) si(N[x] !== undefined, `no da ${x}`); const T = nucleo(m, ...MAS[m]); PRUEBAS[m](m === 'formulas' ? N : T, T); console.log('bien ', m) }
+  catch (e) { mal++; console.log('MAL  ', m.padEnd(12), String(e.message).slice(0, 6000)) }
+}
+console.log(mal ? `${mal} módulos fallan` : `bien  los ${Object.keys(MODULOS).length} módulos del núcleo de matemáticas funcionan sin pantalla`);
+process.exit(mal ? 1 : 0);

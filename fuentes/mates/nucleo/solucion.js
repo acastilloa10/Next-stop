@@ -1,0 +1,2 @@
+const stepsH=(e,n)=>`<ol class="stp">${e.s.slice(0,n??99).map(([t,w])=>`<li>${t?`<p class="mx0">${M(t)}</p>`:""}<span>${Tx(w)}</span></li>`).join("")}</ol>`;
+const ansH=(e,G,c)=>e.k==="c"?Tx(G[0]):e.k==="f"?`<b>${+G[0]+1}.</b> ${Tx(e.lines[+G[0]])}`:G.map((g,i)=>`<span class="a1">${e.lab?`${M(e.lab[i])}${/^"/.test(e.lab[i])?":":" ="} `:e.pre?`${M(e.pre)} = `:""}${M(typeof g==="number"?N(g):g||"…",c)}${e.un&&!e.lab?" "+esc(e.un):""}</span>`).join("");

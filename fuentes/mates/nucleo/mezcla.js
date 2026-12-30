@@ -1,0 +1,3 @@
+const topic=(top,ti,others,why)=>({k:"card",key:"card",html:`<div class="tq"><h2>¿De qué va esta?</h2><p class="mut">No hay que resolver nada todavía. Solo reconoce el tema.</p>${top}<div class="ch">${shuf([[ti,1],...others.map(x=>[x,0])]).map(([t,y])=>`<button type="button" data-q="${y}">${t}</button>`).join("")}</div><p class="tqr" aria-live="polite" hidden></p><template>${why}</template></div>`});
+// Mezclar sin que caigan dos seguidas de la misma lección. Las tarjetas van pegadas a su ejercicio
+const spread=G=>{const L=shuf(G),o=[];while(L.length){const p=o.at(-1)?.u;let i=L.findIndex(g=>g.u!==p);o.push(L.splice(i<0?0:i,1)[0])}return o.flatMap(g=>g.it)};

@@ -1,9 +1,7 @@
 // Punto de entrada del núcleo de inglés: lo carga sin pantalla (sin document, window ni localStorage).
 //   import { nucleo } from './nucleo.mjs';  const { CORRIGE } = nucleo('corrector');  const { merge, judge } = nucleo('unir', 'habla');
-// Cada módulo carga solo lo que declara en «usa». Las páginas llevan estos mismos archivos (construir.py), en el orden de index.html y app.js.
-import fs from 'node:fs';
-import vm from 'node:vm';
-const D = new URL('.', import.meta.url).pathname, lee = f => fs.readFileSync(D + f, 'utf8'), d = s => s.split(' ').map(x => `data/${x}.js`);
+import { cargador } from '../cargador.mjs';
+const d = s => s.split(' ').map(x => `data/${x}.js`);
 
 // datos: archivos de data/ (y course.js) que son suyos · usa: módulos que necesita · da: lo que ofrece a los demás y a las pantallas
 export const MODULOS = {
@@ -35,18 +33,4 @@ export const MODULOS = {
   teoria: { usa: ['curso', 'contenido'], da: 'nT busT' },
   diccionario: { usa: ['curso', 'corrector', 'contenido', 'glosas', 'lectura', 'teoria'], da: 'DICX busD' },
 };
-export const codigo = m => fs.existsSync(`${D}nucleo/${m}.js`) ? lee(`nucleo/${m}.js`) : '';
-export const orden = { datos: [...lee('index.html').matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(f => f !== 'app.js'), nucleo: [...lee('app.js').matchAll(/^\/\/ @nucleo (\w+)$/gm)].map(m => m[1]) };
-
-export function cierre(nombres) {
-  const S = new Set(), mete = m => { if (!MODULOS[m]) throw Error(`No existe el módulo «${m}»`); if (S.has(m)) return; S.add(m); (MODULOS[m].usa || []).forEach(mete) };
-  nombres.forEach(mete); return S;
-}
-// Une los archivos como en la página: los datos fuera y el resto dentro de un bloque, para que los nombres repetidos se tapen igual
-export function fuente(nombres, da) {
-  const S = cierre(nombres), datos = new Set([...S].flatMap(m => MODULOS[m].datos || []));
-  return `(function(){\n${orden.datos.filter(f => datos.has(f)).map(lee).join('\n')}\n{\n${orden.nucleo.filter(m => S.has(m)).map(codigo).join('\n')}\n${S.has('curso') ? 'verbForms();\n' : ''}return {${da}};\n}\n})()`;
-}
-export function nucleo(...nombres) {
-  return vm.runInNewContext(fuente(nombres, nombres.flatMap(m => MODULOS[m].da.split(' '))), {}, { filename: `nucleo(${nombres})` });
-}
+export const { codigo, orden, cierre, fuente, nucleo } = cargador(import.meta.url, MODULOS, { curso: 'verbForms();' });

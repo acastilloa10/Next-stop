@@ -1,0 +1,1 @@
+const miss=(e,G,t)=>`<div class="rv1"><p class="ms0">${e.vt==="p"?"Faltaba el número de un paso":Tx((e.org?e.org+" ":"")+e.ask)}</p>${e.q?`<p class="mq0">${M(e.q)}</p>`:""}${e.vt==="p"?`<p class="mq0">${M(e.paso.cu+"=")}▢</p>`:""}${G?.[0]?`<p class="bad0">${ansH(e,G)}</p>`:""}<p class="good0"><b>${ansH(e,e.a)}</b></p><p>${Tx(t||e.s[0][1])}</p></div>`;
