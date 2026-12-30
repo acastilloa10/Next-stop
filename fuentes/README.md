@@ -25,7 +25,7 @@ La comparación da **idénticas**, byte por byte, las tres páginas, las letras 
 | `scriptable/plantilla.js` | Guardado, avisos, voces y actualización en el iPhone |
 | `letras/` | Tipografías |
 | `voces/` | Grabaciones que aún no están en `main`. `herramientas/migracion/construir.py` las añade solas a la PWA |
-| `generadores/` | Programas con los que se hicieron las voces y los datos del corrector. Se guardan como constancia: usan rutas de otro equipo y no se han vuelto a ejecutar aquí |
+| `generadores/` | Programas con los que se hicieron las voces y los datos del corrector. `gramatica/pos.py` y `gramatica/diccionario.py` se pueden volver a ejecutar; los demás se guardan como constancia: usan rutas de otro equipo |
 
 En `ingles/data/`: lecciones en `l1`, `l2` y `g1` a `g4`; historias en `extra`; novela en `novela`; teoría en `teoria`; corrector en `lexico`, `gramatica`, `tablas` y `corrector`; diccionario en `dict`, `dict2`, `dict3` y `diccionario`; páginas de libro en `paginas1` (A1) y `paginas` (A2).
 
@@ -52,6 +52,7 @@ En matemáticas la clave guarda el número del generador (`0-1:C#1-semilla`). `c
 ## Cuidado al editar
 
 - El número de cada ejercicio sale de su orden. Reordenar o borrar ejercicios rompe el progreso guardado.
+- Para añadir palabras a `data/diccionario.js`, escríbelas al final como `inglés=español` y ejecuta `generadores/gramatica/diccionario.py`, que las coloca. El orden importa: decide qué propone antes el corrector y qué sale primero en el buscador.
 - La clave de cada grabación sale del texto y de la voz. Cambiar una coma de una frase la deja sin grabación.
 
 ## Procedencia
@@ -65,7 +66,7 @@ En matemáticas la clave guarda el número del generador (`0-1:C#1-semilla`). `c
 | Descodificador de audio | `opus-decoder` 0.7.12 (wasm-audio-decoders), idéntico en `app.js` y en `voces1.json` | MIT. Lleva dentro `simple-yenc` (MIT) y `libopus` (BSD de 3 cláusulas) |
 | `data/lexico.js` | SCOWL, a través de `wordlist-english` | Uso libre con aviso |
 | Tipos de palabra de `data/gramatica.js` | Los calcula `generadores/gramatica/pos.py` con las palabras de SCOWL, `lemminflect` 0.2.4 (datos del SPECIALIST Lexicon) y el léxico de Brill que trae `textblob` 0.20.1, más lo puesto a mano. Hasta la V29 las palabras se elegían con `wordfreq` (CC BY-SA 4.0); ya no se usa | MIT, con aviso. Una parte pequeña del léxico de Brill es CC BY 3.0 |
-| Palabras de `data/diccionario.js` | Las traducciones se escribieron para esta app. **La selección y el orden de las palabras coinciden casi por completo con la lista de frecuencias de `wordfreq`** | **Por resolver** |
+| Palabras de `data/diccionario.js` | Las traducciones se escribieron para esta app, con ayuda de IA. Las 569 primeras son temas y expresiones de la app. Las demás las elige y ordena `generadores/gramatica/diccionario.py` con SCOWL, los textos de la app y una lista corta puesta a mano. Hasta la V29 estaban en el orden de la lista de frecuencias de `wordfreq` (CC BY-SA 4.0); ya no se usa. Parte de las traducciones se escribieron entonces para palabras que salieron de esa lista | SCOWL: uso libre con aviso |
 | Lecciones, historias, teoría y traducciones | Escritas para esta app con ayuda de IA | Sin revisión humana experta |
 
 Los textos completos están en `licencias/`: en cada archivo, la primera línea dice qué es y la segunda de dónde sale. La PWA los lleva todos en `licencias.txt` y los enseña en «Mi progreso → Licencias», también sin conexión. Al añadir algo de terceros se añade ahí su archivo. La prueba de la PWA falla si falta uno de los actuales o si cambia una letra o el descodificador. El `NextStop.js` de Scriptable no incluye estos textos.
