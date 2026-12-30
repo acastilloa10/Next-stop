@@ -20,7 +20,7 @@ La comparación da **idénticas**, byte por byte, las tres páginas, las letras 
 |---|---|
 | `ingles/` | `index.html` (estilos y orden de carga), `app.js` (pantallas, sesión, audio), `nucleo/` (lo que funciona sin pantalla), `data/` (contenido y corrector) |
 | `mates/` | `math.js`, `kit.js`, `pasos.js` y `app.js` (motor y pantallas), `data/` (contenido) |
-| `portada/` | Elegir asignatura. En la PWA, `window.nsSinMates` (en `herramientas/migracion/puente/index.html`) oculta matemáticas sin quitar su página ni su partida; en Scriptable no existe y se ve todo. Para que vuelva, se quita esa asignación |
+| `portada/` | Elegir asignatura |
 | `scriptable/plantilla.js` | Guardado, avisos, voces y actualización en el iPhone |
 | `letras/` | Tipografías |
 | `voces/` | Grabaciones que aún no están en `main`. `herramientas/migracion/construir.py` las añade solas a la PWA |
