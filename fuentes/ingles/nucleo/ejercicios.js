@@ -47,4 +47,3 @@ const TIPV={s:"Nuevo tipo de ejercicio: lee o escucha la frase en inglés y toca
 // Frases cortas de esta sesión que ya sabes decir
 function ysd(first){ const L=[...new Map(Object.keys(first).filter(k=>first[k]).map(k=>EXK[bk(k)]).filter(Boolean).map(pair).filter(p=>p&&p[0].length<=38&&p[0].split(" ").length>2).map(p=>[norm(p[0]),p])).values()].sort((a,b)=>a[0].length-b[0].length).slice(0,3);
   return L.length?`<div class="ysd"><h2>Ya sabes decir</h2><ul>${L.map(([en,es])=>`<li><span><b lang="en">${esc(en)}</b><i>${esc(es)}</i></span>${spk(en)}</li>`).join("")}</ul></div>`:""; }
-const GAP=[1,1,3,7,21,60,120];

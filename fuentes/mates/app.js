@@ -18,8 +18,8 @@ const G=id=>S.g[id]||{st:0,s:0}, beat=n=>G(n.id).st>=3, first=()=>Math.max(0,NOD
 function setG(id,st,s=0){const o=G(id);S.g[id]={st:Math.max(o.st,st),s:Math.max(o.s,s)};save()}
 function setLvl(l){S.lvl=l;S.lt=Date.now();S.pick=Date.now();save()}
 const secOf=(u,k)=>S.sec[u.id+k], nextSec=u=>[0,1,2].findIndex(k=>!secOf(u,k));
-const GAP=[1,3,7,21,60,120]; function srs(u,p,rv){const o=S.srs[u];const b=p>=70?Math.min(5,(o?.b??-1)+1):rv&&p>=50?Math.max(0,(o?.b??0)-1):0;S.srs[u]={b,d:dayNo()+GAP[b],t:Date.now()}}
-const due=()=>Object.keys(S.srs).filter(k=>UNIT[k]&&S.srs[k].d<=dayNo());
+// @nucleo repaso
+const srs=(u,p,rv)=>repApunta(S,u,p,rv), due=()=>repToca(S);
 function note(e,ok,given,c){ if(!e.key)return; if(ok&&e.en){S.vok={...S.vok};S.vok[e.u]=(S.vok[e.u]||0)+1} S.log=[...S.log,{t:Date.now(),k:e.key,ok:ok?1:0,...(ok?{}:{a:given.slice(0,4).map(x=>String(x).slice(0,60)),c:c||"blank"})}].slice(-900) }
 function count(n=1){const d=dayStr();S.days[d]=(S.days[d]||0)+n}
 function streak(){const o=other().days||{},D=x=>S.days[x]||o[x];let n=0,d=new Date();if(!D(dayStr(d)))d.setDate(d.getDate()-1);while(D(dayStr(d))){n++;d.setDate(d.getDate()-1)}if(n>(S.best||0))S.best=n;return n}
@@ -279,7 +279,7 @@ function clinica(c){ const items=CUATRO(c), mis=MIS(c); if(!items.length)return 
 const oferta=(W,o,from)=>{ if(o.dead||o.noCl)return; const c=repe(from); if(!c)return; S.clD=dayNo(); const n=CUATRO(c).length, x=h(`<div class="cln"><h2>Has tropezado 3 veces en lo mismo</h2><p><b>${TIPO(c)}</b>. ¿Lo arreglamos? Son ${n} ejercicios.</p><div class="act"><button type="button" class="si">Arreglarlo</button><button type="button" class="alt no">Ahora no</button></div></div>`);
   $(".si",x).onclick=()=>{closeRun?.(true);clinica(c)}; $(".no",x).onclick=()=>{cerrar(c,3);x.remove();toast("Vale. Te lo recuerdo otro día.")}; $(".fin0",W).after(x); setTimeout(()=>{if(!x.isConnected)return;const r=x.getBoundingClientRect(),z=x.closest(".bd").getBoundingClientRect();if(r.bottom>z.bottom)x.scrollIntoView({block:r.height<z.height?"end":"start",behavior:RM()?"auto":"smooth"})},1500) };
 // Repaso: hasta 6 lecciones y 2 ejercicios de cada una, mezclados. Con uno bien y otro mal, la lección baja un escalón y no vuelve a empezar
-function review(){ const d=due().sort((a,b)=>S.srs[a].d-S.srs[b].d).slice(0,6); if(!d.length)return toast("No tienes repaso pendiente");
+function review(){ const d=repElige(S); if(!d.length)return toast("No tienes repaso pendiente");
   const kn=UNITS.filter(u=>G(u.id).st>=2||S.srs[u.id]); let tq=kn.length>=4?2:0;
   const card=e=>{const u=UNIT[e.key.split(":")[0]], far=shuf(kn.filter(x=>x!==u&&rival(u,x)&&!akin(u.title+" "+e.ask,x.title)).sort((a,b)=>Math.abs(a.ix-u.ix)-Math.abs(b.ix-u.ix)).slice(0,8)).slice(0,2);if(far.length<2)return 0;return topic(`<p class="q">${Tx(e.ask)}</p>${e.q?`<p class="mq">${M(e.q)}</p>`:""}`,Tx(u.title),far.map(x=>Tx(x.title)),`Es <b>${Tx(u.title)}</b>: ${Tx(u.eq||"")}.`)};
   const mk0=()=>spread(d.flatMap(k=>[1,2].map((sc,i)=>{const e=oneOf(UNIT[k],sc), it=[e]; if(!i&&tq&&e.k!=="f"&&!e.v&&!e.vt){const c=card(e);if(c){tq--;it.unshift(c)}} return{u:k,it}})));
@@ -315,7 +315,7 @@ V.progreso=()=>{ body.className=ln(); const s=stats(),rk=rank(),bt=NODES.filter(
 // ---- Navegación
 const HUB=typeof window.nsOpen==="function"; const NAV=[["jugar","Camino"],["examenes","Exámenes"],["practicar","Practicar"],["indice","Índice"],["progreso","Progreso"]]; let lastHash=null;
 // Toda lección practicada entra en el repaso, aunque venga de una partida antigua o de «demostrar que lo sé»
-function seedU(){ if(!S.lvl)return; const L=UNITS.filter(u=>G(u.id).st>=2&&!S.srs[u.id]); L.forEach((u,i)=>{S.srs[u.id]={b:0,d:dayNo()+1+(i/3|0),t:Date.now()}}); if(L.length)save() }
+function seedU(){ if(S.lvl&&repReparte(S))save() }
 function route(){ seedU(); $("#toast").hidden=true; const k=location.hash.slice(1)||"jugar",y=k===lastHash?scrollY:0,tab=k==="vida"?"practicar":k.startsWith("u-")||k==="nivel"?"jugar":k.startsWith("x-")?"examenes":k; if(k.startsWith("u-"))V.unidad(k.slice(2));else if(k.startsWith("x-"))V.examen(k.slice(2));else(Object.hasOwn(V,k)?V[k]:V.jugar)();
   $("#nav").innerHTML='<strong class="pc-only">Next Stop</strong>'+NAV.map(([id,t])=>`<a href="#${id}" class="${id===tab?"on":""}" ${id===tab?'aria-current="page"':""}>${ic(id)}<span>${t}</span></a>`).join(""); if(k!==lastHash||y)scrollTo(0,y);
   const dp=x=>x===null?0:/^(u-|x-|nivel|vida)/.test(x)?1:0,ix=x=>NAV.findIndex(n=>n[0]===x);if(k!==lastHash){app.className=lastHash===null?"in0":dp(k)>dp(lastHash)?"inf":dp(k)<dp(lastHash)?"inb":ix(k)>=ix(lastHash)?"inf":"inb";void app.offsetWidth;app.classList.add("in")}lastHash=k;reveal() }
