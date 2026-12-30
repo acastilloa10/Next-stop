@@ -28,7 +28,7 @@
     const hay = ["en", "ma"].filter(k => nsPuente.resumen(k));
     pinta("Mi progreso", `<p>Trae lo que llevas en Scriptable y se suma a lo que tengas aquí. En Scriptable no se borra nada.</p>
 <div class="av" role="alert" id="pga"></div>
-<h3>Traer desde Scriptable</h3><p>En la app Archivos, abre la carpeta Scriptable y elige <b>${ARCHIVO.en}</b> y <b>${ARCHIVO.ma}</b>. Puedes marcar los dos a la vez.</p>
+<h3>Traer desde Scriptable</h3><p>En la app Archivos, abre la carpeta Scriptable y elige <b>${ARCHIVO.en}</b>${window.nsSinMates ? `. Si también tienes <b>${ARCHIVO.ma}</b>, puedes marcar los dos a la vez: esta versión no abre Matemáticas, pero guarda su progreso` : ` y <b>${ARCHIVO.ma}</b>. Puedes marcar los dos a la vez`}.</p>
 <input type="file" id="pgf" multiple accept=".json,.txt,application/json,text/plain"><label class="bt a" for="pgf">Elegir archivos</label>
 <p style="margin-top:22px"><label for="pgc">Para inglés también vale el código de «Pasar mi partida», en Ajustes.</label></p><textarea id="pgc" rows="3" placeholder="Pega aquí el código" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"></textarea><button type="button" class="bt o" id="pgi">Cargar código</button>
 <h3>Guardar en un archivo</h3><p>${hay.length ? "Son iguales que los de Scriptable, así que sirven para volver allí o como copia de seguridad." : "Cuando tengas progreso, aquí podrás guardarlo en un archivo."}</p>${hay.length ? `<div class="dos">${hay.map(k => `<button type="button" class="bt o" data-ex="${k}">${NOMBRE[k]}</button>`).join("")}</div>` : ""}
