@@ -1,8 +1,8 @@
 {
  "frases 1": {
   "total": 400,
-  "detecta": 391,
-  "exactas": 380
+  "detecta": 392,
+  "exactas": 381
  },
  "frases correctas 1": {
   "total": 250,
@@ -10,8 +10,8 @@
  },
  "frases 2": {
   "total": 300,
-  "detecta": 268,
-  "exactas": 242
+  "detecta": 269,
+  "exactas": 243
  },
  "frases correctas 2": {
   "total": 60,
@@ -20,7 +20,7 @@
  "frases 3": {
   "total": 153,
   "detecta": 141,
-  "exactas": 79
+  "exactas": 80
  },
  "frases correctas 3": {
   "total": 40,
@@ -37,8 +37,8 @@
  },
  "frases 5": {
   "total": 181,
-  "detecta": 156,
-  "exactas": 121
+  "detecta": 157,
+  "exactas": 122
  },
  "textos a": {
   "total": 123,
