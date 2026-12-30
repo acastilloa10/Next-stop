@@ -25,7 +25,8 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
   const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }), OP = { viewport: { width: 390, height: 844 }, reducedMotion: "reduce", locale: "es-ES", timezoneId: "Europe/Madrid" };
   const c = await b.newContext(OP), p = await c.newPage(), err = []; p.on("pageerror", e => err.push(e.message));
   const lista = async sel => p.waitForSelector(sel, { timeout: 20000 });
-  const portada = async () => { await p.goto(URL0); await lista(".sj") }, entra = async id => { await p.click(`.sj[data-id=${id}]`); await lista("#app h1, #app .sb, #app button") };
+  // La portada no enseña matemáticas (nsSinMates), pero su página y su partida siguen: aquí se abre con nsOpen para seguir probándolas
+  const portada = async () => { await p.goto(URL0); await lista(".sj") }, abre = (v, id) => id === "ma" ? v.evaluate(() => nsOpen("ma")) : v.click(`.sj[data-id=${id}]`), entra = async id => { await abre(p, id); await lista("#app h1, #app .sb, #app button") };
   const guardado = k => p.evaluate(async k => { await nsPuente.espera(); return JSON.parse(await nsPuente.lee("partida", k) || "null") }, k);
 
   await caso("Abre la portada en la subruta de GitHub Pages", portada);
@@ -43,6 +44,21 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     await portada(); assert.deepStrictEqual(await cab(), [1, 1, 1, 1, 1], "portada"); for (const id of ["en", "ma"]) { await portada(); await entra(id); assert.deepStrictEqual(await cab(), [1, 1, 1, 1, 1], id) } await portada();
   });
   await caso("Sin partida, inglés y matemáticas arrancan", async () => { for (const id of ["en", "ma"]) { await portada(); await entra(id) } });
+
+  await caso("Matemáticas no se ofrece en ninguna pantalla, y vuelve con solo quitar nsSinMates", async () => {
+    const n = await b.newContext(OP), v = await n.newPage(), dice = async (donde, sel = "body") => { const t = await v.locator(sel).innerText(); assert(t.length > 40, donde + " vacía"); assert.doesNotMatch(t, /matem|\bmates\b|asignatura/i, donde) }; v.on("pageerror", e => err.push(e.message));
+    await v.goto(URL0); await v.waitForSelector(".sj"); assert.deepStrictEqual(await v.locator(".sj").evaluateAll(L => L.map(x => x.dataset.id)), ["en"]); await dice("portada sin partida"); if (FOTOS) { fs.mkdirSync(FOTOS, { recursive: true }); await v.screenshot({ path: path.join(FOTOS, "portada-sin-mates-nueva.png") }) }
+    await v.click(".sj"); await v.waitForSelector("[data-act=hub]"); await dice("elegir nivel"); await v.click("[data-act=hub]"); await v.waitForSelector(".sj");
+    await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.evaluate(() => nsOpen("hub")); await v.waitForSelector(".trg2"); await dice("portada con inglés"); if (FOTOS) await v.screenshot({ path: path.join(FOTOS, "portada-sin-mates.png") });
+    await v.click(".sj"); await v.waitForSelector("#app h1"); for (const h of ["#menu", "#jugar", "#progreso", "#ajustes", "#nivel"]) { await v.evaluate(h => { location.hash = h }, h); await v.waitForTimeout(300); await dice(h) }
+    await v.evaluate(() => { location.hash = "#progreso" }); const s = v.locator("[data-act=hub]", { hasText: "Ir a la portada" }); await s.waitFor({ state: "attached" }); await s.evaluate(x => x.click()); await v.waitForSelector(".sj");
+    await v.evaluate(() => { nsSinMates = false; return nsOpen("hub") }); await v.waitForSelector(".sj[data-id=ma]"); assert.equal(await v.locator(".sj").count(), 2); await n.close();
+  });
+  await caso("Con matemáticas oculta, su partida se trae, se conserva al usar inglés y se exporta igual", async () => {
+    const n = await b.newContext({ ...OP, acceptDownloads: true }), v = await n.newPage(); await v.goto(URL0); await v.waitForSelector(".sj"); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(MA)); const a = await v.evaluate(() => nsPuente.lee("partida", "ma"));
+    await v.reload(); await v.waitForSelector(".sj"); assert.equal(await v.locator(".sj").count(), 1); await v.click(".sj"); await v.waitForSelector("#app h1"); await v.waitForTimeout(1500); await v.reload(); await v.waitForSelector(".trg2"); assert.equal(await v.evaluate(() => nsPuente.lee("partida", "ma")), a);
+    await v.click(".trg2"); const [x] = await Promise.all([v.waitForEvent("download"), v.click("[data-ex=ma]")]); assert.equal(x.suggestedFilename(), "NextStop-mates.json"); const t = fs.readFileSync(await x.path(), "utf8"); assert.equal(t, a); for (const k in MA) assert.deepStrictEqual(JSON.parse(t)[k], MA[k], k); await n.close();
+  });
 
   await caso("Trae las dos partidas de Scriptable y las guarda enteras", async () => {
     await portada();
@@ -186,7 +202,7 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     await w.reload(); await w.waitForSelector(".sj"); assert.equal((await ahora(w, "en")).xp, 500); await v.context().close();
   });
   await caso("Dos ventanas: al volver a una que dormía, sale el cartel sin tocar nada", async () => {
-    const v = await nueva({}, () => { delete window.BroadcastChannel }); await v.click(".sj[data-id=ma]"); await v.waitForSelector("#app h1, #app button"); await otra(v); await v.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await cartel(v); await v.context().close();
+    const v = await nueva({}, () => { delete window.BroadcastChannel }); await abre(v, "ma"); await v.waitForSelector("#app h1, #app button"); await otra(v); await v.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await cartel(v); await v.context().close();
   });
   await caso("Dos ventanas a la vez: un aviso atrasado no para a la que manda", async () => {
     const v = await nueva(); await v.evaluate(() => new BroadcastChannel("nextstop").postMessage({ manda: "atrasada" })); await v.waitForTimeout(300); assert.equal(await v.locator("#nsotra").count(), 0, "se ha parado la que manda"); await v.context().close();
@@ -194,10 +210,10 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
   });
   for (const [k, O] of [["en", EN], ["ma", MA]]) for (const sabe of [true, false]) await caso(`Dos ventanas: la que ya no manda no resucita lo descartado al volver a una copia · ${k}${sabe ? "" : ", sin enterarse"}`, async () => {
     const v = await nueva({}, sabe ? undefined : () => { delete window.BroadcastChannel }); await v.clock.install(); await v.reload(); await v.waitForSelector(".sj");
-    for (const xp of [O.xp, 900]) await v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...O, xp })); await v.click(`.sj[data-id=${k}]`); await v.waitForSelector("#app h1, #app button"); await v.evaluate(() => nsPuente.espera());
+    for (const xp of [O.xp, 900]) await v.evaluate(t => nsPuente.trae(t), JSON.stringify({ ...O, xp })); await abre(v, k); await v.waitForSelector("#app h1, #app button"); await v.evaluate(() => nsPuente.espera());
     const w = await otra(v), local = () => w.evaluate(k => JSON.parse(localStorage.getItem({ en: "nextstop", ma: "nsmates" }[k])).xp, k); if (sabe) await cartel(v);
     await w.evaluate(async ([k, xp]) => { const c = (await nsPuente.copias()).find(c => c.id.startsWith(k + "|") && c.hay?.xp === xp); await nsPuente.vuelve([c.id]) }, [k, O.xp]); assert.equal(await local(), O.xp);
-    await v.clock.runFor(62000); assert.equal(await local(), O.xp, "la otra ventana ha vuelto a escribir lo descartado"); await w.click(`.sj[data-id=${k}]`); await w.waitForSelector("#app h1, #app button"); await w.waitForTimeout(1500); assert.equal((await ahora(w, k)).xp, O.xp); await v.context().close();
+    await v.clock.runFor(62000); assert.equal(await local(), O.xp, "la otra ventana ha vuelto a escribir lo descartado"); await abre(w, k); await w.waitForSelector("#app h1, #app button"); await w.waitForTimeout(1500); assert.equal((await ahora(w, k)).xp, O.xp); await v.context().close();
   });
   await caso("Sin espacio: avisa, no pierde la respuesta y al reintentar la guarda", async () => {
     const v = await nueva(); await v.evaluate(t => nsPuente.trae(t), JSON.stringify(EN)); await v.click(".sj[data-id=en]"); await v.waitForSelector("#app h1, #app button"); await v.evaluate(() => { const P = IDBObjectStore.prototype, o = P.put; window.__lleno = 1; P.put = function (...a) { if (window.__lleno && this.name === "partida") throw new DOMException("lleno", "QuotaExceededError"); return o.apply(this, a) } });
@@ -370,7 +386,7 @@ const casos = []; const caso = async (n, f) => { const t = Date.now(); try { con
     for (const [a, z] of [["__EN__", lit(e)], ["__MA__", lit(m)], ["__VN__", String(HAYVOZ)], ["__E__", "0"], ["__DATA__", corte("DATA")], ["__HB__", corte("HUB")]]) sh = sh.split(a).join(z);
     const fijo = `(()=>{let s=7;Math.random=()=>(s=s*16807%2147483647)/2147483647;const D=Date,t0=${hoy};window.Date=class extends D{constructor(...a){a.length?super(...a):super(t0)}static now(){return t0}}})()`;
     const o = await b.newContext(OP), q = await o.newPage(); await q.addInitScript(fijo); await q.route("**/*", r => r.fulfill({ contentType: "text/html", body: sh })); await q.goto("http://scriptable.invalid/"); await q.waitForSelector(".sj", { timeout: 30000 }); await q.waitForFunction(() => window.nsPack && nsPack.ma, null, { timeout: 60000 });
-    const w = await c.newPage(); await w.addInitScript(fijo); await w.goto(URL0); await w.waitForSelector(".sj"); await w.evaluate(() => nsPuente.espera());
+    const w = await c.newPage(); await w.addInitScript(fijo); await w.goto(URL0); await w.waitForSelector(".sj"); await w.evaluate(() => nsPuente.espera()); await w.evaluate(() => { nsSinMates = false });   // con matemáticas a la vista, como en Scriptable
     const dif = [], RUTAS = { en: ["#jugar", "#indice", "#u-a1-1", "#examenes", "#progreso", "#palabras", "#leer", "#escribir", "#hablar", "#arcade"], ma: ["#jugar", "#indice", "#examenes", "#practicar", "#progreso"] }; let n = 0;
     for (const id of ["en", "ma"]) { for (const g of [q, w]) { await g.evaluate(id => nsOpen(id), id); await g.waitForSelector("#app h1", { state: "attached" }) }
       for (const h of RUTAS[id]) { const F = []; for (const g of [q, w]) { await g.evaluate(h => { location.hash = h }, h); await g.waitForTimeout(500); await g.evaluate(() => { document.querySelector("#toast")?.setAttribute("hidden", ""); scrollTo(0, 0) }); await g.evaluate(() => document.fonts.ready); F.push([await g.locator("#app").innerText(), await g.screenshot({ animations: "disabled" })]) }

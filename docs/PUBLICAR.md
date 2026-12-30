@@ -22,6 +22,10 @@ La dirección será `https://acastilloa10.github.io/Next-stop/`. Se publica exac
 - Unas voces nuevas en `main` no lanzan el flujo por sí solas: GitHub solo atiende a los cambios de `main` si el flujo está en `main`, y ahí no se toca nada. Hay que repetir la última ejecución o integrar un cambio. Por lo mismo, el botón *Run workflow* no aparece mientras el archivo no esté en `main`.
 - Las pruebas usan Chromium. El iPhone real es la tarea T4.
 
+## Matemáticas, oculta en la beta
+
+`window.nsSinMates=true`, en `herramientas/migracion/puente/index.html`, quita de la portada el acceso a matemáticas y cambia los textos que la nombran. Su página, sus pruebas y su partida siguen: el progreso se trae, se guarda y se exporta igual. Para que vuelva, basta con quitar esa asignación y adaptar la prueba «Matemáticas no se ofrece en ninguna pantalla». En Scriptable no existe y se ven las dos.
+
 ## Lo mismo en un ordenador
 
 ```
