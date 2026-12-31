@@ -150,6 +150,7 @@ cases.push(...[
     false
   ]
 ]);
+cases.push(...[["pregunta WH sin signo","Why is the shop closed?","Why is the shop closed",true],["pregunta WH con signo","Why is the shop closed?","Why is the shop closed?",true],["pregunta declarativa sin signo","You are coming?","You are coming",false],["pregunta WH con negación cambiada","Why is the shop not closed?","Why is the shop closed",false],["pregunta WH con punto","Why is the shop closed?","Why is the shop closed.",false]]);
 let failures=0;
 for (const [label,reference,given,expected,alternatives] of cases) {
   const actual=decide(same,{k:'t',a:alternatives||[reference]},[given]);
