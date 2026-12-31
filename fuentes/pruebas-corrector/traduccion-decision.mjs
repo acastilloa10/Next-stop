@@ -112,6 +112,44 @@ cases.push(...[
     false
   ]
 ]);
+cases.push(...[
+  [
+    "nombre distinto",
+    "I saw Ana.",
+    "I saw Anna.",
+    false
+  ],
+  [
+    "nombre idéntico",
+    "I saw Anna.",
+    "I saw Anna.",
+    true
+  ],
+  [
+    "pregunta frente a afirmación",
+    "You are coming?",
+    "You are coming.",
+    false
+  ],
+  [
+    "punto opcional",
+    "I am here.",
+    "I am here",
+    true
+  ],
+  [
+    "guion semántico",
+    "I saw a man-eating shark.",
+    "I saw a man eating shark.",
+    false
+  ],
+  [
+    "signo Unicode",
+    "It is −5 degrees.",
+    "It is 5 degrees.",
+    false
+  ]
+]);
 let failures=0;
 for (const [label,reference,given,expected,alternatives] of cases) {
   const actual=decide(same,{k:'t',a:alternatives||[reference]},[given]);
