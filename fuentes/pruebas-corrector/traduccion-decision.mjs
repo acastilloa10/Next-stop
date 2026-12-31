@@ -74,6 +74,44 @@ const cases = [
     true
   ]
 ];
+cases.push(...[
+  [
+    "coma opcional too",
+    "I have a dog too.",
+    "I have a dog, too.",
+    true
+  ],
+  [
+    "coma opcional too inversa",
+    "I have a dog, too.",
+    "I have a dog too.",
+    true
+  ],
+  [
+    "vocativo",
+    "Let's eat, Grandma!",
+    "Let's eat Grandma!",
+    false
+  ],
+  [
+    "coma no final",
+    "I saw her, too, yesterday.",
+    "I saw her too yesterday.",
+    true
+  ],
+  [
+    "Oxford simple",
+    "I bought apples, pears and oranges.",
+    "I bought apples, pears, and oranges.",
+    true
+  ],
+  [
+    "Oxford ambiguo",
+    "I thanked my parents, Jane and Bob.",
+    "I thanked my parents, Jane, and Bob.",
+    false
+  ]
+]);
 let failures=0;
 for (const [label,reference,given,expected,alternatives] of cases) {
   const actual=decide(same,{k:'t',a:alternatives||[reference]},[given]);
