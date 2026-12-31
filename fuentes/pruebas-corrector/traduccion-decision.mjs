@@ -151,6 +151,7 @@ cases.push(...[
   ]
 ]);
 cases.push(...[["pregunta WH sin signo","Why is the shop closed?","Why is the shop closed",true],["pregunta WH con signo","Why is the shop closed?","Why is the shop closed?",true],["pregunta declarativa sin signo","You are coming?","You are coming",false],["pregunta WH con negación cambiada","Why is the shop not closed?","Why is the shop closed",false],["pregunta WH con punto","Why is the shop closed?","Why is the shop closed.",false]]);
+cases.push(...[["yes/no be","Is she ready?","Is she ready",true],["yes/no modal","Can you swim?","Can you swim",true],["yes/no do","Do you like tea?","Do you like tea",true],["declarative","She is ready?","She is ready",false],["negation","Can you not swim?","Can you swim",false],["explicit period","Can you swim?","Can you swim.",false],["imperative","Do it now?","Do it now",false],["existential","Is there a problem?","Is there a problem",true],["imperative have","Have it ready?","Have it ready",false]]);
 let failures=0;
 for (const [label,reference,given,expected,alternatives] of cases) {
   const actual=decide(same,{k:'t',a:alternatives||[reference]},[given]);
