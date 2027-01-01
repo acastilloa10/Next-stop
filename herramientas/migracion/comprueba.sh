@@ -7,6 +7,7 @@ set -euo pipefail
 [ $# -ge 2 ] || { sed -n 2,5p "$0"; exit 2; }
 aqui=$(cd "$(dirname "$0")" && pwd)
 [ -z "$(ls -A "$2" 2>/dev/null)" ] || { echo "La carpeta $2 no está vacía" >&2; exit 2; }
+node "$aqui/rollback-cache.mjs"
 js=${JS:-}
 if [ -z "$js" ]; then
   fuentes=$(cd "$aqui/../../fuentes" && pwd)
