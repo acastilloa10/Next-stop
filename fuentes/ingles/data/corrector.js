@@ -109,6 +109,9 @@ const r=(re,fix,por,tipo,cond)=>R.push([new RegExp(re,'gi'),fix,por,tipo||'gram�
  r(/\b(as administrative)(?= $| [,;])/.source,'$1','Si hablas de tu empleo, concreta el puesto. «Trabajo de administrativo» puede expresarse como *I work as an administrative assistant*.','aviso',(m,c)=>/\bwork(?:ing|s|ed)?\b/i.test(c.antes));
 }
 /* edad, verbos con preposición, falsos amigos */
+// Discuss takes a direct object; leave approximate quantities and ambiguous indefinite phrases alone.
+r(/\b(discuss(?:es|ed|ing)?) about (?=(?:the|this|that|these|those|my|your|his|her|our|their|its) [a-z]+\b)/.source,'$1','*Discuss* lleva el tema directamente, sin *about*: «hablar de un tema» es *discuss a topic*.','gramática');
+
 r(`\\b(I|you|we|they|he|she) (?:have|has) (${NUM}) years(?: old)?(?= ?$| ,| and | but | old)`,(m,s,n)=>`${s} ${be(s)} ${n} years old`,'La edad en inglés va con *to be*, no con *have*: **I am 20 years old**.');
 r(`\\b(am|'m) agree\\b`,'agree','*Agree* ya es un verbo: se dice **I agree**, sin *am*.');
 r(`\\bI'm agree\\b`,'I agree','*Agree* ya es un verbo: se dice **I agree**, sin *am*.');
