@@ -1,5 +1,15 @@
 {
  "igual": [
+  "I prefer calm music.",
+  "We prefer warm food.",
+  "We prefer clean water.",
+  "He prefers quiet rooms.",
+  "We are depending on them.",
+  "They hid behind the door.",
+  "The price is just under a pound.",
+  "We saw many fruit trees.",
+  "The film gave me a scare.",
+  "I prefer to calm the baby.",
   "I moved to Valencia and I walk to the beach.",
   "She got a promotion and she travels a lot.",
   "He started a new job and he gets home late.",
@@ -88,6 +98,15 @@
   "I visited my doctor last week and I eat less salt."
  ],
  "cambia": [
+  ["I prefer clean the kitchen.","I prefer to clean the kitchen."],
+  ["They prefer swim here.","They prefer to swim here."],
+  ["They are becoming too depending on us.","They are becoming too dependent on us."],
+  ["She was so scare that she ran.","She was so scared that she ran."],
+  ["Behind of them there is a tree.","Behind them there is a tree."],
+  ["The cat is under of the chair.","The cat is under the chair."],
+  ["I booked it with antelation.","I booked it in advance."],
+  ["There was many fruit.","There was a lot of fruit."],
+  ["She felt very scare.","She felt very scared."],
   ["Yesterday I went to the beach and I eat a sandwich.","Yesterday I went to the beach and I ate a sandwich."],
   ["Last weekend we visited Toledo and we eat in a restaurant.","Last weekend we visited Toledo and we ate in a restaurant."],
   ["Yesterday I got up early and I go to the market.","Yesterday I got up early and I went to the market."],
