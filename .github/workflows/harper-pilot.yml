@@ -1,0 +1,30 @@
+name: Harper pilot
+on:
+  pull_request:
+    branches: [next-stop-2-pwa]
+    paths: ["experimentos/harper/**", ".github/workflows/harper-pilot.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: harper-pilot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: experimentos/harper
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+      - name: Resolve experimental dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund --fetch-retries=1 --fetch-timeout=30000
+      - name: Record resolved versions
+        run: npm ls --all
+      - name: Run public diagnostic cases
+        run: npm test

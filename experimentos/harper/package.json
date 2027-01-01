@@ -1,0 +1,11 @@
+{
+  "name": "next-stop-harper-pilot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node pilot.mjs"
+  },
+  "dependencies": {
+    "harper.js": "3.2.0"
+  }
+}
