@@ -567,6 +567,28 @@ const corrige=(texto,op={})=>{
      const end=j+(b.startsWith("advices")?1:2);
      cambia(j,end,[T[j].w[0]==="S"?"Several":"several",...T.slice(j+1,end).map(t=>t.w),"pieces","of","advice"],'Para contar consejos usa *pieces of advice*. *Advice* es incontable.','gramática')}
   }
+  // Interferencias del español. Operar sobre fichas para conservar los índices originales.
+  for(let k=0;k<T.length;k++){
+    if(T[k].g.esp)continue;
+    const w=j=>low(T[j]?.w||''), v=w(k), prev=w(k-1), next=w(k+1);
+    if((v==='behind'||v==='under')&&next==='of'&&
+       /^(the|a|an|this|these|that|those|me|him|her|us|you|them|it|my|our|your|his|their|its)$/.test(w(k+2))&&
+       !/^(the|his|her|my|your|their|our|a|an)$/.test(prev)){
+      cambia(k,k+1,[T[k].w],'Para indicar posición, **'+v+'** va directamente delante del complemento, sin *of*.','gramática');
+    }else if(v==='with'&&next==='antelation'){
+      cambia(k,k+1,[igualCaja(T[k].w,'in'),'advance'],'Para decir «con antelación» se usa **in advance**.','vocabulario');
+    }else if(v==='depending'&&next==='on'&&/^(too|very|increasingly|quite|more|less)$/.test(prev)&&
+             /^(be|been|being|is|am|are|was|were|become|becomes|became|becoming|seem|seems|seemed)$/.test(w(k-2))){
+      cambia(k,k,['dependent'],'Para describir el grado de dependencia usa el adjetivo **dependent on**.','gramática');
+    }else if(v==='scare'&&/^(very|so|really|too|quite)$/.test(prev)&&
+             /^(feel|felt|feels|am|is|are|was|were|be|been|got|get)$/.test(w(k-2))&&
+             /^(that|of|to|when|by|about|[.!?,]|)$/.test(next)){
+      cambia(k-1,k,[T[k-1].w,'scared'],'Para expresar que sientes miedo usa **scared**. *Scare* es el verbo «asustar».','gramática');
+    }else if(v==='many'&&next==='fruit'&&/^(was|is)$/.test(prev)&&w(k-2)==='there'&&
+             /^(and|in|on|at|for|left|[.!?,]|)$/.test(w(k+2))){
+      cambia(k,k,['a','lot','of'],'Cuando *fruit* significa fruta en conjunto, usa **a lot of fruit**.','gramática');
+    }
+  }
   /* 1. ortografía */
   for(let k=0;k<T.length;k++){const t=T[k],w=t.w,l=low(w);
     if(!/^[A-Za-zÀ-ÿ]/.test(w)||t.g.esp)continue;
