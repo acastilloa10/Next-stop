@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const source=readFileSync(new URL('./puente/sw.js',import.meta.url),'utf8');
-const stores=new Map([['ns-voices',new Map([['voice','saved']])]]);
+const bridge=readFileSync(new URL('./puente/puente.js',import.meta.url),'utf8');
+const voiceCache=bridge.match(/\bconst\s+VOCES\s*=\s*['"]([^'"]+)['"]/u)?.[1];
+assert.ok(voiceCache,'No se encontró el nombre real de la caché de voces');
+const stores=new Map([[voiceCache,new Map([['voice','saved']])]]);
 let served='A', offline=false, claims=0;
 const caches={
  async keys(){return [...stores.keys()]},
@@ -31,7 +34,7 @@ for(const version of ['A','B','A']){
  offline=true;
  assert.equal(await w.read(),version);
  assert.deepEqual((await caches.keys()).filter(k=>k.startsWith('ns-base-')),['ns-base-'+version]);
- assert.equal(stores.get('ns-voices').get('voice'),'saved');
+ assert.equal(stores.get(voiceCache)?.get('voice'),'saved','Se perdió la caché de voces en '+version);
 }
 assert.equal(claims,3);
 console.log('Rollback simulado A→B→A: caché base, lectura offline y conservación de voces OK');
