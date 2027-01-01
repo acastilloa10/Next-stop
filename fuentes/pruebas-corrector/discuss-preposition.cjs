@@ -4,7 +4,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const data = path.join(__dirname, '../ingles/data');
 const read = n => fs.readFileSync(path.join(data,n),'utf8');
-const correct = new Function(read('lexico.js')+'\n'+read('corrector.js')+'\nreturn CORRIGE')();
+const correct = new Function(['diccionario','lexico','gramatica','tablas','corrector'].map(n=>read(n+'.js')).join('\n')+'\nreturn CORRIGE')();
 const errors = [
   [
     "I discussed about the problem.",
@@ -21,6 +21,10 @@ const errors = [
   [
     "They are discussing about this proposal.",
     "They are discussing this proposal."
+  ],
+  [
+    "We will discuss about it tomorrow.",
+    "We will discuss it tomorrow."
   ]
 ];
 const clean = [
@@ -33,7 +37,8 @@ const clean = [
   "We are about to discuss the issue.",
   "We discussed what to do about the problem.",
   "We discussed about half of the cases.",
-  "We discussed about some twenty proposals."
+  "We discussed about some twenty proposals.",
+  "We discussed about the same number of proposals."
 ];
 let detection=0, exact=0, falseAlarms=0;
 for(const [input,expected] of errors){const r=correct(input); detection+=Number(r.fallos.length>0); exact+=Number(r.corregido===expected);}
