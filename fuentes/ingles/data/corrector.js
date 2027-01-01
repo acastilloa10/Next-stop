@@ -578,7 +578,7 @@ const corrige=(texto,op={})=>{
     }else if(v==='with'&&next==='antelation'){
       cambia(k,k+1,[igualCaja(T[k].w,'in'),'advance'],'Para decir «con antelación» se usa **in advance**.','vocabulario');
     }else if(v==='depending'&&next==='on'&&/^(too|very|increasingly|quite|more|less)$/.test(prev)&&
-             /^(be|been|being|is|am|are|was|were|become|becomes|became|becoming|seem|seems|seemed)$/.test(w(k-2))){
+             /^(become|becomes|became|becoming)$/.test(w(k-2))){
       cambia(k,k,['dependent'],'Para describir el grado de dependencia usa el adjetivo **dependent on**.','gramática');
     }else if(v==='scare'&&/^(very|so|really|too|quite)$/.test(prev)&&
              /^(feel|felt|feels|am|is|are|was|were|be|been|got|get)$/.test(w(k-2))&&
