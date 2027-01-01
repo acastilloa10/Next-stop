@@ -27,6 +27,7 @@ const errors=[
     "She explained the problem to me."
   ]
 ];
+errors.push(...[["She explained her who he was.","She explained to her who he was."],["She explained her everything.","She explained to her everything."],["He explained her something.","He explained to her something."],["She explained her whether it worked.","She explained to her whether it worked."],["She explained her which route to take.","She explained to her which route to take."]]);
 const clean=[
   "She explained her decision.",
   "She explained her reasons.",
@@ -39,6 +40,7 @@ const clean=[
   "They explained her behaviour.",
   "She explained her behavior."
 ];
+clean.push(...["She explained her whole plan.","She explained her whereabouts.","She explained her own decision.","She explained everything to her."]);
 let detection=0,exact=0,falseAlarms=0;
 for(const [a,b] of errors){const r=correct(a);detection+=Number(r.fallos.length>0);exact+=Number(r.corregido===b);}
 for(const a of clean){const r=correct(a);falseAlarms+=Number(r.fallos.length>0||r.corregido!==a);}
