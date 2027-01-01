@@ -1234,8 +1234,15 @@ G(o=>{ const s=o.s; let m;
   if(m=s.match(/ to don't ([a-z]+) /)){const k=o.l.indexOf("don't");return Mx(o,k-1,k,['not','to'],`Negar un infinitivo es **not to**: *not to ${m[1]}*.`)}
   /* a country that you don't know the language */
   if(m=s.match(/ (country|city|place|town|village|house|school) that (you|i|we|they|he|she) (don't|doesn't|didn't|can't|couldn't) ([a-z]+) (the|any|a) /)){const k=o.l.findIndex((x,j)=>x=='that'&&o.l[j-1]==m[1]);return Mx(o,k,k,['where'],`Un sitio **donde** pasa algo va con **where**, no *that*.`)}
+  // Tras prefer, un adjetivo que también es verbo puede modificar al nombre.
+  const grupoNominal=i=>{
+    const w=o.l[i+1],n=o.l[i+2];
+    return !!n&&clases(w).includes('j')&&/^[a-z]+$/.test(n)&&
+      !/^(a|an|the|this|that|my|his|her|your|our|their|it|me|him|us|them|you|to|in|at|on|for|and|or|but|with|up|down|out|off|away|back|over|through|around|into|after|about|before)$/.test(n)&&
+      /[nN]/.test(clases(n));
+  };
   /* prefers play videogames */
-  for(let i=1;i<o.n-1;i++)if(/^(prefer|prefers|preferred)$/.test(o.l[i])&&BAS[o.l[i+1]]==o.l[i+1]&&clases(o.l[i+1]).includes('v')&&(!clases(o.l[i+1]).includes('n')||/^(play|work|study|travel|walk|drink|sleep|dance|cook|drive|rest|swim|watch)$/.test(o.l[i+1])))return Mx(o,i+1,i+1,['to',o.l[i+1]],`Después de *prefer* va **to** + verbo: *prefer to ${o.l[i+1]}*.`);
+  for(let i=1;i<o.n-1;i++)if(/^(prefer|prefers|preferred)$/.test(o.l[i])&&!grupoNominal(i)&&BAS[o.l[i+1]]==o.l[i+1]&&clases(o.l[i+1]).includes('v')&&(!clases(o.l[i+1]).includes('n')||/^(play|work|study|travel|walk|drink|sleep|dance|cook|drive|rest|swim|watch)$/.test(o.l[i+1])))return Mx(o,i+1,i+1,['to',o.l[i+1]],`Después de *prefer* va **to** + verbo: *prefer to ${o.l[i+1]}*.`);
   /* prefer to play than to study */
   if(m=s.match(/ prefer(?:s|red)? (to [a-z]+|[a-z]+ing) (?:[a-z]+ ){0,4}than (to )?([a-z]+) /)){const k=o.l.lastIndexOf('than');if(k>0&&o.l[k-1]!='rather'){const v=m[3],b=BAS[v];if(b)return /^to /.test(m[1])?Mx(o,k,k+(m[2]?1:0),['rather','than'],'Con dos verbos: *prefer to play **rather than** study*.'):Mx(o,k,k+(m[2]?2:1),['to',ing(b)],'Con *prefer* se compara con **to**: *prefer playing **to** studying*.')}}
   /* win more (dinero) */
