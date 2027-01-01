@@ -158,6 +158,65 @@ cases.push(...[["too medial reverse","I saw her too yesterday.","I saw her, too,
 cases.push(...[["coma desplazada","Let's eat, Grandma, now.","Let's eat Grandma, now,.",false],["guion desplazado","I saw a man-eating shark today.","I saw a man eating-shark today.",false],["decimal desplazado","It is 1.5 and 2.","It is 1 and 5.2.",false],["negacion coma desplazada","No, more money is needed.","No more, money is needed.",false],["lista coma desplazada","I like cooking, my family and my pets.","I like cooking my family, and my pets.",false],["guion compuesto desplazado","A well-known man arrived.","A well known-man arrived.",false]]);
 cases.push(...[["alcance comillas no more","He said \"no more\" today.","He said \"no\" more today.",false],["alcance comillas not guilty","She wrote \"not guilty\" twice.","She wrote \"not\" guilty twice.",false],["comillas tipográficas","He said “no more” today.","He said \"no more\" today.",true],["comillas idénticas","He said \"no more\" today.","He said \"no more\" today.",true]]);
 cases.push(...[["Ive","I've got a headache.","Ive got a headache.",true],["left apostrophe","I've got a car.","I‘ve got a car.",true],["reverse","Ive got a car.","I have a car.",true],["negative","I've got a car.","I haven't got a car.",false],["different noun","I've got a car.","Ive got a bike.",false],["backtick","I've got a car.","I`ve got a car.",true]]);
+// Regresión pública: significado y alternativas explícitas.
+cases.push(...[
+  [
+    "modal obligación",
+    "You must leave.",
+    "You may leave.",
+    false
+  ],
+  [
+    "negación alcance",
+    "Not everyone agreed.",
+    "Everyone agreed.",
+    false
+  ],
+  [
+    "cantidad comparativa",
+    "I need at least five tickets.",
+    "I need at most five tickets.",
+    false
+  ],
+  [
+    "unidad",
+    "It weighs 5 kilograms.",
+    "It weighs 5 grams.",
+    false
+  ],
+  [
+    "tiempo",
+    "I have lived here since 2020.",
+    "I have lived here until 2020.",
+    false
+  ],
+  [
+    "registro alternativa explícita",
+    "Could you help me, please?",
+    "Would you mind helping me?",
+    true,
+    [
+      "Could you help me, please?",
+      "Would you mind helping me?"
+    ]
+  ],
+  [
+    "variante explícita",
+    "The lift is broken.",
+    "The elevator is broken.",
+    true,
+    [
+      "The lift is broken.",
+      "The elevator is broken."
+    ]
+  ],
+  [
+    "control idéntico",
+    "Not everyone agreed.",
+    "Not everyone agreed.",
+    true
+  ]
+]);
 let failures=0;
 for (const [label,reference,given,expected,alternatives] of cases) {
   const actual=decide(same,{k:'t',a:alternatives||[reference]},[given]);

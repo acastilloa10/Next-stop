@@ -17,6 +17,7 @@ if [ -z "$js" ]; then
   node "$fuentes/prueba-nucleo.mjs"
   node "$fuentes/prueba-nucleo-mates.mjs"
   node "$fuentes/pruebas-corrector/medir.mjs"
+  node "$fuentes/pruebas-corrector/traduccion-decision.mjs"
   js=$tmp/NextStop.js
 fi
 python3 "$aqui/construir.py" "$js" "$1" "$2"
