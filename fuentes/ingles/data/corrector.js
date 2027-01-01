@@ -115,7 +115,7 @@ r(`\\bI'm agree\\b`,'I agree','*Agree* ya es un verbo: se dice **I agree**, sin 
 r(`\\b(are|is) agree\\b`,(m,b)=>low(b)=='is'?'agrees':'agree','*Agree* ya es un verbo: no lleva *is* ni *are* delante.');
 r(`\\b(depend|depends|depended|depending) (?:of|from)\\b`,'$1 on','«Depender de» es **depend on**.');
 r(`\\bmarried with\\b(?! (?:(?:a|${NUM}) )?(?:children|child|kids?|sons?|daughters?))`,'married to','«Casado con» es **married to**.');
-r(`\\b(explain|explains|explained) (me|him|us|them|her(?= (?:the|a|an|this|that|these|those|my|your|his|her|our|their|its|why|how|what|where|when|who|whom|whose|which|whether|everything|something|nothing|anything)\\b))\\b`,'$1 to $2','Se explica algo *a* alguien: **explain to me**.');
+r(`\\b(explain|explains|explained) (me|him|us|them|her(?= (?:the|a|an|this|that|these|those|my|your|his|her|our|their|its|why|how|what|where|when|who|whom|whose|which|whether|everything|something|nothing|anything|(?:some|each|any|all|both|none|many|most|much|few|several|either|neither) of)\\b))\\b`,'$1 to $2','Se explica algo *a* alguien: **explain to me**.');
 r(`\\b(said) (me|him|us|them)\\b`,'told $2','Para «me dijo» se usa **told me**; *say* no va directo con la persona.');
 r(`\\b(listen|listens|listened|listening) (music|the|me|him|her|us|them|my|songs?|a)\\b`,'$1 to $2','*Listen* necesita *to* delante de lo que escuchas: **listen to music**.');
 r(`\\b(arrive|arrives|arrived|arriving) to (the (?:airport|station|hotel|beach|house|school|office))\\b`,'$1 at $2','Se llega **at** un sitio concreto, nunca *to*.');
