@@ -1238,7 +1238,7 @@ G(o=>{ const s=o.s; let m;
   const grupoNominal=i=>{
     const w=o.l[i+1],n=o.l[i+2];
     return !!n&&clases(w).includes('j')&&/^[a-z]+$/.test(n)&&
-      !/^(a|an|the|this|that|my|his|her|your|our|their|it|me|him|us|them|you|to|in|at|on|for|and|or|but|with)$/.test(n)&&
+      !/^(a|an|the|this|that|my|his|her|your|our|their|it|me|him|us|them|you|to|in|at|on|for|and|or|but|with|up|down|out|off|away|back|over|through|around|into|after|about|before)$/.test(n)&&
       /[nN]/.test(clases(n));
   };
   /* prefers play videogames */
