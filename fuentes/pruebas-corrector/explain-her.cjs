@@ -53,6 +53,9 @@ for(const phrase of ["once again why she left", "very carefully how to use it", 
   errors.push(["She explained her "+phrase+".","She explained to her "+phrase+"."]);
 }
 clean.push("She explained her very carefully written plan.", "She explained her family history.", "She explained her reply when asked.");
+for(const phrase of ["she needed a ticket", "he was leaving", "I was waiting", "they had arrived", "we needed help", "it was too late", "there was a delay", "you had to leave"]) {
+  errors.push(["She explained her "+phrase+".","She explained to her "+phrase+"."]);
+}
 let detection=0,exact=0,falseAlarms=0;
 for(const [a,b] of errors){const r=correct(a);detection+=Number(r.fallos.length>0);exact+=Number(r.corregido===b);}
 for(const a of clean){const r=correct(a);falseAlarms+=Number(r.fallos.length>0||r.corregido!==a);}
