@@ -2,6 +2,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const dir=path.join(__dirname,'../ingles/data');
 const f=new Function(['diccionario.js','lexico.js','gramatica.js','tablas.js','corrector.js'].map(p=>fs.readFileSync(path.join(dir,p),'utf8')).join('\n')+'\nreturn CORRIGE')();
 const cases=[
+  ...["I had to listen a little or two of my friends would be offended.","We listened a moment or one of them would complain."].map(x=>[x,x]),
   ["I listened a little and two of my friends spoke.","I listened a little and two of my friends spoke."],
   ["We listened a moment and one of them laughed.","We listened a moment and one of them laughed."],
   [
