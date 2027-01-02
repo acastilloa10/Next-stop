@@ -33,17 +33,16 @@ const passed=u=>prog(u).p>=70;
 const secs=u=>u.sec.filter(s=>!s.x), secN=(u,k)=>u.ex.filter(e=>e.sc===k&&S.u[u.id]?.r?.[e.key]!==undefined).length, secLen=(u,k)=>u.ex.filter(e=>e.sc===k).length, secOk=(u,k)=>secN(u,k)>=secLen(u,k), nextSec=u=>secs(u).findIndex(s=>!secOk(u,s.i));
 function advance(u){ if(nextSec(u)<0&&G(u.id).st<2)setG(u.id,2) }
 // @nucleo recorrido
-const G=id=>S.g[id]||{st:0,s:0}, beat=n=>G(n.id).st>=3;
-const first=()=>Math.max(0,NODES.findIndex(n=>n.l===(S.lvl||"A0")));
-const cur=()=>NODES.find(n=>n.ix>=first()&&!beat(n))||NODES.at(-1);
-const open=n=>n.ix<=cur().ix||beat(n);
-// Diario de respuestas: de aquí salen el progreso real y los puntos de mejora
-function note(e,ok,given,c){ S.log=[...(S.log||[]),{t:Date.now(),k:e.key,ok:ok?1:0,...(ok?{}:{a:String(given||"").slice(0,90),c:c||"blank"})}].slice(-900) }
-const ln=()=>S.lvl?cur().l:"A0", lineOpen=()=>true;
-function setG(id,st,s=0){const o=G(id);S.g[id]={st:Math.max(o.st,st),s:Math.max(o.s,s)};save()}
+// @nucleo avance
+const G=id=>viaG(S,id), beat=n=>viaHecha(S,n), cur=()=>viaActual(S), open=n=>viaAbierta(S,n);
+const ln=()=>viaNivel(S), lineOpen=()=>true;
+function setG(id,st,s){viaPon(S,id,st,s);save()}
 function migrate(){ if(S.mig)return; S.mig=true; UNITS.forEach(u=>{if(passed(u))S.g[u.id]={st:3,s:prog(u).p===100?3:2}}); for(const l of LV)if(S.exam[l]>=80)S.g["boss-"+l]={st:3,s:2}; }
-const stars=()=>Object.values(S.g).reduce((a,b)=>a+b.s,0), rank=()=>{const n=Math.floor(Math.sqrt((S.xp||0)/120))+1;return{n,from:120*(n-1)**2,to:120*n**2,t:["Turista","Pasajero","Viajero","Explorador","Vecino","Guía","Maquinista","Jefe de estación","Leyenda"][Math.min(8,Math.floor((n-1)/2))]}};
+const stars=()=>viaEstrellas(S), rank=()=>viaRango(S);
 // @nucleo ejercicios
+// @nucleo diario
+function note(e,ok,given,c){diaNota(S,e,ok,given,c)}
+const stats=()=>diaStats(S);
 // @nucleo repaso
 const due=()=>repToca(S), srs=(k,ok)=>repApunta(S,k,ok), srsX=(k,ok)=>repGrupo(S,k,ok);
 function seedU(){ if(S.lvl&&repReparte(S))save() }
@@ -54,9 +53,9 @@ const topic=(top,ti,others,why)=>({k:"card",key:"card",html:`<div class="tq"><h2
 // Mezclar sin que caigan dos seguidas de la misma lección. Las tarjetas van pegadas a su ejercicio
 const spread=G=>{const L=shuf(G),o=[];while(L.length){const p=o.at(-1)?.u;let i=L.findIndex(g=>g.u!==p);o.push(L.splice(i<0?0:i,1)[0])}return o.flatMap(g=>g.it)};
 
-function count(n=1){const d=dayStr();S.days[d]=(S.days[d]||0)+n;}
-function streak(){const o=other().days||{},D=x=>S.days[x]||o[x];let n=0,d=new Date();if(!D(dayStr(d)))d.setDate(d.getDate()-1);while(D(dayStr(d))){n++;d.setDate(d.getDate()-1)}if(n>(S.best||0))S.best=n;return n}
-function setLvl(l){S.lvl=l;S.lt=Date.now();S.pick=Date.now();save()}
+function count(n){viaCuenta(S,n)}
+function streak(){return viaRacha(S,other().days||{})}
+function setLvl(l){viaElige(S,l);save()}
 
 // @nucleo dibujo
 // @nucleo glosas
@@ -852,17 +851,10 @@ V.libros=()=>{ const LV=LN.filter(l=>NODES.some(n=>n.l===l&&PAG[n.id])), l=LV.in
   app.querySelectorAll("[data-vb]").forEach(b=>b.onclick=()=>{vb=b.dataset.vb;V.libros();reveal();scrollTo(0,0)}) };
 const pack=s=>{let b="";for(const c of new TextEncoder().encode(s))b+=String.fromCharCode(c);return btoa(b)}, unpack=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s+/g,"")),c=>c.charCodeAt(0)));
 // ---- Panel de progreso: sale de las respuestas reales, no de los puntos
-function stats(){ const L=(S.log||[]), T={}, E={}, now=Date.now(), W=7*864e5, a={n:0,ok:0}, b={n:0,ok:0};
-  for(const x of L){ const w=now-x.t<W?a:now-x.t<2*W?b:null; if(w){w.n++;w.ok+=x.ok} const u=exByKey(x.k)?.u; if(u)(T[u]??=[]).push(x); if(!x.ok&&x.c&&!["blank","same","read","other"].includes(x.c)&&ERR[x.c])(E[x.c]??=[]).push(x); }
-  // Cuenta lo último que has hecho de cada lección (hasta 15 respuestas): si mejoras, se nota
-  const U=Object.entries(T).map(([id,x])=>{const l=x.slice(-15),ok=l.filter(y=>y.ok).length;return{u:UNIT[id],n:l.length,ok,p:Math.round(100*ok/l.length),bad:l.filter(y=>!y.ok)}}).sort((x,y)=>x.p-y.p||y.n-x.n);
-  const F=Object.entries(FAM).map(([f,t])=>{const x=U.filter(y=>y.u.fam===f),n=x.reduce((s,y)=>s+y.n,0),ok=x.reduce((s,y)=>s+y.ok,0);return{f,t,n,p:n?Math.round(100*ok/n):null}});
-  const R=Object.entries(E).map(([c,x])=>({c,n:x.filter(y=>now-y.t<21*864e5).length,x})).filter(y=>y.n>=2).sort((x,y)=>y.n-x.n);
-  return{L,a,b,U,F,R}; }
 const rightOf=e=>e.k==="g"?e.a.map(x=>x[0]).join(" … "):answer(e);
 function practice(items,title,lvl){ run({title,lvl,items:shuf(items).slice(0,12).map(soft),onEnd:({p})=>({title:p>=80?"Mucho mejor":"Vas por buen camino",msg:p>=80?"Se nota la práctica. Tu panel ya lo refleja.":"Repítelo mañana: con descanso se fija mejor.",act:[["Ver mi progreso",()=>{closeRun(true);location.hash==="#progreso"?route():location.hash="#progreso"}]]})}) }
 V.progreso=()=>{ body.className=ln(); const s=stats(), rk=rank(), bt=NODES.filter(beat), les=UNITS.filter(beat).length, sk=streak(), tot=s.L.length, ok=s.L.filter(x=>x.ok).length, P=tot?Math.round(100*ok/tot):0, words=Object.keys(S.srs).filter(k=>k[0]==="w").length, three=bt.filter(n=>G(n.id).s===3).length, all=Object.values(S.days).reduce((a,b)=>a+b,0);
-  const pw=s.a.n?Math.round(100*s.a.ok/s.a.n):null, pb=s.b.n>=5?Math.round(100*s.b.ok/s.b.n):null, weak=s.U.filter(x=>x.n>=4&&x.p<80).slice(0,3), strong=s.U.filter(x=>x.n>=5&&x.p>=85).reverse().slice(0,8), okAt={}; s.L.forEach(x=>{if(x.ok)okAt[bk(x.k)]=x.t}); const last=[...new Map(s.L.filter(x=>!x.ok&&exByKey(x.k)&&!(okAt[bk(x.k)]>=x.t)).map(x=>[bk(x.k),x])).values()].slice(-8).reverse();
+  const pw=s.a.n?Math.round(100*s.a.ok/s.a.n):null, pb=s.b.n>=5?Math.round(100*s.b.ok/s.b.n):null, weak=s.U.filter(x=>x.n>=4&&x.p<80).slice(0,3), strong=s.U.filter(x=>x.n>=5&&x.p>=85).reverse().slice(0,8), last=diaPendientes(S);
   const D14=[...Array(14)].map((_,j)=>{const x=new Date();x.setDate(x.getDate()-13+j);return{n:S.days[dayStr(x)]||0,l:"DLMXJVS"[x.getDay()]}}), mx=Math.max(S.goal,...D14.map(x=>x.n));
   const ring=(p,b,t)=>`<div class="rg0"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50"/><circle cx="60" cy="60" r="50" class="f${p?"":" z0"}" pathLength="100" style="--p:${p}"/></svg><span><b${b==="—"?` aria-label="sin datos"`:` data-to="${b}" data-suf="${t==="aciertos"?"%":""}"`}>${b}${t==="aciertos"&&b!=="—"?"%":""}</b><i>${t}</i></span></div>`;
   const M=[["flag-checkered","Primera lección","Supera un reto",bt.length>=1],["star","Sin fallos","3 estrellas en un reto",three>=1],["trophy","Brillante","3 estrellas en 10 retos",three>=10],["fire","En marcha","3 días seguidos",(S.best||0)>=3],["fire","Imparable","7 días seguidos",(S.best||0)>=7],["chat-circle","Vocabulario","Empieza 50 palabras",words>=50],["lightning","Constante","Haz 300 ejercicios",all>=300],["crown","Fin de nivel","Completa un nivel",bt.some(n=>n.boss)]];
