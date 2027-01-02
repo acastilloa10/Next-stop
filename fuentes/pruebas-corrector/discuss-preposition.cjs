@@ -6,7 +6,7 @@ const data = path.join(__dirname, '../ingles/data');
 const read = n => fs.readFileSync(path.join(data,n),'utf8');
 const correct = new Function(['diccionario','lexico','gramatica','tablas','corrector'].map(n=>read(n+'.js')).join('\n')+'\nreturn CORRIGE')();
 const errors = [
-  ...["politics","climate change","a new plan","travel","education","how to get there","what to do next","whether to go"].map(x=>["We discussed about "+x+".","We discussed "+x+"."]),
+  ...["politics","climate change","a new plan","the same problem","the right to vote","the usual subjects","the expected results","travel","education","how to get there","what to do next","whether to go"].map(x=>["We discussed about "+x+".","We discussed "+x+"."]),
   ["We discussed about her.","We discussed her."],
   ["They discuss about her.","They discuss her."],
   ["I am discussing about her.","I am discussing her."],
