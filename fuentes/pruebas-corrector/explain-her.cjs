@@ -40,11 +40,11 @@ const clean=[
   "They explained her behaviour.",
   "She explained her behavior."
 ];
-clean.push(...["She explained her whole plan.","She explained her whereabouts.","She explained her own decision.","She explained everything to her."]);
+clean.push(...["She explained her whole plan.","She explained her whereabouts.","She explained her work to the team.","She explained everything to her."]);
 errors.push(...[["She explained her some of the rules.","She explained to her some of the rules."],["She explained her each of the steps.","She explained to her each of the steps."],["He explained her both of the options.","He explained to her both of the options."]]);
 clean.push(...["She explained her own rules.","She explained her many concerns.","She explained her two options.","She explained her half of the plan.","She explained her part of the plan."]);
 errors.push(...[["She explained her exactly what to do.","She explained to her exactly what to do."],["She explained her again why she left.","She explained to her again why she left."],["He explained her clearly how to proceed.","He explained to her clearly how to proceed."]]);
-clean.push(...["She explained her clearly defined role.","She explained her precisely worded answer.","She explained her decision."]);
+clean.push(...["She explained her clearly defined role.","She explained her precisely worded answer.","She explained her research."]);
 let detection=0,exact=0,falseAlarms=0;
 for(const [a,b] of errors){const r=correct(a);detection+=Number(r.fallos.length>0);exact+=Number(r.corregido===b);}
 for(const a of clean){const r=correct(a);falseAlarms+=Number(r.fallos.length>0||r.corregido!==a);}
