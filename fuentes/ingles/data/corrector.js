@@ -109,15 +109,18 @@ const r=(re,fix,por,tipo,cond)=>R.push([new RegExp(re,'gi'),fix,por,tipo||'gram�
  r(/\b(as administrative)(?= $| [,;])/.source,'$1','Si hablas de tu empleo, concreta el puesto. «Trabajo de administrativo» puede expresarse como *I work as an administrative assistant*.','aviso',(m,c)=>/\bwork(?:ing|s|ed)?\b/i.test(c.antes));
 }
 /* edad, verbos con preposición, falsos amigos */
+// Discuss takes a direct object; leave approximate quantities and ambiguous indefinite phrases alone.
+r(/\b(discuss(?:es|ed|ing)?) about (?=(?:(?:the|this|that|these|those|my|your|his|her|our|their|its) (?!same\b)[a-z]+|it|them|him|her|me|us|you)\b)/.source,'$1','*Discuss* lleva el tema directamente, sin *about*: «hablar de un tema» es *discuss a topic*.','gramática');
+
 r(`\\b(I|you|we|they|he|she) (?:have|has) (${NUM}) years(?: old)?(?= ?$| ,| and | but | old)`,(m,s,n)=>`${s} ${be(s)} ${n} years old`,'La edad en inglés va con *to be*, no con *have*: **I am 20 years old**.');
 r(`\\b(am|'m) agree\\b`,'agree','*Agree* ya es un verbo: se dice **I agree**, sin *am*.');
 r(`\\bI'm agree\\b`,'I agree','*Agree* ya es un verbo: se dice **I agree**, sin *am*.');
 r(`\\b(are|is) agree\\b`,(m,b)=>low(b)=='is'?'agrees':'agree','*Agree* ya es un verbo: no lleva *is* ni *are* delante.');
 r(`\\b(depend|depends|depended|depending) (?:of|from)\\b`,'$1 on','«Depender de» es **depend on**.');
 r(`\\bmarried with\\b(?! (?:(?:a|${NUM}) )?(?:children|child|kids?|sons?|daughters?))`,'married to','«Casado con» es **married to**.');
-r(`\\b(explain|explains|explained) (me|him|her|us|them)\\b`,'$1 to $2','Se explica algo *a* alguien: **explain to me**.');
+r(`\\b(explain|explains|explained) (me|him|us|them|her(?= (?:the|a|an|this|that|these|those|my|your|his|her|our|their|its|why|how|what|where|when|who|whom|whose|which|whether|everything|something|nothing|anything|(?:(?:exactly|precisely|again|clearly|briefly|patiently) )+(?:why|how|what|where|when|who|whom|whose|which|whether)|(?:some|each|any|all|both|none|many|most|much|few|several|either|neither) of)\\b))\\b`,'$1 to $2','Se explica algo *a* alguien: **explain to me**.');
 r(`\\b(said) (me|him|us|them)\\b`,'told $2','Para «me dijo» se usa **told me**; *say* no va directo con la persona.');
-r(`\\b(listen|listens|listened|listening) (?!a (?:little(?: longer| more)?|while)\\b(?= *$| *[.,!?;:]| (?:and|but|or|because|while|when|until|before|after|without|during|in|at|on|for|with|as|although|if|so)\\b))(?!the (?:whole|entire) (?:time|day|night|morning|afternoon|evening|week|hour)\\b(?= *$| *[.,!?;:]| (?:and|but|or|because|while|when|until|before|after|without|during|in|at|on|for|with|as|although|if|so)\\b))(music|the|me|him|her|us|them|my|songs?|a)\\b`,'$1 to $2','*Listen* necesita *to* delante de lo que escuchas: **listen to music**.');
+r(`\\b(listen|listens|listened|listening) (?:(?=a (?:little|bit|while|moment) or (?:one|two|three|four|five|a (?:little|bit|while|moment)|\\d+) of\\b)|(?!a (?:(?:little|bit)(?: longer| more)?|while|moment)\\b(?= *$| *[.,!?;:]| (?:and|but|or|because|while|when|until|before|after|without|during|in|at|on|for|with|as|although|if|so)\\b))(?!the (?:whole|entire) (?:time|day|night|morning|afternoon|evening|week|hour)\\b(?= *$| *[.,!?;:]| (?:and|but|or|because|while|when|until|before|after|without|during|in|at|on|for|with|as|although|if|so)\\b)))(music|the|me|him|her|us|them|my|songs?|a)\\b`,'$1 to $2','*Listen* necesita *to* delante de lo que escuchas: **listen to music**.');
 r(`\\b(arrive|arrives|arrived|arriving) to (the (?:airport|station|hotel|beach|house|school|office))\\b`,'$1 at $2','Se llega **at** un sitio concreto, nunca *to*.');
 r(`\\b(arrive|arrives|arrived|arriving) to home\\b`,'$1 home','*Home* va sin nada delante: **arrive home**.');
 r(`\\b(arrive|arrives|arrived|arriving) to\\b`,'$1 in','Se llega **in** una ciudad o país (y *at* a un sitio concreto), nunca *to*.');
