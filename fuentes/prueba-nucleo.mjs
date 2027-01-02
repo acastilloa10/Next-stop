@@ -49,6 +49,16 @@ const PRUEBAS = {
     igual(apart([{ en: 'home', es: 'casa' }, { en: 'dog', es: 'perro' }], 2, [{ en: 'house', es: 'casa' }]).map(x => x.en), ['dog']);
   },
   recorrido({ LN, NODES, NODE }) { igual([LN, NODES.length], [['A0', 'A1', 'A2', 'B1', 'B2', 'C1'], 92]); si(NODES.every((n, i) => n.ix === i && NODE[n.id] === n)); igual(LN.map(l => NODES.filter(n => n.l === l).at(-1).id), LN.map(l => 'boss-' + l)) },
+  avance({ viaG, viaHecha, viaActual, viaAbierta, viaNivel, viaPon, viaElige, viaCuenta, viaRacha, viaRango, viaEstrellas }) {
+    const { NODES, dayStr } = nucleo('recorrido', 'util'), S = { g: {}, days: {} }, dia = n => { const d = new Date(); d.setDate(d.getDate() - n); return dayStr(d) }, N = NODES.filter(n => n.l === 'B1');
+    igual([viaActual(S).id, viaNivel(S), viaG(S, 'nada')], [NODES[0].id, 'A0', { st: 0, s: 0 }]); viaElige(S, 'B1'); igual([viaActual(S).id, viaNivel(S), S.pick === S.lt || S.pick - S.lt < 50], [N[0].id, 'B1', true]);
+    si(viaAbierta(S, NODES[0]) && viaAbierta(S, N[0]) && !viaAbierta(S, N[1]), 'abiertas: hasta la que toca');
+    viaPon(S, N[0].id, 2, 1); si(!viaHecha(S, N[0])); viaPon(S, N[0].id, 3, 3); viaPon(S, N[0].id, 1); igual(viaG(S, N[0].id), { st: 3, s: 3 }, 'no se pierden fases ni estrellas'); igual(viaActual(S).id, N[1].id);
+    viaPon(S, N[3].id, 3); si(viaAbierta(S, N[3]) && !viaAbierta(S, N[2]), 'una completa sigue abierta'); NODES.forEach(n => viaPon(S, n.id, 3, 1)); igual(viaActual(S).id, NODES.at(-1).id, 'todo hecho: se queda en la última');
+    igual([viaRacha(S), S.best], [0, undefined]); S.days = { [dia(1)]: 4, [dia(2)]: 1, [dia(4)]: 9 }; igual([viaRacha(S), S.best], [2, 2], 'hoy sin hacer nada no rompe la racha');
+    viaCuenta(S); viaCuenta(S, 4); igual([S.days[dia(0)], viaRacha(S), viaRacha(S, { [dia(3)]: 1 }), viaRacha(S), S.best], [5, 3, 5, 3, 5], 'suma los días de la otra asignatura y guarda la mejor');
+    igual([0, 119, 120, 480, 1e6].map(xp => viaRango({ xp }).n), [1, 1, 2, 3, 92]); igual([viaRango({}).t, viaRango({ xp: 1e6 }).t, viaRango({ xp: 480 }).to], ['Turista', 'Leyenda', 1080]); igual(viaEstrellas({ g: { a: { st: 3, s: 2 }, b: { st: 1, s: 0 }, c: { st: 3, s: 3 } } }), 5);
+  },
   partida({ blank, up }) {
     const p = up({ g: { 'a1-2': { st: 3, s: 2 }, 'a1-3': { st: 1, s: 0 } } }); igual(p.g['a1-2b'], { st: 3, s: 2 }); si(!p.g['a1-3b'] && p.v5 === true);
     igual(up({ v5: true, g: { 'a1-2': { st: 3, s: 2 } } }).g, { 'a1-2': { st: 3, s: 2 } }); si(blank().g !== blank().g);
@@ -63,6 +73,15 @@ const PRUEBAS = {
   ejercicios({ EXK, exByKey, variant, trapped, bk, cut, pair }, { same }) {
     let n = 0; for (const e of Object.values(EXK)) { sano(e, same); si(e.ask, `${e.key} sin enunciado`); for (const t of 'stz') { const v = variant(e, t); if (!v) continue; n++; igual([bk(v.key), exByKey(v.key).key], [e.key, v.key]); if (v.trap) si(trapped(v, v.trap) && !trapped(v, v.a[0]), `${v.key}: la trampa está en la solución`) } }
     si(n > 500, `solo ${n} variantes`); igual(cut('«Hello,»'), 'Hello'); igual(pair(EXK['a1-1:A0']), ['I am Spanish.', 'Soy español.']);
+  },
+  diario({ diaNota, diaStats, diaPendientes }, { UNITS, bk }) {
+    const S = {}, D = 864e5, hoy = Date.now(), [A, B] = UNITS, k = (u, i) => u.ex[i].key, pon = (d, key, ok, c = 'art') => ({ t: hoy - d * D, k: key, ok, ...(ok ? {} : { a: 'x', c }) });
+    diaNota(S, { key: k(A, 0) }, true, 'da igual'); diaNota(S, { key: k(A, 1) }, false, 'y'.repeat(200), 'art'); diaNota(S, { key: k(A, 2) }, false); igual(S.log.map(({ t, ...x }) => x), [{ k: k(A, 0), ok: 1 }, { k: k(A, 1), ok: 0, a: 'y'.repeat(90), c: 'art' }, { k: k(A, 2), ok: 0, a: '', c: 'blank' }]);
+    for (let i = 0; i < 950; i++) diaNota(S, { key: 'n' + i }, true); igual([S.log.length, S.log[0].k, S.log.at(-1).k], [900, 'n50', 'n949'], 'guarda las 900 últimas');
+    const s = diaStats({ log: [pon(30, k(B, 0), 0), ...Array.from({ length: 10 }, () => pon(9, k(A, 0), 0)), ...Array.from({ length: 15 }, () => pon(1, k(A, 0), 1)), pon(0, k(B, 1), 0), pon(0, k(B, 2), 0), pon(0, k(B, 3), 0, 'blank'), pon(0, 'ya-no-existe', 1)] });
+    igual([s.a, s.b], [{ n: 19, ok: 16 }, { n: 10, ok: 0 }], 'esta semana y la anterior'); igual(s.U.map(x => [x.u.id, x.n, x.p]), [[B.id, 4, 0], [A.id, 15, 100]], 'por lección cuentan las 15 últimas, primero la peor');
+    igual(s.R.map(x => [x.c, x.n]), [['art', 12]], 'en tres semanas, sin contar las respuestas vacías'); igual(s.F.find(f => f.f === A.fam).n, A.fam === B.fam ? 19 : 15); igual(diaStats({}).U, []); igual(diaPendientes({}), []);
+    const P = diaPendientes({ log: [pon(5, k(A, 0), 0), pon(4, k(A, 1), 0), pon(3, k(A, 0), 1), pon(2, k(A, 2), 0), pon(1, k(A, 1), 0), pon(1, 'ya-no-existe', 0)] }); igual(P.map(x => x.k), [k(A, 2), k(A, 1)], 'lo acertado después no está pendiente, y lo repetido sale una vez');
   },
   repaso({ repToca, repApunta, repGrupo, repLeccion, repNuevas, repElige, repReparte }, { UNITS, WORD }) {
     const hoy = Math.round(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5), S = { g: {}, srs: {} }, ve = k => S.srs[k] && [S.srs[k].b, S.srs[k].d - hoy], W = Object.keys(WORD), id = UNITS[0].id, x = [0, 1, 2].map(i => `x:${id}:A${i}`);
@@ -103,6 +122,31 @@ const PRUEBAS = {
     let n = 0; for (const x of NODES) for (const [st, k] of x.boss ? [[0, 0]] : [[0, 0], ...(x.sec || [0]).map((s, i) => [1, s?.x ? 0 : i]), [2, 0]]) for (let r = 0; r < 3; r++) { const S = build(x, st, k); si(S.length > 2, `${x.id}, fase ${st}: solo ${S.length}`); for (const e of S) { sano(e, same); si(!e.html || !/undefined|NaN|\[object/.test(e.html), `${x.id}, fase ${st}: tarjeta con un hueco`); n++ } }
     si(n > 5000); const e = soft({ k: 't', l: 'A1', q: 'Soy yo', a: ["It's me."], key: 'x' }); igual([e.k, e.x.length], ['o', 2]); igual(soft({ k: 't', l: 'B1', key: 'x' }).k, 't');
   },
+  otra({ OTRA, OTRAF }, { UNITS, ERR }) {
+    for (const u of UNITS) for (const [k, s] of u.sec.entries()) if (!s.x || OTRA[`${u.id}:${'ABCD'[k]}`]) si(OTRA[`${u.id}:${'ABCD'[k]}`]?.length > 20, `${u.id}, apartado ${k}: sin segunda explicación`);
+    si(Object.keys(OTRAF).length > 10); for (const c of Object.keys(OTRAF)) si(ERR[c]?.[0] && OTRAF[c].length > 20, `tipo de fallo ${c}`);
+  },
+  fallos({ falVistos, falAntiguos, falDe, falCuatro, falRepetido, falCierra, falAntes, falResistia }, { UNITS, UNIT, ERR, OTRAF, dayNo, bk }) {
+    const D = 864e5, hoy = Date.now(), A = UNITS[0], B = UNITS.find(u => u.ex.some(e => e.k === 'd')), k = (i, u = A) => u.ex[i].key, pon = (d, key, ok = 0, c = 'art') => ({ t: hoy - d * D, k: key, ok, ...(ok ? {} : { a: 'x', c }) }), K = L => L.map(x => bk(x.key || x.k));
+    igual(falVistos({ log: [pon(3, k(0)), pon(2, k(1)), pon(1, k(0) + '~s')] }), { [k(0)]: 2, [k(1)]: 1 }, 'las variantes cuentan como su ejercicio');
+    // Los que no se han visto van antes que los vistos hace poco, aunque haya un sorteo entre los parecidos
+    const E = [0, 1, 2, 3].map(i => ({ key: 'e' + i, k: i === 3 ? 'c' : 't' })), V = { log: [...Array.from({ length: 15 }, (_, i) => pon(1, 'n' + i)), pon(1, 'e0'), ...Array.from({ length: 30 }, (_, i) => pon(1, 'm' + i)), pon(1, 'e1')] };
+    for (let i = 0; i < 40; i++) igual(K(falAntiguos(V, E, 4)), ['e2', 'e0', 'e3', 'e1']);
+    igual(falAntiguos(V, E, 1).length, 1);
+    const F = { log: [pon(22, k(3)), pon(20, k(0)), pon(5, k(1)), pon(4, k(0) + '~s'), pon(3, k(2), 1), pon(3, k(2), 0, 'past'), pon(2, B.ex.find(e => e.k === 'd').key), pon(1, 'ya-no-existe')] };
+    igual(falDe(F, 'art').map(x => x.k), [k(0) + '~s', k(1)], 'tres semanas, uno por ejercicio, sin dictados ni los que ya no existen'); igual([falDe({}, 'art'), falCuatro({}, 'art')], [[], []]);
+    for (let i = 0; i < 30; i++) { const C = falCuatro(F, 'art'); igual([C.length, new Set(K(C)).size], [4, 4]); si(C.every(e => e.u === A.id && e.sc === A.ex[0].sc) || A.ex.filter(e => e.sc === A.ex[0].sc && e.k !== 'd').length < 6, 'del apartado donde se falló'); si(!K(C).includes(k(0)) && !K(C).includes(k(1)) && C.every(e => e.k !== 'd'), 'no repite lo que se enseña antes') }
+    const G = { log: [0, 1, 2].map(j => pon(3 - j, A.ex.find(e => e.sc === j && e.k !== 'd').key)) }; for (let i = 0; i < 20; i++) igual(falCuatro(G, 'art').map(e => e.sc), [2, 1, 0, 2], 'alterna los apartados, primero el último fallado');
+    // Si el apartado no da para cuatro, completa con la lección que explica ese fallo, pero solo si ya se ha empezado
+    const c = Object.keys(OTRAF).find(c => UNIT[ERR[c][2]] && ERR[c][2] !== A.id), T = { log: [pon(1, 'ya-no-existe', 0, c)] }; igual(falCuatro(T, c), []); igual(falCuatro({ ...T, g: { [ERR[c][2]]: { st: 0 } } }, c), []); igual(new Set(falCuatro({ ...T, g: { [ERR[c][2]]: { st: 1 } } }, c).map(e => e.u)), new Set([ERR[c][2]])); igual(falCuatro({ ...T, g: { [ERR[c][2]]: { st: 1 } } }, c).length, 4);
+    const tres = (d = 1, c = 'art') => [0, 1, 2].map(i => pon(d + i / 10, k(i), 0, c)), R = (x, from = 0) => falRepetido({ log: tres(), ...x }, from);
+    igual([R(), R({ log: tres().slice(1) }), R({ log: [pon(1, k(0)), pon(1, k(0) + '~s'), pon(1, k(1))] }), R({ log: tres(7) }), R({ log: tres(1, 'blank') }), R({}, hoy - D / 2), R({ clD: dayNo() }), R({ clD: dayNo() - 1 }), falRepetido({}, 0)], ['art', null, null, null, null, null, null, 'art', null], 'tres ejercicios distintos en una semana, y una vez al día');
+    igual(R({ log: [...tres(1, 'past'), ...tres(2), pon(2, k(3))] }), 'art', 'primero el que más se repite'); igual(R({ log: [...tres(2), ...tres(1, 'past')] }), 'past', 'a igualdad, el más reciente');
+    const S = { log: tres(), cl: { past: { t: 1, r: 2 } } }; falCierra(S, 'art', 3); igual([S.cl.past, S.cl.art.r - dayNo(), hoy <= S.cl.art.t, falRepetido(S, 0)], [{ t: 1, r: 2 }, 3, true, null]);
+    igual([R({ cl: { art: { t: hoy - 5 * D, r: dayNo() + 1 } } }), R({ cl: { art: { t: hoy - 5 * D, r: dayNo() } } }), R({ cl: { art: { t: hoy - D / 2, r: dayNo() } } })], [null, 'art', null], 'descansa hasta su día y luego solo cuentan los fallos nuevos');
+    const e = A.ex[0], otro = A.ex.find(x => x.sc !== e.sc).key; igual([[pon(13, k(1))], [pon(15, k(1))], [pon(1, k(1), 1)], [pon(1, k(1), 0, 'blank')], [pon(1, otro)], [pon(1, 'ya-no-existe')]].map(log => falAntes({ log }, e)).concat(falAntes({}, e)), [true, false, false, false, false, false, false], 'dos semanas, mismo apartado y con respuesta');
+    igual([[pon(2, k(0), 1), pon(1, k(0) + '~s')], [pon(2, k(0)), pon(1, k(0), 1)], [pon(1, k(1))]].map(log => falResistia({ log }, e)).concat(falResistia({}, e)), [true, false, false, false], 'cuenta solo la última vez');
+  },
   libro({ pagItems }, { NODES, PAG, same }) { const U = NODES.filter(n => PAG[n.id]); igual(U.length, 37); for (const u of U) { const I = pagItems(u); I.forEach(e => sano(e, same)); const K = I.map(e => e.key).filter(k => k !== 'card'); igual(new Set(K).size, K.length, `claves repetidas en la página ${u.id}`) } },
   conectores({ conItems }, { CON, LN, same }) { for (const f of CON) for (const l of LN) { const I = conItems(f, l); si(I.length); I.forEach(e => sano(e, same)) } },
   teoria({ busT, nT }) { igual(nT('¿Qué  és?'), 'que es'); igual(busT('como se usa since')[0].id, 'since-for'); igual(busT(''), []) },
@@ -111,7 +155,7 @@ const PRUEBAS = {
   },
 };
 // Lo que una prueba necesita además del módulo, y no está ya entre lo que el módulo usa
-const MAS = { ejercicios: ['curso'], repaso: ['curso', 'contenido'], explicacion: ['curso'], diagnostico: ['curso'], pistas: ['curso'], cero: ['curso'], montar: ['curso', 'recorrido'], libro: ['curso', 'contenido', 'recorrido'], conectores: ['curso', 'contenido', 'recorrido'] };
+const MAS = { otra: ['curso'], fallos: ['curso', 'util', 'ejercicios', 'otra'], ejercicios: ['curso'], diario: ['curso', 'ejercicios'], repaso: ['curso', 'contenido'], explicacion: ['curso'], diagnostico: ['curso'], pistas: ['curso'], cero: ['curso'], montar: ['curso', 'recorrido'], libro: ['curso', 'contenido', 'recorrido'], conectores: ['curso', 'contenido', 'recorrido'] };
 
 let mal = 0;
 for (const m of Object.keys(MODULOS)) {

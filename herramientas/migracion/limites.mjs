@@ -8,7 +8,7 @@ import { analyze } from 'eslint-scope';
 const FUENTES = path.resolve(process.argv[2] || new URL('../../fuentes', import.meta.url).pathname);
 const JS = new Set('Array Boolean Error Infinity Intl JSON Map Math NaN Number Object Promise RegExp Set String Symbol Date console isFinite isNaN parseFloat parseInt undefined'.split(' '));
 // Solo se miran con typeof o existen también sin pantalla: calentar el corrector poco a poco, probar los datos desde Node
-const PERMITIDO = { ingles: { corrector: 'window setTimeout module LEXICO PAS'.split(' ') }, mates: { formulas: ['module', 'globalThis'], temario: ['module', 'globalThis'], pasos: ['module'], otra: ['module', 'globalThis'], dibujos: ['innerWidth'] } };
+const PERMITIDO = { ingles: { corrector: 'window setTimeout module LEXICO PAS'.split(' '), otra: ['module', 'globalThis'] }, mates: { formulas: ['module', 'globalThis'], temario: ['module', 'globalThis'], pasos: ['module'], otra: ['module', 'globalThis'], dibujos: ['innerWidth'] } };
 // Deuda conocida: explicar un fallo le pasa a diag.js la lección y la frase por variables compartidas, no como argumentos
 const COMPARTE = { ingles: { diagnostico: 'kind2 CU CTX'.split(' ') }, mates: {} };
 const nombres = src => { const g = analyze(acorn.parse(src, { ecmaVersion: 2024, ranges: true }), { ecmaVersion: 2022 }).globalScope; return { suyos: [...g.set.keys()], fuera: [...new Set(g.through.map(r => r.identifier.name))], escribe: g.through.filter(r => r.isWrite()).map(r => r.identifier.name) } };

@@ -14,6 +14,8 @@ export const MODULOS = {
   partida: { da: 'blank' },
   unir: { usa: ['partida'], da: 'merge' },
   recorrido: { usa: ['temario'], da: 'PLACE SCH num1 NODES NODE' },
+  avance: { usa: ['util', 'recorrido'], da: 'viaG viaHecha viaActual viaAbierta viaNivel viaPon viaElige viaCuenta viaRacha viaRango' },
+  diario: { usa: ['temario'], da: 'diaNota diaStats diaPendientes' },
   repaso: { usa: ['temario', 'util'], da: 'repToca repApunta repElige repReparte' },
   solucion: { usa: ['formulas', 'temario'], da: 'stepsH ansH' },
   avisos: { usa: ['util'], da: 'avisos' },
@@ -23,6 +25,7 @@ export const MODULOS = {
   explicacion: { usa: ['formulas'], da: 'idea1 fig1 steps1 why1 bad1' },
   montar: { usa: ['temario', 'util'], da: 'pickU oneOf C STG bossItems' },
   familias: { da: 'stems rival akin' },
+  fallos: { usa: ['temario', 'util', 'otra'], da: 'falGen falVale falDe falCuatro falRepetido falCierra falAntes falResistia' },
   mezcla: { usa: ['util'], da: 'topic spread' },
 };
 export const { codigo, orden, cierre, fuente, nucleo } = cargador(import.meta.url, MODULOS);

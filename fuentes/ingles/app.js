@@ -33,17 +33,16 @@ const passed=u=>prog(u).p>=70;
 const secs=u=>u.sec.filter(s=>!s.x), secN=(u,k)=>u.ex.filter(e=>e.sc===k&&S.u[u.id]?.r?.[e.key]!==undefined).length, secLen=(u,k)=>u.ex.filter(e=>e.sc===k).length, secOk=(u,k)=>secN(u,k)>=secLen(u,k), nextSec=u=>secs(u).findIndex(s=>!secOk(u,s.i));
 function advance(u){ if(nextSec(u)<0&&G(u.id).st<2)setG(u.id,2) }
 // @nucleo recorrido
-const G=id=>S.g[id]||{st:0,s:0}, beat=n=>G(n.id).st>=3;
-const first=()=>Math.max(0,NODES.findIndex(n=>n.l===(S.lvl||"A0")));
-const cur=()=>NODES.find(n=>n.ix>=first()&&!beat(n))||NODES.at(-1);
-const open=n=>n.ix<=cur().ix||beat(n);
-// Diario de respuestas: de aquí salen el progreso real y los puntos de mejora
-function note(e,ok,given,c){ S.log=[...(S.log||[]),{t:Date.now(),k:e.key,ok:ok?1:0,...(ok?{}:{a:String(given||"").slice(0,90),c:c||"blank"})}].slice(-900) }
-const ln=()=>S.lvl?cur().l:"A0", lineOpen=()=>true;
-function setG(id,st,s=0){const o=G(id);S.g[id]={st:Math.max(o.st,st),s:Math.max(o.s,s)};save()}
+// @nucleo avance
+const G=id=>viaG(S,id), beat=n=>viaHecha(S,n), cur=()=>viaActual(S), open=n=>viaAbierta(S,n);
+const ln=()=>viaNivel(S), lineOpen=()=>true;
+function setG(id,st,s){viaPon(S,id,st,s);save()}
 function migrate(){ if(S.mig)return; S.mig=true; UNITS.forEach(u=>{if(passed(u))S.g[u.id]={st:3,s:prog(u).p===100?3:2}}); for(const l of LV)if(S.exam[l]>=80)S.g["boss-"+l]={st:3,s:2}; }
-const stars=()=>Object.values(S.g).reduce((a,b)=>a+b.s,0), rank=()=>{const n=Math.floor(Math.sqrt((S.xp||0)/120))+1;return{n,from:120*(n-1)**2,to:120*n**2,t:["Turista","Pasajero","Viajero","Explorador","Vecino","Guía","Maquinista","Jefe de estación","Leyenda"][Math.min(8,Math.floor((n-1)/2))]}};
+const stars=()=>viaEstrellas(S), rank=()=>viaRango(S);
 // @nucleo ejercicios
+// @nucleo diario
+function note(e,ok,given,c){diaNota(S,e,ok,given,c)}
+const stats=()=>diaStats(S);
 // @nucleo repaso
 const due=()=>repToca(S), srs=(k,ok)=>repApunta(S,k,ok), srsX=(k,ok)=>repGrupo(S,k,ok);
 function seedU(){ if(S.lvl&&repReparte(S))save() }
@@ -54,9 +53,9 @@ const topic=(top,ti,others,why)=>({k:"card",key:"card",html:`<div class="tq"><h2
 // Mezclar sin que caigan dos seguidas de la misma lección. Las tarjetas van pegadas a su ejercicio
 const spread=G=>{const L=shuf(G),o=[];while(L.length){const p=o.at(-1)?.u;let i=L.findIndex(g=>g.u!==p);o.push(L.splice(i<0?0:i,1)[0])}return o.flatMap(g=>g.it)};
 
-function count(n=1){const d=dayStr();S.days[d]=(S.days[d]||0)+n;}
-function streak(){const o=other().days||{},D=x=>S.days[x]||o[x];let n=0,d=new Date();if(!D(dayStr(d)))d.setDate(d.getDate()-1);while(D(dayStr(d))){n++;d.setDate(d.getDate()-1)}if(n>(S.best||0))S.best=n;return n}
-function setLvl(l){S.lvl=l;S.lt=Date.now();S.pick=Date.now();save()}
+function count(n){viaCuenta(S,n)}
+function streak(){return viaRacha(S,other().days||{})}
+function setLvl(l){viaElige(S,l);save()}
 
 // @nucleo dibujo
 // @nucleo glosas
@@ -304,9 +303,9 @@ function run({title,items,lvl,lives=0,onEnd,unit,blind,pid,at,once,skip,don}){
     const rec=(v,force)=>{const k=e.key,b=bk(k||"");if(!(k in first)||force){const otra=force===1;if(!otra)first[k]=v;if(e.u){S.u[e.u]??={r:{}};S.u[e.u].r[b]=v;S.u[e.u].t=Date.now();if(otra)return;if(e.rk?.[0]==="x"){srsX(e.rk,!!v);if(e.rk!=="x:"+b&&!v)srs("x:"+b,false)}else srs("x:"+b,!!v)}else if(e.sk)srs(e.sk,!!v)}};
     const after=(ok,given,code)=>{ hush();const vam=!ok&&code==="blank"&&lives>0&&!e.nl, again2=code==="blank"&&!!e.nl; checked=true; hold(ok?380:650); if(!vam)live(ok?"Correcto.":"No es correcto. Debajo tienes el porqué."); W.classList.add(ok?"yes":vam?"vam":"nop"); $(".hnt",W)?.remove(); $(".nex",W)?.replaceWith(h(nex(ok?"ok":vam?"hi":"no"))); if(blind&&TU)W.prepend(h(tag(TU))); $(".esb",W)?.remove(); ck.dataset.n=1; ck.textContent="Siguiente"; ck.disabled=false; ck.style.visibility=""; sk?.remove(); hb?.remove(); if(!vam)snd(ok); const FT=$(".ft",R); FT.classList.add(ok?"yes":vam?"vam":"nop"); if(vam)live("Vamos a verlo. No pierdes ninguna vida y la pregunta volverá al final."); combo=ok?combo+1:0;
       F.prepend(h(`<p class="rs"><span>${ok?ic("ok"):vam?pic("lightbulb","hi"):ic("x")}</span><b>${vam?"Vamos a verlo":ok?combo>=3?`¡${combo} seguidas!`:["¡Muy bien!","¡Eso es!","¡Perfecto!","¡Bien visto!"][Math.random()*4|0]:"Todavía no. Aquí tienes el porqué"}</b></p>`)); if(ok)confetti($(".rs span",F),combo>=3?30:14);
-      if(!ok&&!blind&&e.u){const kk=`${e.u}:${"ABCD"[e.sc]}`,t=OTRA[kk],fx=$(".fx",W);if(t&&fx&&!e.nl){const antes=(S.log||[]).some(x=>{if(x.ok||x.c==="blank"||Date.now()-x.t>14*DIA)return 0;const o=exByKey(x.k);return o&&o.u===e.u&&o.sc===e.sc});fx.append(otraBox(t,antes))}}
+      if(!ok&&!blind&&e.u){const kk=`${e.u}:${"ABCD"[e.sc]}`,t=OTRA[kk],fx=$(".fx",W);if(t&&fx&&!e.nl){fx.append(otraBox(t,falAntes(S,e)))}}
       const fx0=!lives&&!blind&&$(".fx",W); if(fx0?.tu){const s0=$(".fl.r .spk",fx0); if(s0){const b=h(`<button type="button" class="vdi alt">${ic("mic")}Dilo tú</button>`);b.onclick=()=>ficha({list:[fx0.tu]});s0.after(b)}}
-      if(ok&&!vencido&&e.u&&[...(S.log||[])].reverse().find(x=>bk(x.k)===bk(e.key))?.ok===0){const fx=$(".fx",W);if(fx){vencido=true;fx.prepend(h('<p class="fvn">Antes se te resistía. Ya no.</p>'))}}
+      if(ok&&!vencido&&e.u&&falResistia(S,e)){const fx=$(".fx",W);if(fx){vencido=true;fx.prepend(h('<p class="fvn">Antes se te resistía. Ya no.</p>'))}}
       const fresh=!(e.key in first)&&!e.vr; if(!fresh&&ok)note(e,ok,given,code); if(fresh){count();note(e,ok,given,code);if(ok){gained+=10;S.xp=(S.xp||0)+10}else if(!vam)errs.push({e,given,code})} if(e.nl&&!ok)errs.push({e,given,code}); if(!e.vr||ok)rec(ok?1:0,ok&&e.vr&&!lives?1:0); let again=false;
       if(vam){q.push({...e,vr:1,nl:1});again=true} else if(!ok){err++;const n0=rq[e.key]=(rq[e.key]||0)+1;if(!once&&!again2&&(lives||n0<2&&!e.vr)){let e2=e.o&&e.k==="c"&&/^nv:/.test(e.key)?{...e,o:shuf(e.o.slice())}:e;if(lives&&unit?.ex){const o=shuf(unit.ex.filter(x=>x.sc===e.sc&&x.k!=="d"&&!q.some(y=>bk(y.key)===x.key)))[0];if(o)e2=soft(o)}q.push({...e2,vr:1});again=true}if(lives){hp--;hearts();if(!RM())$(".hp",R)?.animate?.([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(-4px)"},{transform:"none"}],{duration:300})}}
       if(cur)cur.onOverride=()=>{$(".ft",R).className="ft yes";const rb=$(".rs b",R);if(rb)rb.textContent="Contada como válida";rec(1,e.vr?1:2);err--;errs.pop();const l=S.log.at(-1);if(l&&l.k===e.key){l.ok=1;delete l.a;delete l.c}if(lives){hp++;hearts()}if(again){if(q.at(-1).vr)q.pop()}save()};
@@ -341,23 +340,15 @@ function hint(e,c,b,W){ const N=b.hn=(b.hn||0)+1; const put=(t,last)=>{$(".hnt",
   put(`Empieza así: *${w.slice(0,Math.max(1,Math.floor(w.length/3))).join(" ")}*…`,true) }
 const wordEx=w=>{ if(w.key.startsWith("w:a0-")&&(S.srs[w.key]?.b||0)<3)return zc(w,"es");const re=new RegExp("\\b"+w.en.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");return{k:"w",sk:w.key,q:w.es,a:[w.en],hint:re.test(w.ex)?w.ex.replace(re,"_____"):"",n:`*${w.en}* es «${w.es}». Por ejemplo: *${w.ex}*`,key:w.key,l:w.l,wd:w}};
 // Repaso: hasta 4 lecciones (2 ejercicios de cada una, los que hace más que no ves), 5 fallos y las palabras que toquen
-const seen0=()=>{const m={};(S.log||[]).forEach((l,i)=>{m[bk(l.k)]=i});return m};
-const oldest=(L,n)=>{const m=seen0();return L.map(e=>[(m[e.key]??-1)+(e.k==="c"?30:0)+Math.random()*10,e]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1])};
-const OT=t=>md(t), FIT=()=>{}, NAROT=()=>{}, KB=k=>bk(k), KEYOK=k=>!!exByKey(k), TIPO=c=>md(ERR[c][0]);
-const FALLOS=c=>[...new Map((S.log||[]).filter(x=>!x.ok&&x.c===c&&Date.now()-x.t<21*DIA&&exByKey(x.k)&&exByKey(x.k).k!=="d").map(x=>[bk(x.k),x])).values()];
-const CUATRO=c=>{ const L=FALLOS(c), ya=new Set(L.slice(-3).map(x=>bk(x.k))), m=seen0(), S0=new Set(L.map(x=>{const e=exByKey(x.k);return e.u+":"+e.sc})), out=[];
-  const de=(u,sc)=>shuf((UNIT[u]?.ex||[]).filter(e=>(sc===undefined||e.sc===sc)&&e.k!=="d"&&!ya.has(e.key)&&!out.includes(e))).sort((a,b)=>(m[a.key]??-1)-(m[b.key]??-1));
-  const G=[...S0].reverse().map(k=>de(k.split(":")[0],+k.split(":")[1])); for(let i=0;out.length<4&&i<8;i++)G.forEach(g=>{if(g[i]&&out.length<4)out.push(g[i])}); const u=ERR[c][2]; if(out.length<4&&u&&G0(u).st>=1)out.push(...de(u).slice(0,4-out.length)); return out.map(soft) };
-const G0=id=>S.g?.[id]||{st:0};
+// @nucleo fallos
+const oldest=(L,n)=>falAntiguos(S,L,n);
+const OT=t=>md(t), FIT=()=>{}, NAROT=()=>{}, TIPO=c=>md(ERR[c][0]);
+const FALLOS=c=>falDe(S,c), CUATRO=c=>falCuatro(S,c), repe=from=>falRepetido(S,from), cerrar=(c,d)=>{falCierra(S,c,d);save()};
 const MIS=c=>FALLOS(c).slice(-3).map(x=>{const q=exByKey(x.k), R=q.k==="g"?q.a.map(z=>z[0]):[answer(q)], his=q.k==="g"||q.k==="c"&&q.q.includes("___")?sent(q,q.k==="g"?x.a.split(" / "):[x.a],R,"del"):esc(x.a);return `<div class="ej"><small>Tú</small><p class="sen" lang="en">${his}</p><small>Era</small><p class="sen" lang="en">${sent(q,R,[x.a],"ins")}</p></div>`}).join("");
 // ---- «Explícamelo de otra forma»: una segunda explicación por otro camino. Si ya había fallado antes lo mismo, sale abierta
 const otraBox=(t,abre)=>{ const put=()=>{const x=h(`<div class="fq q3"><h4>Míralo así</h4><p>${OT(t)}</p></div>`);FIT(x);return x}; if(abre)return put();
   const b=h(`<button type="button" class="alt otb">${pic("lightbulb","hi")}Explícamelo de otra forma</button>`); b.onclick=()=>{const x=put();b.replaceWith(x);FIT(x);x.scrollIntoView({block:"nearest",behavior:RM()?"auto":"smooth"});live(x.textContent);NAROT(t)}; return b };
 // ---- Fallo repetido: a la tercera vez del mismo tipo se ofrece arreglarlo con sus propias frases y cuatro ejercicios solo de eso
-const DIA=864e5;
-function repe(from){ if(S.clD===dayNo())return null; const now=Date.now(),B={}; (S.log||[]).forEach(x=>{const c=S.cl?.[x.c]; if(x.ok||!OTRAF[x.c]||now-x.t>7*DIA||c&&(x.t<=c.t||dayNo()<c.r)||!KEYOK(x.k))return; (B[x.c]??={k:new Set(),t:0}).k.add(KB(x.k)); B[x.c].t=Math.max(B[x.c].t,x.t)});
-  return Object.entries(B).filter(([c,o])=>o.k.size>=3&&o.t>=from&&CUATRO(c).length>1).sort((a,b)=>b[1].k.size-a[1].k.size||b[1].t-a[1].t)[0]?.[0]||null }
-const cerrar=(c,d)=>{S.cl={...S.cl,[c]:{t:Date.now(),r:dayNo()+d}};save()};
 function clinica(c){ const items=CUATRO(c), mis=MIS(c); if(!items.length)return toast("Todavía no tengo ejercicios de esto");
   run({title:"Arreglar un fallo",items:[{k:"card",key:"card",btn:"Practicar solo esto",html:`<div class="th cl0"><h2>Vamos a por esto: ${TIPO(c)}</h2>${mis?`<h3 aria-level="3">Esto es lo que pusiste</h3>${mis}`:""}<div class="fq q3"><h4>Míralo así</h4><p>${OT(OTRAF[c])}</p></div></div>`},...items],
     onEnd:({ok,n})=>{const win=ok>=(n>=3?n-1:n);cerrar(c,win?7:3);return win?{noCl:1,xp:20,title:"Fallo vencido",msg:"Antes se te resistía. Ya no."}:{noCl:1,title:"Este cuesta",msg:"Lo volvemos a ver otro día. No has perdido nada."}}}) }
@@ -852,17 +843,10 @@ V.libros=()=>{ const LV=LN.filter(l=>NODES.some(n=>n.l===l&&PAG[n.id])), l=LV.in
   app.querySelectorAll("[data-vb]").forEach(b=>b.onclick=()=>{vb=b.dataset.vb;V.libros();reveal();scrollTo(0,0)}) };
 const pack=s=>{let b="";for(const c of new TextEncoder().encode(s))b+=String.fromCharCode(c);return btoa(b)}, unpack=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s+/g,"")),c=>c.charCodeAt(0)));
 // ---- Panel de progreso: sale de las respuestas reales, no de los puntos
-function stats(){ const L=(S.log||[]), T={}, E={}, now=Date.now(), W=7*864e5, a={n:0,ok:0}, b={n:0,ok:0};
-  for(const x of L){ const w=now-x.t<W?a:now-x.t<2*W?b:null; if(w){w.n++;w.ok+=x.ok} const u=exByKey(x.k)?.u; if(u)(T[u]??=[]).push(x); if(!x.ok&&x.c&&!["blank","same","read","other"].includes(x.c)&&ERR[x.c])(E[x.c]??=[]).push(x); }
-  // Cuenta lo último que has hecho de cada lección (hasta 15 respuestas): si mejoras, se nota
-  const U=Object.entries(T).map(([id,x])=>{const l=x.slice(-15),ok=l.filter(y=>y.ok).length;return{u:UNIT[id],n:l.length,ok,p:Math.round(100*ok/l.length),bad:l.filter(y=>!y.ok)}}).sort((x,y)=>x.p-y.p||y.n-x.n);
-  const F=Object.entries(FAM).map(([f,t])=>{const x=U.filter(y=>y.u.fam===f),n=x.reduce((s,y)=>s+y.n,0),ok=x.reduce((s,y)=>s+y.ok,0);return{f,t,n,p:n?Math.round(100*ok/n):null}});
-  const R=Object.entries(E).map(([c,x])=>({c,n:x.filter(y=>now-y.t<21*864e5).length,x})).filter(y=>y.n>=2).sort((x,y)=>y.n-x.n);
-  return{L,a,b,U,F,R}; }
 const rightOf=e=>e.k==="g"?e.a.map(x=>x[0]).join(" … "):answer(e);
 function practice(items,title,lvl){ run({title,lvl,items:shuf(items).slice(0,12).map(soft),onEnd:({p})=>({title:p>=80?"Mucho mejor":"Vas por buen camino",msg:p>=80?"Se nota la práctica. Tu panel ya lo refleja.":"Repítelo mañana: con descanso se fija mejor.",act:[["Ver mi progreso",()=>{closeRun(true);location.hash==="#progreso"?route():location.hash="#progreso"}]]})}) }
 V.progreso=()=>{ body.className=ln(); const s=stats(), rk=rank(), bt=NODES.filter(beat), les=UNITS.filter(beat).length, sk=streak(), tot=s.L.length, ok=s.L.filter(x=>x.ok).length, P=tot?Math.round(100*ok/tot):0, words=Object.keys(S.srs).filter(k=>k[0]==="w").length, three=bt.filter(n=>G(n.id).s===3).length, all=Object.values(S.days).reduce((a,b)=>a+b,0);
-  const pw=s.a.n?Math.round(100*s.a.ok/s.a.n):null, pb=s.b.n>=5?Math.round(100*s.b.ok/s.b.n):null, weak=s.U.filter(x=>x.n>=4&&x.p<80).slice(0,3), strong=s.U.filter(x=>x.n>=5&&x.p>=85).reverse().slice(0,8), okAt={}; s.L.forEach(x=>{if(x.ok)okAt[bk(x.k)]=x.t}); const last=[...new Map(s.L.filter(x=>!x.ok&&exByKey(x.k)&&!(okAt[bk(x.k)]>=x.t)).map(x=>[bk(x.k),x])).values()].slice(-8).reverse();
+  const pw=s.a.n?Math.round(100*s.a.ok/s.a.n):null, pb=s.b.n>=5?Math.round(100*s.b.ok/s.b.n):null, weak=s.U.filter(x=>x.n>=4&&x.p<80).slice(0,3), strong=s.U.filter(x=>x.n>=5&&x.p>=85).reverse().slice(0,8), last=diaPendientes(S);
   const D14=[...Array(14)].map((_,j)=>{const x=new Date();x.setDate(x.getDate()-13+j);return{n:S.days[dayStr(x)]||0,l:"DLMXJVS"[x.getDay()]}}), mx=Math.max(S.goal,...D14.map(x=>x.n));
   const ring=(p,b,t)=>`<div class="rg0"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50"/><circle cx="60" cy="60" r="50" class="f${p?"":" z0"}" pathLength="100" style="--p:${p}"/></svg><span><b${b==="—"?` aria-label="sin datos"`:` data-to="${b}" data-suf="${t==="aciertos"?"%":""}"`}>${b}${t==="aciertos"&&b!=="—"?"%":""}</b><i>${t}</i></span></div>`;
   const M=[["flag-checkered","Primera lección","Supera un reto",bt.length>=1],["star","Sin fallos","3 estrellas en un reto",three>=1],["trophy","Brillante","3 estrellas en 10 retos",three>=10],["fire","En marcha","3 días seguidos",(S.best||0)>=3],["fire","Imparable","7 días seguidos",(S.best||0)>=7],["chat-circle","Vocabulario","Empieza 50 palabras",words>=50],["lightning","Constante","Haz 300 ejercicios",all>=300],["crown","Fin de nivel","Completa un nivel",bt.some(n=>n.boss)]];
