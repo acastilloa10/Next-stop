@@ -117,7 +117,7 @@ r(`\\b(depend|depends|depended|depending) (?:of|from)\\b`,'$1 on','«Depender de
 r(`\\bmarried with\\b(?! (?:(?:a|${NUM}) )?(?:children|child|kids?|sons?|daughters?))`,'married to','«Casado con» es **married to**.');
 r(`\\b(explain|explains|explained) (me|him|her|us|them)\\b`,'$1 to $2','Se explica algo *a* alguien: **explain to me**.');
 r(`\\b(said) (me|him|us|them)\\b`,'told $2','Para «me dijo» se usa **told me**; *say* no va directo con la persona.');
-r(`\\b(listen|listens|listened|listening) (?!the (?:whole|entire) (?:time|day|night|morning|afternoon|evening|week|hour)\\b)(music|the|me|him|her|us|them|my|songs?|a)\\b`,'$1 to $2','*Listen* necesita *to* delante de lo que escuchas: **listen to music**.');
+r(`\\b(listen|listens|listened|listening) (?!the (?:whole|entire) (?:time|day|night|morning|afternoon|evening|week|hour)\\b(?= *$| *[.,!?;:]| (?:and|but|or|because|while|when|until|before|after|without|during|in|at|on|for|with|as|although|if|so)\\b))(music|the|me|him|her|us|them|my|songs?|a)\\b`,'$1 to $2','*Listen* necesita *to* delante de lo que escuchas: **listen to music**.');
 r(`\\b(arrive|arrives|arrived|arriving) to (the (?:airport|station|hotel|beach|house|school|office))\\b`,'$1 at $2','Se llega **at** un sitio concreto, nunca *to*.');
 r(`\\b(arrive|arrives|arrived|arriving) to home\\b`,'$1 home','*Home* va sin nada delante: **arrive home**.');
 r(`\\b(arrive|arrives|arrived|arriving) to\\b`,'$1 in','Se llega **in** una ciudad o país (y *at* a un sitio concreto), nunca *to*.');
