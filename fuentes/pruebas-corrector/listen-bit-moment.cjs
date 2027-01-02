@@ -2,6 +2,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const dir=path.join(__dirname,'../ingles/data');
 const f=new Function(['diccionario.js','lexico.js','gramatica.js','tablas.js','corrector.js'].map(p=>fs.readFileSync(path.join(dir,p),'utf8')).join('\n')+'\nreturn CORRIGE')();
 const cases=[
+  ...["the debate","the recordings","a lecture","the discussion","music","her story"].map(x=>["I listened a moment or two of "+x+".","I listened to a moment or two of "+x+"."]),
+  ...["I had to listen a moment or two of the teachers would leave.", "I listened a little or two of them would complain."].map(x=>[x,x]),
   ["I listened a moment or two of the news.","I listened to a moment or two of the news."],
   ...["I had to listen a little or two of my friends would be offended.","We listened a moment or one of them would complain."].map(x=>[x,x]),
   ["I listened a little and two of my friends spoke.","I listened a little and two of my friends spoke."],
