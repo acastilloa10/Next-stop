@@ -49,6 +49,16 @@ const PRUEBAS = {
     igual(apart([{ en: 'home', es: 'casa' }, { en: 'dog', es: 'perro' }], 2, [{ en: 'house', es: 'casa' }]).map(x => x.en), ['dog']);
   },
   recorrido({ LN, NODES, NODE }) { igual([LN, NODES.length], [['A0', 'A1', 'A2', 'B1', 'B2', 'C1'], 92]); si(NODES.every((n, i) => n.ix === i && NODE[n.id] === n)); igual(LN.map(l => NODES.filter(n => n.l === l).at(-1).id), LN.map(l => 'boss-' + l)) },
+  avance({ viaG, viaHecha, viaActual, viaAbierta, viaNivel, viaPon, viaElige, viaCuenta, viaRacha, viaRango, viaEstrellas }) {
+    const { NODES, dayStr } = nucleo('recorrido', 'util'), S = { g: {}, days: {} }, dia = n => { const d = new Date(); d.setDate(d.getDate() - n); return dayStr(d) }, N = NODES.filter(n => n.l === 'B1');
+    igual([viaActual(S).id, viaNivel(S), viaG(S, 'nada')], [NODES[0].id, 'A0', { st: 0, s: 0 }]); viaElige(S, 'B1'); igual([viaActual(S).id, viaNivel(S), S.pick === S.lt || S.pick - S.lt < 50], [N[0].id, 'B1', true]);
+    si(viaAbierta(S, NODES[0]) && viaAbierta(S, N[0]) && !viaAbierta(S, N[1]), 'abiertas: hasta la que toca');
+    viaPon(S, N[0].id, 2, 1); si(!viaHecha(S, N[0])); viaPon(S, N[0].id, 3, 3); viaPon(S, N[0].id, 1); igual(viaG(S, N[0].id), { st: 3, s: 3 }, 'no se pierden fases ni estrellas'); igual(viaActual(S).id, N[1].id);
+    viaPon(S, N[3].id, 3); si(viaAbierta(S, N[3]) && !viaAbierta(S, N[2]), 'una completa sigue abierta'); NODES.forEach(n => viaPon(S, n.id, 3, 1)); igual(viaActual(S).id, NODES.at(-1).id, 'todo hecho: se queda en la última');
+    igual([viaRacha(S), S.best], [0, undefined]); S.days = { [dia(1)]: 4, [dia(2)]: 1, [dia(4)]: 9 }; igual([viaRacha(S), S.best], [2, 2], 'hoy sin hacer nada no rompe la racha');
+    viaCuenta(S); viaCuenta(S, 4); igual([S.days[dia(0)], viaRacha(S), viaRacha(S, { [dia(3)]: 1 }), viaRacha(S), S.best], [5, 3, 5, 3, 5], 'suma los días de la otra asignatura y guarda la mejor');
+    igual([0, 119, 120, 480, 1e6].map(xp => viaRango({ xp }).n), [1, 1, 2, 3, 92]); igual([viaRango({}).t, viaRango({ xp: 1e6 }).t, viaRango({ xp: 480 }).to], ['Turista', 'Leyenda', 1080]); igual(viaEstrellas({ g: { a: { st: 3, s: 2 }, b: { st: 1, s: 0 }, c: { st: 3, s: 3 } } }), 5);
+  },
   partida({ blank, up }) {
     const p = up({ g: { 'a1-2': { st: 3, s: 2 }, 'a1-3': { st: 1, s: 0 } } }); igual(p.g['a1-2b'], { st: 3, s: 2 }); si(!p.g['a1-3b'] && p.v5 === true);
     igual(up({ v5: true, g: { 'a1-2': { st: 3, s: 2 } } }).g, { 'a1-2': { st: 3, s: 2 } }); si(blank().g !== blank().g);

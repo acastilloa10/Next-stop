@@ -14,16 +14,17 @@ let S={...blank(),...parse(window.nsSave?.ma||ls())};
 function save(){ if(S.lvl&&S.avd!==dayStr()){try{S.avm=avisos();S.avd=dayStr()}catch(e){}} if(S.lvl)S.hub={l:num1(cur().l),t:cur().title,d:NODES.filter(n=>n.l===cur().l&&beat(n)).length,n:NODES.filter(n=>n.l===cur().l).length,w:pendAny(cur().id)}; const j=JSON.stringify(S); if(window.nsSave)window.nsSave.ma=j; try{localStorage.setItem("nsmates",j)}catch{} }
 // ---- El juego: orden, qué está abierto y en qué fase vas
 // @nucleo recorrido
-const G=id=>S.g[id]||{st:0,s:0}, beat=n=>G(n.id).st>=3, first=()=>Math.max(0,NODES.findIndex(n=>n.l===(S.lvl||"L0"))), cur=()=>NODES.find(n=>n.ix>=first()&&!beat(n))||NODES.at(-1), open=n=>n.ix<=cur().ix||beat(n), ln=()=>S.lvl?cur().l:"L0";
-function setG(id,st,s=0){const o=G(id);S.g[id]={st:Math.max(o.st,st),s:Math.max(o.s,s)};save()}
-function setLvl(l){S.lvl=l;S.lt=Date.now();S.pick=Date.now();save()}
+// @nucleo avance
+const G=id=>viaG(S,id), beat=n=>viaHecha(S,n), cur=()=>viaActual(S), open=n=>viaAbierta(S,n), ln=()=>viaNivel(S);
+function setG(id,st,s){viaPon(S,id,st,s);save()}
+function setLvl(l){viaElige(S,l);save()}
 const secOf=(u,k)=>S.sec[u.id+k], nextSec=u=>[0,1,2].findIndex(k=>!secOf(u,k));
 // @nucleo repaso
 const srs=(u,p,rv)=>repApunta(S,u,p,rv), due=()=>repToca(S);
 function note(e,ok,given,c){ if(!e.key)return; if(ok&&e.en){S.vok={...S.vok};S.vok[e.u]=(S.vok[e.u]||0)+1} S.log=[...S.log,{t:Date.now(),k:e.key,ok:ok?1:0,...(ok?{}:{a:given.slice(0,4).map(x=>String(x).slice(0,60)),c:c||"blank"})}].slice(-900) }
-function count(n=1){const d=dayStr();S.days[d]=(S.days[d]||0)+n}
-function streak(){const o=other().days||{},D=x=>S.days[x]||o[x];let n=0,d=new Date();if(!D(dayStr(d)))d.setDate(d.getDate()-1);while(D(dayStr(d))){n++;d.setDate(d.getDate()-1)}if(n>(S.best||0))S.best=n;return n}
-const rank=()=>{const n=Math.floor(Math.sqrt((S.xp||0)/120))+1;return{n,to:120*n**2,t:["Turista","Pasajero","Viajero","Explorador","Vecino","Guía","Maquinista","Jefe de estación","Leyenda"][Math.min(8,Math.floor((n-1)/2))]}};
+function count(n){viaCuenta(S,n)}
+function streak(){return viaRacha(S,other().days||{})}
+const rank=()=>viaRango(S);
 let AC;function snd(ok){if(S.snd===false)return;try{AC??=new(window.AudioContext||window.webkitAudioContext)();AC.resume?.();const t=AC.currentTime;(ok===2?[523,659,784,1047]:ok===3?[720]:ok?[660,880]:[220,185]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?"sine":"triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(ok===3?.05:.13,t+i*.09+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.2);o.connect(g).connect(AC.destination);o.start(t+i*.09);o.stop(t+i*.09+.22)})}catch{}}
 function confetti(at,n=22){if(RM())return;const r=at?.getBoundingClientRect?.()||{left:innerWidth/2,top:innerHeight/3,width:0,height:0},b=h('<div class="cf" aria-hidden="true"></div>'),C=["#ffc21a","#f04e23","#12b886","#3a7bff","#ff6fb1","#fff"];for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.5,d=70+Math.random()*130,s=document.createElement("i");s.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;background:${C[i%6]};width:${7+i%3*3}px;height:${i%2?12:7}px;border-radius:${i%3?2:9}px`;b.append(s);s.animate([{transform:"translate(-50%,-50%) scale(.4)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-50}px) rotate(${200+i*40}deg) scale(1)`,opacity:1,offset:.45},{transform:`translate(${Math.cos(a)*d*1.25}px,${Math.sin(a)*d+170}px) rotate(${500+i*50}deg) scale(.8)`,opacity:0}],{duration:1000+i*14,easing:"cubic-bezier(.16,.8,.4,1)",fill:"forwards"})}body.append(b);setTimeout(()=>b.remove(),1500)}
 function countUp(el){const to=+el.dataset.to,suf=el.dataset.suf||"";if(RM()||!to){el.textContent=to+suf;return}const t0=performance.now(),f=t=>{const p=Math.min(1,(t-t0)/900);el.textContent=Math.round(to*(1-(1-p)**3))+suf;if(p<1&&el.isConnected)requestAnimationFrame(f)};el.textContent="0"+suf;requestAnimationFrame(f)}

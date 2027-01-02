@@ -33,16 +33,14 @@ const passed=u=>prog(u).p>=70;
 const secs=u=>u.sec.filter(s=>!s.x), secN=(u,k)=>u.ex.filter(e=>e.sc===k&&S.u[u.id]?.r?.[e.key]!==undefined).length, secLen=(u,k)=>u.ex.filter(e=>e.sc===k).length, secOk=(u,k)=>secN(u,k)>=secLen(u,k), nextSec=u=>secs(u).findIndex(s=>!secOk(u,s.i));
 function advance(u){ if(nextSec(u)<0&&G(u.id).st<2)setG(u.id,2) }
 // @nucleo recorrido
-const G=id=>S.g[id]||{st:0,s:0}, beat=n=>G(n.id).st>=3;
-const first=()=>Math.max(0,NODES.findIndex(n=>n.l===(S.lvl||"A0")));
-const cur=()=>NODES.find(n=>n.ix>=first()&&!beat(n))||NODES.at(-1);
-const open=n=>n.ix<=cur().ix||beat(n);
+// @nucleo avance
+const G=id=>viaG(S,id), beat=n=>viaHecha(S,n), cur=()=>viaActual(S), open=n=>viaAbierta(S,n);
 // Diario de respuestas: de aquí salen el progreso real y los puntos de mejora
 function note(e,ok,given,c){ S.log=[...(S.log||[]),{t:Date.now(),k:e.key,ok:ok?1:0,...(ok?{}:{a:String(given||"").slice(0,90),c:c||"blank"})}].slice(-900) }
-const ln=()=>S.lvl?cur().l:"A0", lineOpen=()=>true;
-function setG(id,st,s=0){const o=G(id);S.g[id]={st:Math.max(o.st,st),s:Math.max(o.s,s)};save()}
+const ln=()=>viaNivel(S), lineOpen=()=>true;
+function setG(id,st,s){viaPon(S,id,st,s);save()}
 function migrate(){ if(S.mig)return; S.mig=true; UNITS.forEach(u=>{if(passed(u))S.g[u.id]={st:3,s:prog(u).p===100?3:2}}); for(const l of LV)if(S.exam[l]>=80)S.g["boss-"+l]={st:3,s:2}; }
-const stars=()=>Object.values(S.g).reduce((a,b)=>a+b.s,0), rank=()=>{const n=Math.floor(Math.sqrt((S.xp||0)/120))+1;return{n,from:120*(n-1)**2,to:120*n**2,t:["Turista","Pasajero","Viajero","Explorador","Vecino","Guía","Maquinista","Jefe de estación","Leyenda"][Math.min(8,Math.floor((n-1)/2))]}};
+const stars=()=>viaEstrellas(S), rank=()=>viaRango(S);
 // @nucleo ejercicios
 // @nucleo repaso
 const due=()=>repToca(S), srs=(k,ok)=>repApunta(S,k,ok), srsX=(k,ok)=>repGrupo(S,k,ok);
@@ -54,9 +52,9 @@ const topic=(top,ti,others,why)=>({k:"card",key:"card",html:`<div class="tq"><h2
 // Mezclar sin que caigan dos seguidas de la misma lección. Las tarjetas van pegadas a su ejercicio
 const spread=G=>{const L=shuf(G),o=[];while(L.length){const p=o.at(-1)?.u;let i=L.findIndex(g=>g.u!==p);o.push(L.splice(i<0?0:i,1)[0])}return o.flatMap(g=>g.it)};
 
-function count(n=1){const d=dayStr();S.days[d]=(S.days[d]||0)+n;}
-function streak(){const o=other().days||{},D=x=>S.days[x]||o[x];let n=0,d=new Date();if(!D(dayStr(d)))d.setDate(d.getDate()-1);while(D(dayStr(d))){n++;d.setDate(d.getDate()-1)}if(n>(S.best||0))S.best=n;return n}
-function setLvl(l){S.lvl=l;S.lt=Date.now();S.pick=Date.now();save()}
+function count(n){viaCuenta(S,n)}
+function streak(){return viaRacha(S,other().days||{})}
+function setLvl(l){viaElige(S,l);save()}
 
 // @nucleo dibujo
 // @nucleo glosas
